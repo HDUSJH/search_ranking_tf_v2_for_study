@@ -26,7 +26,7 @@ feature_config:
       - "sparse({Context.network_type}, 104)"             # 网络类型
 
       # Query特征
-      #- "dense_list({SearchRecallQuery.query_hash}, 201, 150)"  # query 词 emb
+      - "dense_list({SearchRecallQuery.query_hash}, 201, 150)"  # query 词 emb
 
   - level: 1
     ops:
@@ -37,4 +37,4 @@ feature_config:
       - "sparse({SearchRecallSpu.brandsn}, 304)"                    # 品牌
       - "sparse({SearchRecallSpu.brandsn_level}, 305)"           # 品牌等级
       - "sparse(seg({SearchRecallSpu.comments_satisfied_ratio}, [0.000001,0.5,0.67,0.75,0.86,0.90,0.95,0.96,0.97,0.98,0.99]), 306)" #好评率
-      #- "dense_list({SearchRecallSpu.spu_title}, 307, 150)"   # spu_title embedding
+      - "dense_list({SearchRecallSpu.spu_title}, 307, 150)"   # spu_title embedding
