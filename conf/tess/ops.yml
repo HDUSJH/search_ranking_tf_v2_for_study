@@ -2,7 +2,7 @@ feature_config:
   - level: 0
     ops:
       # 用户基本信息 0
-      # - "sparse({User.user_id}, 1)"                                                                                 # 用户id
+      - "sparse({User.user_id}, 1)"                                                                                 # 用户id
       # - "sparse({User.gender}, 2)"                                                                                  # 性别（1-男2-女0-未知）
       # - "sparse(seg({User.age}, [0,16,18,22,26,30,35,40,45,50,60]), 3)"                                             # 年龄
       # - "sparse({User.province_id}, 4)"                                                                             # 省份代码见vipdm.dim_region.province
