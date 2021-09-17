@@ -1,7 +1,0 @@
-syntax = "proto3";
-option cc_enable_arenas = true;
-
-message SearchRecallQuery
-{
-    string query_hash = 1; //sklearn对分字之后的query进行hash
-}
