@@ -1,24 +1,24 @@
 entity:
   entities:
-  - deser: deser_Context_1_0
-    level: 0
-    name: Context
-    proto: Context
-    type: 1
-  - deser: deser_SearchRecallSpu_2_1
-    level: 1
-    name: SearchRecallSpu
-    proto: SearchRecallSpu
-    type: 2
-  - deser: deser_SearchRecallQuery_3_0
-    level: 0
-    name: SearchRecallQuery
-    proto: SearchRecallQuery
-    type: 3
-  - deser: deser_User_4_0
+  - deser: deser_User_1_0
     level: 0
     name: User
     proto: User
+    type: 1
+  - deser: deser_Context_2_0
+    level: 0
+    name: Context
+    proto: Context
+    type: 2
+  - deser: deser_SearchRecallSpu_3_1
+    level: 1
+    name: SearchRecallSpu
+    proto: SearchRecallSpu
+    type: 3
+  - deser: deser_SearchRecallQuery_4_0
+    level: 0
+    name: SearchRecallQuery
+    proto: SearchRecallQuery
     type: 4
   lib_name: libentity_deser.so
   proto_file: not defined
