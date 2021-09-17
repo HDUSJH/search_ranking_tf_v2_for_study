@@ -1,22 +1,40 @@
 feature_config:
   - level: 0
     ops:
+      # 用户基本信息 0
+      - "sparse({User.user_id}, 1)"                                                                                 # 用户id
+      - "sparse({User.gender}, 2)"                                                                                  # 性别（1-男2-女0-未知）
+      - "sparse(seg({User.age}, [0,16,18,22,26,30,35,40,45,50,60]), 3)"                                             # 年龄
+      - "sparse({User.province_id}, 4)"                                                                             # 省份代码见vipdm.dim_region.province
+      - "sparse({User.city_id}, 5)"                                                                                 # 城市代码见vipdm.dim_region.city
+      - "sparse({User.area_id}, 6)"                                                                                 # 行政区/县id
+      - "sparse({User.warehouse}, 7)"                                                                               # 仓库
+      - "sparse({User.city_level}, 8)"                                                                              # 城市线级
+      - "sparse(seg({User.register_days}, [0,7,30,60,180,360,720,1080,1440,1800,2160]), 9)"                         # 注册时长（天）
+      - "sparse(seg({User.vmark}, [0,100,150,200,250,470,690,950,1335,1840,2580,3750,5970,11090,16120,31120]), 10)" # v值
+      - "sparse({User.vmark_name}, 11)"                                                                             # 会员等级(银卡,金卡，白金卡)
+      - "sparse({User.is_svip}, 12)"                                                                                # 是否超级VIP(1-是，0-否)
+      - "sparse(seg({User.visit_days}, [0,1,2,5,10,20,30,60,120]), 13)"                                             # 上次访问时长(天)dt-last_visit_day+1
+      - "sparse(seg({User.buy_days}, [0,7,14,30,45,90,120,180,360]), 14)"                                           # 上次购买时长dt-last_buy_day+1
+      - "sparse(seg({User.sign_days}, [0,1,2,3,4,5,6,7]), 15)"       
+
+
       # Context
-      - "sparse({Context.clothes_level}, 1)"            # 当天穿衣指数
-      - "sparse({Context.week_clothes_level}, 2)"       # 未来7天穿衣指数
-      - "sparse({Context.os}, 3)"                       # 操作系统
-      - "sparse({Context.network_type}, 4)"             # 网络类型
+      - "sparse({Context.clothes_level}, 101)"            # 当天穿衣指数
+      - "sparse({Context.week_clothes_level}, 102)"       # 未来7天穿衣指数
+      - "sparse({Context.os}, 103)"                       # 操作系统
+      - "sparse({Context.network_type}, 104)"             # 网络类型
 
       # Query特征
-      - "dense_list({SearchRecallQuery.query_hash}, 5, 150)"  # query 词 emb
+      - "dense_list({SearchRecallQuery.query_hash}, 201, 150)"  # query 词 emb
 
   - level: 1
     ops:
       # Spu
-      - "sparse({SearchRecallSpu.cat1_id}, 6)"                    # 一级类目id
-      - "sparse({SearchRecallSpu.cat2_id}, 7)"                    # 二级类目id
-      - "sparse({SearchRecallSpu.cat3_id}, 8)"                    # 三级类目id
-      - "sparse({SearchRecallSpu.brandsn}, 9)"                    # 品牌
-      - "sparse({SearchRecallSpu.brandsn_level}, 10)"           # 品牌等级
-      - "dense_list({SearchRecallSpu.spu_title}, 11, 150)"   # spu_title embedding
-      - "sparse(seg({SearchRecallSpu.comments_satisfied_ratio}, [0.000001,0.5,0.67,0.75,0.86,0.90,0.95,0.96,0.97,0.98,0.99]), 12)" #好评率
+      - "sparse({SearchRecallSpu.cat1_id}, 301)"                    # 一级类目id
+      - "sparse({SearchRecallSpu.cat2_id}, 302)"                    # 二级类目id
+      - "sparse({SearchRecallSpu.cat3_id}, 303)"                    # 三级类目id
+      - "sparse({SearchRecallSpu.brandsn}, 304)"                    # 品牌
+      - "sparse({SearchRecallSpu.brandsn_level}, 305)"           # 品牌等级
+      - "dense_list({SearchRecallSpu.spu_title}, 306, 150)"   # spu_title embedding
+      - "sparse(seg({SearchRecallSpu.comments_satisfied_ratio}, [0.000001,0.5,0.67,0.75,0.86,0.90,0.95,0.96,0.97,0.98,0.99]), 307)" #好评率
