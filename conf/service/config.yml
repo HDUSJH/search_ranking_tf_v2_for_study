@@ -1,10 +1,5 @@
 entity:
   entities:
-  - deser: deser_User_1_0
-    level: 0
-    name: User
-    proto: User
-    type: 1
   - deser: deser_Context_2_0
     level: 0
     name: Context
@@ -19,6 +14,11 @@ entity:
     level: 0
     name: SearchRecallQuery
     proto: SearchRecallQuery
+    type: 4
+  - deser: deser_User_4_0
+    level: 0
+    name: User
+    proto: User
     type: 4
   lib_name: libentity_deser.so
   proto_file: not defined
