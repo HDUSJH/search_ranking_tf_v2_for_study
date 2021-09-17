@@ -25,7 +25,7 @@ feature_config:
       - "sparse({Context.network_type}, 104)"             # 网络类型
 
       # Query特征
-      #- "dense_list({SearchRecallQuery.query_hash}, 201, 150)"  # query 词 emb
+      - "dense_list({SearchRecallQuery.query_hash}, 201, 150)"  # query 词 emb
 
   - level: 1
     ops:
