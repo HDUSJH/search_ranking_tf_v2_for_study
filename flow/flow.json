@@ -9,7 +9,8 @@
                 "entity.1": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/context",
                 "entity.2": "hdfs://bipcluster04/bip/external_data/vipreco/search_recall_spu/entity/$dt/spu",
                 "entity.3": "hdfs://bipcluster04/bip/external_data/vipreco/search_recall_query/entity/$dt/query",
-                "type_join_seq": "1,2,3",
+                "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user",
+                "type_join_seq": "1,2,3,4",
                 "retain_days": "1"
             }
         },
