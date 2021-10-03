@@ -37,6 +37,6 @@
         "tf_1"
     ],
      "params": {
-        "retain_days": "7"
+        "retain_days": "30"
     }
 }
