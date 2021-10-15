@@ -34,16 +34,16 @@ feature_config:
       - "sparse({QueryProcessInfo.query_proc_intent.cate2}, 207)"             # 二级类目
       - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.cate3}, 208, 150), 'intent_cate3')" # 三级类品
       - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.prop_lst}, 209, 150), 'intent_prop_lst')" # 属性词列表
-      - "sparse({QueryProcessInfo.qp_result.norm_query}, 210)"             # 归一化后的搜索词
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.crowd}, 211, 150), 'crowd')" # 人群
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.gender}, 212, 150), 'gender')" # 性别
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.query_brandsn}, 213, 150), 'query_brandsn')" # 品牌
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.words}, 214, 150), 'words')" # qp result分词结果
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.main_product_words}, 215, 150), 'main_product_words')" # 主产品词
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.vice_product_words}, 216, 150), 'vice_product_words')" # 主产品词
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.item_words}, 217, 150), 'item_words')" # 物品词
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.property_words}, 218, 150), 'property_words')" # 属性词
-      - "list_name(sparse_seq({QueryProcessInfo.qp_result.color_words}, 219, 150), 'color_words')" # 颜色词
+      - "sparse({QueryProcessInfo.query_process_result.norm_query}, 210)"             # 归一化后的搜索词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.crowd}, 211, 150), 'crowd')" # 人群
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.gender}, 212, 150), 'gender')" # 性别
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.query_brandsn}, 213, 150), 'query_brandsn')" # 品牌
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.words}, 214, 150), 'words')" # qp result分词结果
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.main_product_words}, 215, 150), 'main_product_words')" # 主产品词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.vice_product_words}, 216, 150), 'vice_product_words')" # 主产品词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.item_words}, 217, 150), 'item_words')" # 物品词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.property_words}, 218, 150), 'property_words')" # 属性词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.color_words}, 219, 150), 'color_words')" # 颜色词
 
   - level: 1
     ops:
