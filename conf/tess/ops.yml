@@ -37,13 +37,16 @@ feature_config:
       - "sparse({QueryProcessInfo.query_process_result.norm_query}, 210)"             # 归一化后的搜索词
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.crowd}, 211, 150), 'crowd')" # 人群
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.gender}, 212, 150), 'gender')" # 性别
-      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.query_brandsn}, 213, 150), 'query_brandsn')" # 品牌
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.confident_brandsns}, 213, 150), 'confident_brandsns')" # 品牌
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.words}, 214, 150), 'words')" # qp result分词结果
-      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.main_product_words}, 215, 150), 'main_product_words')" # 主产品词
-      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.vice_product_words}, 216, 150), 'vice_product_words')" # 主产品词
-      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.item_words}, 217, 150), 'item_words')" # 物品词
-      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.property_words}, 218, 150), 'property_words')" # 属性词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_main_product_words}, 215, 150), 'ner_main_product_words')" # 主产品词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_vice_product_words}, 216, 150), 'ner_vice_product_words')" # 主产品词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_property_words}, 218, 150), 'ner_property_words')" # 属性词
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.color_words}, 219, 150), 'color_words')" # 颜色词
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3}, 220, 150), 'qp_result_cat3')" # 全局反馈类目
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_male}, 221, 150), 'cat3_male')" # 男性反馈类目
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_male}, 222, 150), 'cat3_female')" #  女性反馈类目
+
 
   - level: 1
     ops:
