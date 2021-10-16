@@ -45,7 +45,7 @@ feature_config:
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.color_words}, 219, 150), 'color_words')" # 颜色词
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3}, 220, 150), 'qp_result_cat3')" # 全局反馈类目
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_male}, 221, 150), 'cat3_male')" # 男性反馈类目
-      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_male}, 222, 150), 'cat3_female')" #  女性反馈类目
+      - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_female}, 222, 150), 'cat3_female')" #  女性反馈类目
 
 
   - level: 1
