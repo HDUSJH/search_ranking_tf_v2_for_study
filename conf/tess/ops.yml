@@ -25,7 +25,7 @@ feature_config:
       - "sparse({Context.network_type}, 104)"             # 网络类型
 
       # Query特征
-      - "list_name(sparse_seq({SearchRecallQuery.query_hash}, 201, 150), 'search_query')" # query 分字
+      # - "list_name(sparse_seq({SearchRecallQuery.query_hash}, 201, 150), 'search_query')" # query 分字
       - "list_name(sparse_seq({QueryProcessInfo.query_seg_lst}, 202, 150), 'query_seg_lst')" # query分词
       # - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.main_prod}, 203, 150), 'main_prod')" # query主意图词
       # - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.ext_prod_lst}, 204, 150), 'ext_prod_lst')" # 扩展意图词
