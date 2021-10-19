@@ -25,7 +25,7 @@ feature_config:
       - "sparse({Context.network_type}, 104)"             # 网络类型
 
       # Query特征
-      - "list_name(sparse_seq({SearchRecallQuery.query_hash}, 201, 150), 'search_query')" # query 分字
+      - "list_name(sparse_seq({SearchRecallQuery.query_hash}, 201, 150), 'search_query')"     
       - "list_name(sparse_seq({QueryProcessInfo.query_seg_lst}, 202, 150), 'query_seg_lst')" # query分词
       - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.main_prod}, 203, 150), 'main_prod')" # query主意图词
       - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.ext_prod_lst}, 204, 150), 'ext_prod_lst')" # 扩展意图词
@@ -46,7 +46,7 @@ feature_config:
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3}, 220, 150), 'qp_result_cat3')" # 全局反馈类目
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_male}, 221, 150), 'cat3_male')" # 男性反馈类目
       - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_female}, 222, 150), 'cat3_female')" #  女性反馈类目
-
+      - "list_name(sparse_seq({SearchRecallQuery.query_hash_bigram}, 223, 150), 'search_query_bigram')"     
 
   - level: 1
     ops:
@@ -59,3 +59,22 @@ feature_config:
       - "sparse(seg({SearchRecallSpu.comments_satisfied_ratio}, [0.000001,0.5,0.67,0.75,0.86,0.90,0.95,0.96,0.97,0.98,0.99]), 306)" #好评率
       - "list_name(sparse_seq({SearchRecallSpu.spu_title}, 307, 150), 'spu_title')" # spu_title embedding
       - "sparse({SearchRecallSpu.spu_id}, 308)"                    # spu_id
+      - "list_name(sparse_seq({SearchRecallSpu.spu_title_bigram}, 309, 150), 'spu_title_bigram')" # 二元分字
+      - "sparse(seg({SearchRecallSpu.arrival_price}, [0,20,27,33,40,50,60,70,80,90,100,120,135,155,180,215,270,350,500,950,9999]), 310)"     # 到手价
+      - "sparse(seg({SearchRecallSpu.vipshop_price_}, [0,20,27,33,40,50,60,70,80,90,100,120,135,155,180,215,270,350,500,950,9999]), 311)"     # 唯品价
+      - "sparse(seg({SearchRecallSpu.market_price_}, [0,20,27,33,40,50,60,70,80,90,100,120,135,155,180,215,270,350,500,950,9999]), 312)"     # 市场价
+      - "sparse({SearchRecallSpu.has_video}, 313)"                    # 是否有视频
+      - "sparse({SearchRecallSpu.reputation_num}, 314)"               # 是评论数
+      - "sparse({SearchRecallSpu.reputation_pic_num}, 315)"           # 带图片的评论数
+      - "list_name(sparse_seq({SearchRecallSpu.suit_age}, 316, 150), 'suit_age')" # 适用年龄
+      - "sparse({SearchRecallSpu.suit_gender}, 317)"           # 适用性别
+      - "list_name(sparse_seq({SearchRecallSpu.suit_seasons}, 318, 150), 'suit_seasons')" # 适用季节
+      - "list_name(sparse_seq({SearchRecallSpu.item_word}, 319, 150), 'item_word')" # 物品词
+      - "list_name(sparse_seq({SearchRecallSpu.sellpoint}, 320, 150), 'sellpoint')" # 商品卖点
+
+
+
+
+
+
+
