@@ -19,8 +19,7 @@ entities:
     level: 0
     proto: QueryProcessInfo
     type_id: 5
-  - name: ItemEmbeddingList
-    level: 0
-    proto: ItemEmbeddingList
+  - name: Item
+    level: 1
+    proto: Item
     type_id: 6
-    
