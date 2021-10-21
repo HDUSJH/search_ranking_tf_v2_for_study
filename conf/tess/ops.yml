@@ -71,7 +71,7 @@ feature_config:
       - "list_name(sparse_seq({SearchRecallSpu.suit_seasons}, 318, 150), 'suit_seasons')" # 适用季节
       - "list_name(sparse_seq({SearchRecallSpu.item_word}, 319, 150), 'item_word')" # 物品词
       - "list_name(sparse_seq({SearchRecallSpu.sellpoint}, 320, 150), 'sellpoint')" # 商品卖点
-      - "list_name(sparse_seq({Item.spu_info.title_seg_lst}, 321, 150), 'title_seg_lst')" # 商品卖点
+      - "list_name(sparse_seq({Item.spu_info.title_seg_lst}, 321, 150), 'title_seg_lst')" # title 分词
 
 
 
