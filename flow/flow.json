@@ -11,7 +11,8 @@
                 "entity.3": "hdfs://bipcluster04/bip/external_data/vipreco/search_recall_query/entity/$dt/query",
                 "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user",
                 "entity.5": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
-                "type_join_seq": "1,2,3,4,5",
+                "entity.6": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_addTextEmb",
+                "type_join_seq": "1,2,3,4,5,6",
                 "retain_days": "1"
             }
         },
