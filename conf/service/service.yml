@@ -17,7 +17,7 @@ svr:
   properties_path: /home/apps/properties/tess.json
 tfserving:
   caller: test
-  name: search-prk-v1-wxin-faas-serving.ai.vip.com
+  name: search-recall-{version}-serving.ai.vip.com
   signature: predict_export_outputs
   timeout: 30
 timeout: 120
