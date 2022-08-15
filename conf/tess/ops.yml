@@ -77,7 +77,7 @@ feature_config:
       - "list_name(sparse_seq({SearchRecallItem.suit_seasons}, 318, 150), 'suit_seasons')" # 适用季节
       - "list_name(sparse_seq({SearchRecallItem.item_word}, 319, 150), 'item_word')" # 物品词
       - "list_name(sparse_seq({SearchRecallItem.sellpoint}, 320, 150), 'sellpoint')" # 商品卖点
-      - "list_name(sparse_seq({SearchRecallItem.title_seg_lst}, 321, 150), 'title_seg_lst')" # title 分词
+      - "list_name(sparse_seq({Item.title_seg_lst}, 321, 150), 'title_seg_lst')" # title 分词
       - "dense_list({SearchRecallItem.img_vec}, 322, 64)" # spu图片向量
       - "dense_list({SearchRecallItem.spu_emb_albert_tiny},323,312)"
       - "dense_list({SearchRecallItem.spu_word_mean_vec},324,128)"
