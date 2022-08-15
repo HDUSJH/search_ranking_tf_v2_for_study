@@ -3,9 +3,9 @@ entities:
     level: 0
     proto: Context
     type_id: 1
-  - name: SearchRecallSpu
+  - name: SearchRecallItem
     level: 1
-    proto: SearchRecallSpu
+    proto: SearchRecallItem
     type_id: 2
   - name: SearchRecallQuery
     level: 0

@@ -56,6 +56,7 @@ feature_config:
   - level: 1
     ops:
       # Spu
+      - "sparse({SearchRecallItem.goods_id}, 328)"                    # spu_id
       - "sparse({SearchRecallSpu.cat1_id}, 301)"                    # 一级类目id
       - "sparse({SearchRecallSpu.cat2_id}, 302)"                    # 二级类目id
       - "sparse({SearchRecallSpu.cat3_id}, 303)"                    # 三级类目id
