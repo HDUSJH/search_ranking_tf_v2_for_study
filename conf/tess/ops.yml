@@ -67,8 +67,20 @@ feature_config:
       - "sparse({SearchRecallItem.spu_id}, 308)"                    # spu_id
       - "list_name(sparse_seq({SearchRecallItem.spu_title_bigram}, 309, 150), 'spu_title_bigram')" # 二元分字
       - "sparse(seg({SearchRecallItem.arrival_price}, [0,20,27,33,40,50,60,70,80,90,100,120,135,155,180,215,270,350,500,950,9999]), 310)"     # 到手价
-      - "sparse(seg({SearchRecallItem.vipshop_price_}, [0,20,27,33,40,50,60,70,80,90,100,120,135,155,180,215,270,350,500,950,9999]), 311)"     # 唯品价
-      - "sparse(seg({SearchRecallItem.market_price_}, [0,20,27,33,40,50,60,70,80,90,100,120,135,155,180,215,270,350,500,950,9999]), 312)"     # 市场价
+      - "sparse(seg({SearchRecallItem.vipshop_price}, [0,20,27,33,40,50,60,70,80,90,100,120,135,155,180,215,270,350,500,950,9999]), 311)"     # 唯品价
+      - "sparse(seg({SearchRecallItem.market_price}, [0,20,27,33,40,50,60,70,80,90,100,120,135,155,180,215,270,350,500,950,9999]), 312)"     # 市场价
+
+      - "sparse(seg({SearchRecallItem.click_count_30d}, [0,1,3,7,13,22,34,51,73,102,141,193,265,365,509,724,1065,1664,2879,6245]), 341)"
+      - "sparse(seg({SearchRecallItem.add_cart_count_30d}, [0,1,3,7,14,27,51,106,281]), 342)"
+      - "sparse(seg({SearchRecallItem.click_order_rate_30d}, [0.000001,0.001,0.004,0.006,0.008,0.01,0.012,0.015,0.017,0.021,0.026,0.032,0.04,0.052,0.073,0.114,0.25]), 343)"
+      - "sparse(seg({SearchRecallItem.goods_return_rate_30d}, [0.000001,0.02,0.071,0.114,0.154,0.2,0.241,0.286,0.333,0.389,0.464,0.514,0.667]), 344)"
+      - "sparse({SearchRecallItem.is_new}, 345)"                                                                           # 是否新款
+      - "sparse({SearchRecallItem.is_hot}, 346)"                                                                           # 是否爆款
+      - "sparse(seg({SearchRecallItem.arrival_price_7d}, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0]), 347)"
+      - "sparse(seg({SearchRecallItem.arrival_price_30d}, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0]), 348)"
+      - "list_name(sparse_seq({SearchRecallItem.color}, 641, 50),'color')"                                                                    # 商品颜色
+      - "list_name(sparse_seq({SearchRecallItem.size}, 642, 50),'size')"
+
       - "sparse({SearchRecallItem.has_video}, 313)"                    # 是否有视频
       - "sparse({SearchRecallItem.reputation_num}, 314)"               # 是评论数
       - "sparse({SearchRecallItem.reputation_pic_num}, 315)"           # 带图片的评论数
@@ -84,8 +96,8 @@ feature_config:
       - "dense_list({SearchRecallItem.spu_word_max_vec},325,128)"
       - "dense_list({SearchRecallItem.spu_char_mean_vec},326,128)"
       - "dense_list({SearchRecallItem.spu_char_max_vec},327,128)"
-
-
-
+      - "dense_list({SearchRecallItem.spu_overall_behavior_embdding},330,50)"
+      - "dense_list({SearchRecallItem.brand_overall_behavior_embdding},331,50)"
+      - "dense_list({SearchRecallItem.spu_pic_embdding},333,50)"
 
 
