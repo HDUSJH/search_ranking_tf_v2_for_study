@@ -95,9 +95,9 @@ feature_config:
     - "list_name(sparse_seq({ItemExtra.item_tags.clk_qry_terms}, 201, 50), 'spu_clk_qry_terms')"
     - "list_name(sparse_seq({ItemExtra.item_tags.wear_tags_mining}, 201, 50), 'item_wear_tags_mining')"
 
-    - "list_name(sparse_seq({ItemExtra.item_ngram.unigram_list}, 201, 20), 'item_1gram')"
-    - "list_name(sparse_seq({ItemExtra.item_ngram.bigram_list}, 201, 20), 'item_2gram')"
-    - "list_name(sparse_seq({ItemExtra.item_ngram.trigram_list}, 201, 20), 'item_3gram')"
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.unigram_list}, 201, 20), 'item_1gram')"
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.bigram_list}, 201, 20), 'item_2gram')"
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.trigram_list}, 201, 20), 'item_3gram')"
 
     - "dense_list({Item.goods_embedding_info.spu_pic_embdding}, 360, 64)"
     - "dense_list({ItemExtra.item_emb.emb_bert_rel}, 361, 300)"  
