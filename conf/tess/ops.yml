@@ -73,7 +73,7 @@ feature_config:
     - "list_name(sparse_seq({Item.spu_info.spu_item}, 201, 50), 'spu_words')"                # 商品物品词
     - "list_name(sparse_seq({Item.spu_info.spu_sellpoint}, 334, 50), 'spu_sellpoint')"       # 商品卖点
     - "list_name(sparse_seq({Item.spu_info.main_prod_id_st}, 335, 50), 'spu_main_prod_id')"  # 商品主产品词id
-    - "list_name(sparse_seq({Item.spu_info.ext_prod_id_st}, 335, 50), 'spu_ext_prod_id')"    # 商品副产品词id
+    - "list_name(sparse_seq({Item.spu_info.ext_prod_id_lst}, 335, 50), 'spu_ext_prod_id')"    # 商品副产品词id
     - "list_name(sparse_seq({Item.spu_info.property_id_lst}, 335, 50), 'spu_prop_id')"       # 商品属性词id
     - "list_name(sparse_seq({Item.pic_info.color}, 338, 50), 'item_pic_color')"              # 商品颜色
     - "list_name(sparse_seq({Item.pic_info.size}, 339, 50), 'item_pic_size')"                # 商品尺码
