@@ -1,0 +1,107 @@
+feature_config:
+  - level: 0
+    ops:
+    # User
+    - "sparse({User.user_id}, 1)"  # 用户id
+
+    - "list_name(sparse_seq({User.[seq_order, 50].goods_id}, 301, 50),'userLT_ord_g')"                    # 用户长期订单序列
+    - "list_name(sparse_seq({UserRT.user_click_item.[item_info, 50].goods_id}, 301, 50),'userRT_clk_g')"  # 用户实时点击商品序列
+
+    # QueryProcessInfo 
+    - "sparse({QueryProcessInfo.query}, 201)"                                                                              # 搜索词
+    - "list_name(sparse_seq({QueryProcessInfo.query_seg_lst}, 201, 20), 'qry_segs')"                                       # 搜索分词列表
+    - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.main_prod}, 202, 20), 'qry_int_main_prod')"                # 主产品意图
+    - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.ext_prod_lst}, 202, 20), 'qry_int_ext_prod')"              # 扩展产品意图
+    - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.prop_lst}, 202, 20), 'qry_int_props')"                     # 属性词意图
+    - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.brandsn}, 306, 20), 'qry_int_brand')"                      # 品牌意图
+
+    - "sparse({QueryProcessInfo.query_process_result.norm_query}, 211)"
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.crowd}, 212, 20), 'qry_res_crowd')"                     # 适用人群
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.gender}, 213, 20), 'qry_res_gender')"                   # 适用性别
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3}, 305, 20), 'qry_res_cat3')"                       # 全局反馈三级类目-新类目
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_female}, 305, 20), 'qry_res_cat3_fm')"             # 全局反馈女性三级类目-新类目
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_male}, 305, 20), 'qry_res_cat3_m')"                # 全局反馈男性三级类目-新类目
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.confident_brandsns}, 306, 20), 'qry_res_conf_brand')"   # 反馈置信品牌
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.color_words}, 201, 20), 'qry_res_color')"               # 颜色词
+
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.words}, 201, 20), 'qry_ner_segs')"                                # ner分词结果
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_main_product_words}, 201, 20), 'qry_res_main_prod_words')"    # NER识别 主产品词
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_vice_product_words}, 201, 20), 'qry_res_vice_prod_words')"    # NER识别 副产品词
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_property_words}, 201, 20), 'qry_res_prop_words')"             # NER识别 属性词
+
+    - "sparse(list_size({QueryProcessInfo.query_process_result.words}), 231)"     #  queryNER分词长度
+    - "sparse(comb(truncate(list_size({QueryProcessInfo.query_process_result.ner_main_product_words}), 0, 1), truncate(list_size({QueryProcessInfo.query_process_result.ner_property_words}), 0, 1), truncate(list_size({QueryProcessInfo.query_process_result.confident_brandsns}), 0, 1)), 232)"  # query类型编码
+
+    # QueryExtra
+    - "list_name(sparse_seq({QueryExtra.query_ngram.unigram_list}, 201, 20), 'qry_1gram')"  # query 1-gram
+    - "list_name(sparse_seq({QueryExtra.query_ngram.bigram_list}, 201, 20), 'qry_2gram')"   # query 2-gram
+    - "list_name(sparse_seq({QueryExtra.query_ngram.trigram_list}, 201, 20), 'qry_3gram')"  # query 3-gram
+
+    - "dense_list({QueryExtra.query_emb.emb_bert_rel}, 251, 300)"        # query BERT向量
+    - "dense_list({QueryExtra.query_emb.emb_w2v_word_mean}, 252, 128)"   # query W2V向量 词粒度mean
+    - "dense_list({QueryExtra.query_emb.emb_w2v_word_max}, 253, 128)"    # query W2V向量 词粒度max
+    - "dense_list({QueryExtra.query_emb.emb_w2v_char_mean}, 254, 128)"   # query W2V向量 字粒度mean
+    - "dense_list({QueryExtra.query_emb.emb_w2v_char_max}, 255, 128)"    # query W2V向量 字粒度max
+
+
+  - level: 1
+    ops:
+    # Item
+    - "sparse({Item.goods_id}, 301)"                   # goods_id
+    - "sparse({Item.spu_info.spu_id}, 302)"            # spu_id
+    - "sparse({Item.cat1_id}, 303)"                    # 一级类目id
+    - "sparse({Item.cat2_id}, 304)"                    # 二级类目id
+    - "sparse({Item.cat3_id}, 305)"                    # 三级类目id
+    - "sparse({Item.brandsn}, 306)"                    # 品牌
+    - "sparse({Item.brandsn_level}, 307)"              # 品牌等级
+    - "sparse({Item.spu_info.is_new}, 308)"            # 是否是新款
+    - "sparse({Item.spu_info.is_hot}, 309)"            # 是否是爆款
+    - "sparse({Item.spu_info.is_vip_special}, 310)"    # 是否是唯品会专供款
+    - "sparse({Item.cd_level}, 311)"                   # 穿戴品牌等级
+    - "sparse({Item.bp_level}, 312)"                   # 标品品牌等级
+    - "sparse({Item.cat1_brand_label}, 313)"           # 品牌聚类标签
+
+    - "sparse(comb({Item.cat2_id}, seg({Item.goods_price_info.arrival_price}, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0])), 320)"
+    - "sparse(comb({Item.cat2_id}, seg({Item.goods_appraise_info.comments_satisfied_ratio}, [0.000001,0.5,0.67,0.75,0.86,0.90,0.95,0.96,0.97,0.98,0.99])), 321)"
+    - "sparse(comb({Item.cat2_id}, seg({Item.goods_stat_info.click_count_30d}, [0,1,3,7,13,22,34,51,73,102,141,193,265,365,509,724,1065,1664,2879,6245])), 322)"
+    - "sparse(comb({Item.cat2_id}, seg({Item.goods_stat_info.add_cart_count_30d}, [0,1,3,7,14,27,51,106,281])), 323)"
+    - "sparse(comb({Item.cat2_id}, seg({Item.goods_stat_info.click_order_rate_30d}, [0.000001,0.001,0.004,0.006,0.008,0.01,0.012,0.015,0.017,0.021,0.026,0.032,0.04,0.052,0.073,0.114,0.25])), 324)"
+
+    - "list_name(sparse_seq({Item.spu_info.spu_age}, 330, 50), 'spu_age')"                   # 商品适用年龄段
+    - "list_name(sparse_seq({Item.spu_info.gender}, 331, 50), 'spu_gender')"                 # 商品适用性别
+    - "list_name(sparse_seq({Item.spu_info.suit_season}, 332, 50), 'spu_season')"            # 商品适用季节
+    - "list_name(sparse_seq({Item.spu_info.spu_item}, 201, 50), 'spu_words')"                # 商品物品词
+    - "list_name(sparse_seq({Item.spu_info.spu_sellpoint}, 334, 50), 'spu_sellpoint')"       # 商品卖点
+    - "list_name(sparse_seq({Item.spu_info.main_prod_id_st}, 335, 50), 'spu_main_prod_id')"  # 商品主产品词id
+    - "list_name(sparse_seq({Item.spu_info.ext_prod_id_lst}, 335, 50), 'spu_ext_prod_id')"    # 商品副产品词id
+    - "list_name(sparse_seq({Item.spu_info.property_id_lst}, 335, 50), 'spu_prop_id')"       # 商品属性词id
+    - "list_name(sparse_seq({Item.pic_info.color}, 338, 50), 'item_pic_color')"              # 商品颜色
+    - "list_name(sparse_seq({Item.pic_info.size}, 339, 50), 'item_pic_size')"                # 商品尺码
+
+    - "list_name(sparse_seq({Item.spu_applicable_gender}, 340, 50), 'item_crowd')"           # 商品适用性别/人群
+    - "list_name(sparse_seq(comb_seq_container({Item.[tags, 50].tag_group_id}, {Item.[tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g1')"                              # vkg标签 group1
+    - "list_name(sparse_seq(comb_seq_container({Item.[mining_tags, 50].tag_group_id}, {Item.[mining_tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g2')"                # vkg标签 group2
+    - "list_name(sparse_seq(comb_seq_container({Item.[cat3_important_tag, 50].tag_group_id}, {Item.[cat3_important_tag, 50].tag_id}), 341, 50), 'item_vkg_tags_g3')"  # vkg标签 group3
+
+    # ItemExtra
+    - "list_name(sparse_seq({ItemExtra.item_tags.title_words}, 201, 50), 'item_ttl_segs')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.title_main_prods}, 201, 50), 'item_ttl_main_prods')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.title_vice_prods}, 201, 50), 'item_ttl_vice_prods')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.title_props}, 201, 50), 'item_ttl_props')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.add_main_prods}, 201, 50), 'item_add_main_prods')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.add_vice_prods}, 201, 50), 'item_add_vice_prods')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.add_props}, 201, 50), 'item_add_props')"
+
+    - "list_name(sparse_seq({ItemExtra.item_tags.clk_qry_terms}, 201, 50), 'spu_clk_qry_terms')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.wear_tags_mining}, 201, 50), 'item_wear_tags_mining')"
+
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.unigram_list}, 201, 50), 'item_1gram')"
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.bigram_list}, 201, 50), 'item_2gram')"
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.trigram_list}, 201, 50), 'item_3gram')"
+
+    - "dense_list({Item.goods_embedding_info.spu_pic_embdding}, 360, 64)"
+    - "dense_list({ItemExtra.item_emb.emb_bert_rel}, 361, 300)"  
+    - "dense_list({ItemExtra.item_emb.emb_w2v_word_mean}, 362, 128)"
+    - "dense_list({ItemExtra.item_emb.emb_w2v_word_max}, 363, 128)"  
+    - "dense_list({ItemExtra.item_emb.emb_w2v_char_mean}, 364, 128)"
+    - "dense_list({ItemExtra.item_emb.emb_w2v_char_max}, 365, 128)"

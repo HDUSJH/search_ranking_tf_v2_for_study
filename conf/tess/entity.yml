@@ -1,8 +1,4 @@
 entities:
-  - name: User
-    level: 0
-    proto: User
-    type_id: 1
   - name: Item
     level: 1
     proto: Item
@@ -11,10 +7,6 @@ entities:
     level: 0
     proto: QueryProcessInfo
     type_id: 3
-  - name: UserRT
-    level: 0
-    proto: UserRT
-    type_id: 5
   - name: QueryExtra
     level: 0
     proto: SearchRecallQueryExtra
