@@ -100,5 +100,5 @@ feature_config:
     - "dense_list({ItemExtra.item_emb.emb_bert_rel}, 361, 300)"                                         # 商品向量数据-标题BERT向量 
     - "dense_list({ItemExtra.item_emb.emb_w2v_word_mean}, 362, 128)"                                    # 商品向量数据-标题词向量 (mean-pooling聚合)
     - "dense_list({ItemExtra.item_emb.emb_w2v_word_max}, 363, 128)"                                     # 商品向量数据-标题词向量 (max-pooling聚合)
-    - "dense_list({ItemExtra.item_emb.emb_w2v_char_mean}, 364, 128)"                                    # 商品向量数据-标题字向量 (max-pooling聚合)
+    - "dense_list({ItemExtra.item_emb.emb_w2v_char_mean}, 364, 128)"                                    # 商品向量数据-标题字向量 (mean-pooling聚合)
     - "dense_list({ItemExtra.item_emb.emb_w2v_char_max}, 365, 128)"                                     # 商品向量数据-标题字向量 (max-pooling聚合)
