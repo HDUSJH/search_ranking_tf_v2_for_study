@@ -94,9 +94,6 @@ feature_config:
     - "list_name(sparse_seq({ItemExtra.item_title_ngram.bigram_list}, 345, 50), 'item_2gram')"          # 商品标题 bigram列表
     - "list_name(sparse_seq({ItemExtra.item_title_ngram.trigram_list}, 345, 50), 'item_3gram')"         # 商品标题 trigram列表
 
-    - "dense_list({Item.spu_info.spu_img_vec}, 360, 64)"                                                # 商品向量数据-图像向量       
     - "dense_list({ItemExtra.item_emb.emb_bert_rel}, 361, 300)"                                         # 商品向量数据-标题BERT向量 
     - "dense_list({ItemExtra.item_emb.emb_w2v_word_mean}, 362, 128)"                                    # 商品向量数据-标题词向量 (mean-pooling聚合)
-    - "dense_list({ItemExtra.item_emb.emb_w2v_word_max}, 363, 128)"                                     # 商品向量数据-标题词向量 (max-pooling聚合)
     - "dense_list({ItemExtra.item_emb.emb_w2v_char_mean}, 364, 128)"                                    # 商品向量数据-标题字向量 (mean-pooling聚合)
-    - "dense_list({ItemExtra.item_emb.emb_w2v_char_max}, 365, 128)"                                     # 商品向量数据-标题字向量 (max-pooling聚合)
