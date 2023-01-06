@@ -32,11 +32,9 @@ feature_config:
     - "list_name(sparse_seq({QueryExtra.query_ngram.bigram_list}, 233, 20), 'qry_2gram')"   # query 2-gram
     - "list_name(sparse_seq({QueryExtra.query_ngram.trigram_list}, 233, 20), 'qry_3gram')"  # query 3-gram
 
-    - "dense_list({QueryExtra.query_emb.emb_bert_rel}, 251, 312)"        # query ALBERT向量
+    - "dense_list({QueryExtra.query_emb.emb_bert_rel}, 251, 300)"        # query BERT向量
     - "dense_list({QueryExtra.query_emb.emb_w2v_word_mean}, 252, 128)"   # query W2V向量 词粒度mean
-    - "dense_list({QueryExtra.query_emb.emb_w2v_word_max}, 253, 128)"    # query W2V向量 词粒度max
     - "dense_list({QueryExtra.query_emb.emb_w2v_char_mean}, 254, 128)"   # query W2V向量 字粒度mean
-    - "dense_list({QueryExtra.query_emb.emb_w2v_char_max}, 255, 128)"    # query W2V向量 字粒度max
 
 
   - level: 1
@@ -74,29 +72,31 @@ feature_config:
     - "list_name(sparse_seq({Item.pic_info.size}, 339, 50), 'item_pic_size')"                # 商品尺码
 
     - "list_name(sparse_seq({Item.spu_applicable_gender}, 340, 50), 'item_crowd')"           # 商品适用性别/人群
-    - "list_name(sparse_seq(comb_seq_container({Item.[tags, 50].tag_group_id}, {Item.[tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g1')"                              # vkg标签 group1
-    - "list_name(sparse_seq(comb_seq_container({Item.[mining_tags, 50].tag_group_id}, {Item.[mining_tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g2')"                # vkg标签 group2
-    - "list_name(sparse_seq(comb_seq_container({Item.[cat3_important_tag, 50].tag_group_id}, {Item.[cat3_important_tag, 50].tag_id}), 341, 50), 'item_vkg_tags_g3')"  # vkg标签 group3
+
+    # VKG三级类目重要标签组
+    - "list_name(sparse_seq(Item.[tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g1')"          # vkg标签 group1
+    - "list_name(sparse_seq(Item.[mining_tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g2')"   # vkg标签 group2
+
 
     # ItemExtra
-    - "list_name(sparse_seq({ItemExtra.item_tags.title_words}, 342, 50), 'item_ttl_segs')"
-    - "list_name(sparse_seq({ItemExtra.item_tags.title_main_prods}, 342, 50), 'item_ttl_main_prods')"
-    - "list_name(sparse_seq({ItemExtra.item_tags.title_vice_prods}, 342, 50), 'item_ttl_vice_prods')"
-    - "list_name(sparse_seq({ItemExtra.item_tags.title_props}, 342, 50), 'item_ttl_props')"
-    - "list_name(sparse_seq({ItemExtra.item_tags.add_main_prods}, 342, 50), 'item_add_main_prods')"
-    - "list_name(sparse_seq({ItemExtra.item_tags.add_vice_prods}, 342, 50), 'item_add_vice_prods')"
-    - "list_name(sparse_seq({ItemExtra.item_tags.add_props}, 342, 50), 'item_add_props')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.title_words}, 342, 50), 'item_ttl_segs')"              # 商品标题分词列表
+    - "list_name(sparse_seq({ItemExtra.item_tags.title_main_prods}, 342, 50), 'item_ttl_main_prods')"   # 商品标题NER结果-主产品词
+    - "list_name(sparse_seq({ItemExtra.item_tags.title_vice_prods}, 342, 50), 'item_ttl_vice_prods')"   # 商品标题NER结果-副产品词
+    - "list_name(sparse_seq({ItemExtra.item_tags.title_props}, 342, 50), 'item_ttl_props')"             # 商品标题NER结果-属性词
+    - "list_name(sparse_seq({ItemExtra.item_tags.add_main_prods}, 342, 50), 'item_add_main_prods')"     # 商品GU资料补充-主产品词
+    - "list_name(sparse_seq({ItemExtra.item_tags.add_vice_prods}, 342, 50), 'item_add_vice_prods')"     # 商品GU资料补充-副产品词
+    - "list_name(sparse_seq({ItemExtra.item_tags.add_props}, 342, 50), 'item_add_props')"               # 商品GU资料补充-属性词
 
-    - "list_name(sparse_seq({ItemExtra.item_tags.clk_qry_terms}, 343, 50), 'spu_clk_qry_terms')"
-    - "list_name(sparse_seq({ItemExtra.item_tags.wear_tags_mining}, 344, 50), 'item_wear_tags_mining')"
+    - "list_name(sparse_seq({ItemExtra.item_tags.clk_qry_terms}, 343, 50), 'spu_clk_qry_terms')"        # 商品热门query分词列表 (取高点击/加购Q-I数据, group by item得到query分词列表)
+    - "list_name(sparse_seq({ItemExtra.item_tags.wear_tags_mining}, 344, 50), 'item_wear_tags_mining')" # 穿戴类标签挖掘 (细粒度的颜色/版型/风格等标签)
 
-    - "list_name(sparse_seq({ItemExtra.item_title_ngram.unigram_list}, 345, 50), 'item_1gram')"
-    - "list_name(sparse_seq({ItemExtra.item_title_ngram.bigram_list}, 345, 50), 'item_2gram')"
-    - "list_name(sparse_seq({ItemExtra.item_title_ngram.trigram_list}, 345, 50), 'item_3gram')"
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.unigram_list}, 345, 50), 'item_1gram')"         # 商品标题 unigram列表
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.bigram_list}, 345, 50), 'item_2gram')"          # 商品标题 bigram列表
+    - "list_name(sparse_seq({ItemExtra.item_title_ngram.trigram_list}, 345, 50), 'item_3gram')"         # 商品标题 trigram列表
 
-    - "dense_list({Item.spu_info.spu_img_vec}, 360, 64)"
-    - "dense_list({ItemExtra.item_emb.emb_bert_rel}, 361, 312)"
-    - "dense_list({ItemExtra.item_emb.emb_w2v_word_mean}, 362, 128)"
-    - "dense_list({ItemExtra.item_emb.emb_w2v_word_max}, 363, 128)"  
-    - "dense_list({ItemExtra.item_emb.emb_w2v_char_mean}, 364, 128)"
-    - "dense_list({ItemExtra.item_emb.emb_w2v_char_max}, 365, 128)"
+    - "dense_list({Item.spu_info.spu_img_vec}, 360, 64)"                                                # 商品向量数据-图像向量       
+    - "dense_list({ItemExtra.item_emb.emb_bert_rel}, 361, 300)"                                         # 商品向量数据-标题BERT向量 
+    - "dense_list({ItemExtra.item_emb.emb_w2v_word_mean}, 362, 128)"                                    # 商品向量数据-标题词向量 (mean-pooling聚合)
+    - "dense_list({ItemExtra.item_emb.emb_w2v_word_max}, 363, 128)"                                     # 商品向量数据-标题词向量 (max-pooling聚合)
+    - "dense_list({ItemExtra.item_emb.emb_w2v_char_mean}, 364, 128)"                                    # 商品向量数据-标题字向量 (mean-pooling聚合)
+    - "dense_list({ItemExtra.item_emb.emb_w2v_char_max}, 365, 128)"                                     # 商品向量数据-标题字向量 (max-pooling聚合)

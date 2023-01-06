@@ -1,0 +1,17 @@
+entities:
+  - name: Item
+    level: 1
+    proto: Item
+    type_id: 2
+  - name: QueryProcessInfo
+    level: 0
+    proto: QueryProcessInfo
+    type_id: 3
+  - name: QueryExtra
+    level: 0
+    proto: SearchRecallQueryExtra
+    type_id: 8
+  - name: ItemExtra
+    level: 1
+    proto: SearchRecallItemExtra
+    type_id: 9
