@@ -74,9 +74,9 @@ feature_config:
     - "list_name(sparse_seq({Item.spu_applicable_gender}, 340, 50), 'item_crowd')"           # 商品适用性别/人群
 
     # VKG三级类目重要标签组
-    - "list_name(sparse_seq({Item.[tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g1')"          # vkg标签 group1
-    - "list_name(sparse_seq({Item.[mining_tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g2')"   # vkg标签 group2
-
+    - "list_name(sparse_seq({Item.[tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g1')"
+    - "list_name(sparse_seq({Item.[mining_tags, 50].tag_id}), 341, 50), 'item_vkg_tags_g2')" 
+    - "list_name(sparse_seq({Item.[cat3_important_tag, 50].tag_id}), 341, 50), 'item_vkg_tags_g3')" 
 
     # ItemExtra
     - "list_name(sparse_seq({ItemExtra.item_tags.title_words}, 342, 50), 'item_ttl_segs')"              # 商品标题分词列表
