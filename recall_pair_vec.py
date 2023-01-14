@@ -3,14 +3,10 @@ from fepie.frontend.ast.save import FeatureExtract
 from fepie.frontend.ast.sparse import FepieHashType
 from fepie.backend.generate_agent import GenerateAgent
 
-from features.query_features import create_query_features
 from features.item_features import create_item_features
-from features.item_neg_features import create_item_neg_features
 
 from schema.ItemEntity import ItemSchema as ISchema
-from schema.query_process_info import QueryProcessInfoSchema as QPSchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
-from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESchema
 
 
 def recall_pair() -> FeatureExtract:
