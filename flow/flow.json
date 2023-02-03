@@ -5,14 +5,12 @@
             "desc_name": "Match",
             "deps": [],
             "params": {
-                "impression": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/impression/$dt/search_recall_clk_imp_v5",
+                "impression": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/impression/$dt/search_recall_clk_imp_v2_m1",
                 "entity.2": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
                 "entity.3": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
                 "entity.8": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
                 "entity.9": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
-                "entity.10": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
-                "entity.11": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
-                "type_join_seq": "3,8,2,10,9,11",
+                "type_join_seq": "3,8,2,9",
                 "retain_days": "1"
             }
         },
