@@ -1,0 +1,36 @@
+{
+    "nodes": [
+        {
+            "name": "match_1",
+            "desc_name": "Match",
+            "deps": [],
+            "params": {
+                "impression": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/impression/$dt/test_search_recall_total_query",
+                "entity.2": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
+                "entity.3": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
+                "entity.8": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
+                "entity.9": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "type_join_seq": "3,8,2,9",
+                "retain_days": "1"
+            }
+        },
+        {
+            "name": "fepie_1",
+            "desc_name": "FepieFeatureExtractor",
+            "deps": [
+                "match_1"
+            ],
+            "params": {
+                "so_name": "recall",
+                "fe_name": "fe",
+                "out_type": "tf"
+            }
+        }
+    ],
+    "targets": [
+        "fepie_1"
+    ],
+     "params": {
+        "retain_days": "90"
+    }
+}
