@@ -1,5 +1,8 @@
 fepie init \
     --idl_base ./idls \
+    --proto UserEntity.proto \
+    --proto userRT.proto \
+    --proto item_info.proto \
     --proto ItemEntity.proto \
     --proto query_process_info.proto \
     --proto sea_recall_item_extra.proto \
