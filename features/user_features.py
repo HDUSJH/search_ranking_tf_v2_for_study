@@ -52,7 +52,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         ),
         "sparse_seq_qu_usr_clk_brand": sparse_seq(
             _fetch_seq_in_seq(
-                usr.seq_click, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_sn, len_search=100, res_type=UI32List
+                usr.seq_click, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI32List
             ),
             col_id=306,
             fixed_length=50
@@ -73,7 +73,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         ),
         "sparse_seq_qu_usr_cart_brand": sparse_seq(
             _fetch_seq_in_seq(
-                usr.seq_cart, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_sn, len_search=100, res_type=UI32List
+                usr.seq_cart, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI32List
             ),
             col_id=306,
             fixed_length=50
@@ -99,7 +99,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         ),
         "sparse_seq_qu_urt_clk_brand": sparse_seq(
             _fetch_seq_in_seq(
-                urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_sn, len_search=100, res_type=UI32List
+                urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI32List
             ),
             col_id=306,
             fixed_length=50
@@ -120,7 +120,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         ),
         "sparse_seq_qu_urt_cart_brand": sparse_seq(
             _fetch_seq_in_seq(
-                urt.user_add_cart_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_sn, len_search=100, res_type=UI32List
+                urt.user_add_cart_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI32List
             ),
             col_id=306,
             fixed_length=50
