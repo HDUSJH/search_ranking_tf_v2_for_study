@@ -4,7 +4,7 @@
 
 from fepie.frontend.api import *
 from fepie.frontend.ast.save import FeatureExtract
-from fepie.frontend.ast.repeated import F32List
+from fepie.frontend.ast.repeated import F32List, F64List, StringList, UI32List, UI64List
 from schema.query_process_info import QueryProcessInfoSchema as QPSchema
 from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESchema
 

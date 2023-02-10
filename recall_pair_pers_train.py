@@ -28,7 +28,7 @@ def recall_pair() -> FeatureExtract:
     item_neg = ISchema.entity_of(entity_type=10, level=1)
     item_ext_neg = IESchema.entity_of(entity_type=11, level=1)
 
-    create_user_features(usr, urt, fe)
+    create_user_features(usr, urt, qp, fe)
     create_query_features(qp, qe, fe)
     create_item_features(item, item_ext, fe)
     create_item_neg_features(item_neg, item_ext_neg, fe)
