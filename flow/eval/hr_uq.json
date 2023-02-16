@@ -5,14 +5,14 @@
             "desc_name": "Match",
             "deps": [],
             "params": {
-                "impression": "hdfs://bipcluster08/ai/search/tess_data/guangxin.song/impression/$dt/search_recallper_quclkv5",
-                "entity.1": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_v1.31",
+                "impression": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/search_recallper_impression_topq",
+                "entity.1": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
                 "entity.2": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
-                "entity.3": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
+                "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_v1.31",
                 "entity.5": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_rt_v2",
-                "entity.8": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
-                "entity.9": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
-                "type_join_seq": "3,8,2,9,5,1",
+                "entity.3": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
+                "entity.6": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "type_join_seq": "1,2,3,6,5,4",
                 "retain_days": "1"
             }
         },
