@@ -5,7 +5,7 @@
             "desc_name": "Match",
             "deps": [],
             "params": {
-                "impression": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/search_recallper_impressionv3",
+                "impression": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/search_recallper_impression_topq",
                 "entity.1": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
                 "entity.2": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
                 "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_v1.31",
