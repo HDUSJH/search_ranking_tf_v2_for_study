@@ -58,6 +58,7 @@ class BaseFramework:
         self.save_dir = None
 
         self.date_arr = self.get_train_dates()
+        self.task_restore_dir = None
         if self.args.restore_dthm != '':
             self.restore_dthm = self.args.restore_dthm
             self.task_restore_dir = self.get_restore_dir(self.restore_dthm)
@@ -114,7 +115,8 @@ class BaseFramework:
             test_files = all_train_files[train_size:]
             predict_out = self.task_config["all_predict_out"]
             remote_save_dir = predict_out.format(task=self.args.model_id, dthm=one_date + '_' + one_date)
-            self.predict(all_train_files, remote_save_dir)
+            if self.task_restore_dir is not None:
+                self.predict(all_train_files, remote_save_dir)
             self.train(train_files)
             self.task_restore_dir = self.save_dir
             test_predict_out = self.task_config["test_predict_out"]

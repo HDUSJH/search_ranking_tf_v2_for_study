@@ -10,7 +10,7 @@ from __future__ import absolute_import, division, print_function
 import logging
 import time
 
-from conf_parser import ConfParser
+from conf_parser.conf_parser import ConfParser
 from frameworks.base_framework import BaseFramework
 from utils.args import get_args
 
