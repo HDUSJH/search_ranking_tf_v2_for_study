@@ -47,7 +47,7 @@ def main():
     running_config = get_conf_parser(args)
 
     start_time = time.time()
-    for step in args.task_steps.split(","):
+    for step in args.task_steps.split("|"):
         if step == "batch_train":
             logging.info("begin batch_train steps")
             batch_train_model(running_config)
