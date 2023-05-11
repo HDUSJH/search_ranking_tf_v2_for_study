@@ -22,10 +22,10 @@ from utils.constants import Constants
 from utils.model_utils import get_optimizer, get_sample_logits
 
 
-def model_fn(features, mode, conf_parser):
-    task_yaml = conf_parser.task_yaml
-    feature_conf = conf_parser.feature_conf
-    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id']
+def model_fn(features, mode, params):
+    task_yaml = params.task_yaml
+    feature_conf = params.feature_conf
+    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
     # tf.io.parse_example 解析的 Tensor 不支持 tf.uint64
     features = {
         k: tf.bitcast(v, tf.uint64) if v.dtype == tf.int64 else v
@@ -50,7 +50,7 @@ def model_fn(features, mode, conf_parser):
         sparse_feat_num, sparse_seq_num, dense_feat_num, dense_seq_feat_num, batch_size)
     )
     logging.info("debug>>> ------ build embeddings -------")
-    emb_variables = []
+    emb_variables = {}
     for embedding_size in task_yaml['afm_emb_size']:
         emb_variable = ts.srm_variable.get_variable(
             name="emb_variable_" + str(embedding_size),
@@ -60,13 +60,13 @@ def model_fn(features, mode, conf_parser):
         emb_variables[embedding_size] = emb_variable
 
     logging.info("debug>>> ------ build sparse feature -------")
-    sparse_fc_inputs = get_sparse_embedded(features, emb_variables, conf_parser, mode)
+    sparse_fc_inputs = get_sparse_embedded(features, emb_variables, params, mode)
     logging.info("debug>>> ------ build sparse seq feature -------")
-    sparse_seq_fc_input = get_sparse_seq_embedded(features, emb_variables, conf_parser, mode)
+    sparse_seq_fc_input = get_sparse_seq_embedded(features, emb_variables, params, mode)
     logging.info("debug>>> ------ build dense feature -------")
-    dense_fc_inputs = get_dense_feature_input(features, conf_parser)
+    dense_fc_inputs = get_dense_feature_input(features, params)
     logging.info("debug>>> ------ build dense seq feature -------")
-    dense_seq_fc_inputs = get_dense_seq_feature_input(features, conf_parser)
+    dense_seq_fc_inputs = get_dense_seq_feature_input(features, params)
 
     logging.info("debug>>> ------ build labels -------")
     has_label = True if 'is_clk' in features else False
@@ -75,14 +75,17 @@ def model_fn(features, mode, conf_parser):
     logging.info("debug>>> is_training: {}, has_label: {}".format(is_train, has_label))
     if has_label:
         valid_towers, tower_ins_idx, tower2label = label_handler(valid_towers, features,
-                                                                 conf_parser.tower2label_name)
+                                                                 params.tower2label_name)
 
     logging.info("debug>>> ------ build senet -------")
     senet_sparse_fc_inputs = []
-    inputs = sparse_fc_inputs + sparse_seq_fc_input
+    inputs = sparse_fc_inputs + [sparse_seq_fc_input]
     for idx, sparse_fc_input in enumerate(inputs):
-        senet_emb = build_senet(sparse_fc_input, is_train,
+        senet_emb = build_senet(sparse_fc_input,
+                                is_train,
                                 squeeze_ratio=task_yaml['senet_sqz_ratio'],
+                                senet_op='mean',
+                                kernel_initializer=kernel_initializer,
                                 scope='senet_sparse_' + str(idx))
         senet_sparse_fc_inputs.append(senet_emb)
 
@@ -102,8 +105,8 @@ def model_fn(features, mode, conf_parser):
     tower2y_deep = {}
     logging.info("debug>>> ------ build dcn -------")
     if task_yaml['enable_dcn']:
-        dcn_index_list = task_yaml['dcn_index'].split('|') if task_yaml['dcn_index'] else []
-        cross_input = tf.concat([deep_feats[int(idx)] for idx in dcn_index_list], axis=1)
+        dcn_index_list = task_yaml['dcn_index'] if task_yaml['dcn_index'] else []
+        cross_input = tf.concat([deep_feats[idx] for idx in dcn_index_list], axis=1)
         cross_inputs = build_cross_net_v2(cross_input, is_train, num_layer=task_yaml['dcn_layer_num'])
     logging.info("debug>>> ------ build mmoe -------")
     for tower in valid_towers:
@@ -208,7 +211,7 @@ def model_fn(features, mode, conf_parser):
     for tower in valid_towers:
         loss_weight_name = weight_prefix + tower
         loss_weight_names.append(loss_weight_name)
-        raw_label_name = conf_parser.tower2label_name[tower]
+        raw_label_name = params.tower2label_name[tower]
         raw_label = tf.identity(features[raw_label_name], name=raw_label_name)
         tf.compat.v1.summary.histogram('label/' + raw_label_name, raw_label)
 
@@ -260,7 +263,11 @@ def model_fn(features, mode, conf_parser):
         global_step = tf.compat.v1.train.get_or_create_global_step()
         logging.info("debug>>> ------ TRAIN -------")
         optimizer = get_optimizer(task_yaml['optimizer'], task_yaml['learning_rate'])
-        normal_train_op = optimizer.minimize(tower_pred_loss, global_step=global_step, var_list=ts_variables)
+
+        pred_var_list = ts_variables + [var for var in tf.compat.v1.trainable_variables() if
+                                        var.op.name not in loss_weight_names]
+
+        normal_train_op = optimizer.minimize(tower_pred_loss, global_step=global_step, var_list=pred_var_list)
 
         # fix tf2 batch_normalization bug
         update_ops = tf.compat.v1.get_collection(tf.compat.v1.GraphKeys.UPDATE_OPS)
@@ -301,12 +308,12 @@ def model_fn(features, mode, conf_parser):
                                                       )
             hooks.append(profiler_hook)
         if ts.is_chief():
-            args = conf_parser.args
+            args = params.args
 
             summary_hook = tf.estimator.SummarySaverHook(
                 save_steps=task_yaml.get('summary_steps'),
                 output_dir=task_yaml.get('tfboard_dir').format(task=args.model_id,
-                                                               dthm=conf_parser.save_dthm),
+                                                               dthm=params.save_dthm),
                 scaffold=tf.compat.v1.train.Scaffold(summary_op=tf.compat.v1.summary.merge_all())
             )
             hooks.append(summary_hook)

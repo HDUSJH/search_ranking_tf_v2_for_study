@@ -1,5 +1,7 @@
 #!/usr/bin/env python
 # coding=utf-8
+import logging
+
 
 class FeatureConfig:
     def __init__(self, feature_yaml, task_yaml):
@@ -32,10 +34,20 @@ class FeatureConfig:
         level0_dense_seq_feat = level0_feat_params.get("dense_seq", [])
         level1_dense_seq_feat = level1_feat_params.get("dense_seq", [])
 
+        raw_sparse_feature_set = set(level0_sparse_feat + level1_sparse_feat)
         for embedding_size in self.task_yaml['afm_emb_size']:
-            self.sparse_feat[embedding_size] = [fea.split(':')[0] for fea in (level0_sparse_feat + level1_sparse_feat)
-                                                if
-                                                fea.split(':')[1] == str(embedding_size)]
+            feat_list = []
+            for fea in (level0_sparse_feat + level1_sparse_feat):
+                fea_embed_size = fea.split(':')
+                assert len(fea_embed_size) == 2
+                if fea_embed_size[1] == str(embedding_size):
+                    feat_list.append(fea_embed_size[0])
+                    raw_sparse_feature_set.remove(fea)
+            if len(feat_list) != 0:
+                self.sparse_feat[embedding_size] = feat_list
+        if len(raw_sparse_feature_set) != 0:
+            logging.error("raw_sparse_feature_set left: {}".format(raw_sparse_feature_set))
+        assert len(raw_sparse_feature_set) == 0
         self.sparse_seq_feat = level0_sparse_seq_feat + level1_sparse_seq_feat
         self.dense_feat = level0_dense_feat + level1_dense_feat
         self.dense_seq_feat = level0_dense_seq_feat + level1_dense_seq_feat

@@ -8,9 +8,12 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode):
     feature_conf = conf_parser.feature_conf
     level0_feats = conf_parser.feature_conf.feature_yaml.get('level0_feats')
     sparse_fc_inputs = []
-    for idx, embedding_size in enumerate(task_yaml['afm_emb_size']):
+    for embedding_size in task_yaml['afm_emb_size']:
+        if embedding_size not in emb_variables or embedding_size not in feature_conf.sparse_feat:
+            continue
         emb_variable = emb_variables[embedding_size]
         feat_list = feature_conf.sparse_feat[embedding_size]
+        logging.info("debug>>> feat_list: {}".format(feat_list))
         feat2emb = {}
         for feat in feat_list:
             fea_ids = features[feat]
@@ -54,8 +57,9 @@ def get_sparse_seq_embedded(features, emb_variables, conf_parser, mode):
         if mode == "serving" and (feat in level0_feats):
             embedding = tf.tile(embedding, [task_yaml['batch_size'], 1, 1])
         seq_feat2emb[feat] = embedding
-    sparse_seq_fc_input = (tf.concat(list(seq_feat2emb.values()), axis=1,
-                                     name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size)))
+    sparse_seq_fc_input = tf.concat(list(seq_feat2emb.values()),
+                                    axis=1,
+                                    name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
     return sparse_seq_fc_input
 
 

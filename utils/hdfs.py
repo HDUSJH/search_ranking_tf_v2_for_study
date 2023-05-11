@@ -1,11 +1,10 @@
 import os
 
 import pyarrow as pa
-import tensorflow as tf
 
 
 def remove_invalid_dir(paths):
-    res_paths = [p for p in paths if tf.io.gfile.exists(os.path.dirname(p))]
+    res_paths = [p for p in paths if hdfs_exist(os.path.dirname(p))]
     return res_paths
 
 
