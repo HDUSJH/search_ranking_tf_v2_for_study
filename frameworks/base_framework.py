@@ -88,7 +88,7 @@ class BaseFramework:
         dates_arr = []
         cur_day = self.start_date
         while cur_day <= self.end_date:
-            if cur_day not in self.task_yaml['skip_days']:
+            if cur_day.strftime("%Y%m%d") not in self.task_yaml['skip_days']:
                 dates_arr.append(cur_day.strftime("%Y%m%d"))
             cur_day += timedelta(days=1)
         return dates_arr
