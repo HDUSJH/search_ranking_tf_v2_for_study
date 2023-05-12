@@ -233,7 +233,7 @@ class BaseFramework:
         for cpk_dir in cpk_dirs:
             dthm = cpk_dir.split('/')[-1]
             end = dthm.split('_')[1]
-            cpk_month = end[0, 6]  # 得拼上year
+            cpk_month = end[0:6]  # 得拼上year
             if cpk_month in last_ckp_of_month:
                 last_ckp_of_month[cpk_month] = last_ckp_of_month[cpk_month] if last_ckp_of_month[
                                                                                    cpk_month] > end else end
