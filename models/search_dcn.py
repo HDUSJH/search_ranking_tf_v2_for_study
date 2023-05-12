@@ -122,7 +122,7 @@ def model_fn(features, mode, params):
         head_layers = task_yaml[tower + "_head_layers"]
         if task_yaml['enable_dcn']:
             expert_out = tf.concat([expert_out, cross_inputs], axis=1)
-            logging.info('debug>>> final fc_inputs: %s' % expert_out)
+            # logging.info('debug>>> final fc_inputs: %s' % expert_out)
 
         tower2y_deep[tower] = build_fc_nets(expert_out,
                                             head_layers,
@@ -312,7 +312,7 @@ def model_fn(features, mode, params):
 
             summary_hook = tf.estimator.SummarySaverHook(
                 save_steps=task_yaml.get('summary_steps'),
-                output_dir=task_yaml.get('tfboard_dir').format(task=args.model_id,
+                output_dir=task_yaml.get('tfboard_dir').format(task=args.task_name,
                                                                dthm=params.save_dthm),
                 scaffold=tf.compat.v1.train.Scaffold(summary_op=tf.compat.v1.summary.merge_all())
             )

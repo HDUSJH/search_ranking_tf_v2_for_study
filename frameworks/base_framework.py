@@ -5,13 +5,12 @@ import heapq
 import time
 from datetime import timedelta, datetime
 
-import pyarrow as pa
 import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
 
 from data import dataset_utils
-from utils.hdfs import hdfs_exist, hdfs_ls, hdfs_rm, hdfs_put, remove_invalid_dir
+from utils.hdfs import hdfs_exist, hdfs_ls, hdfs_rm, hdfs_put, remove_invalid_dir, hdfs_mkdir
 
 
 class BaseFramework:
@@ -75,11 +74,11 @@ class BaseFramework:
         else:
             ckp_start = self.start_date.strftime("%Y%m%d")
         self.save_dthm = ckp_start + '_' + end
-        self.save_dir = self.checkpoint_path.format(task=self.args.model_id, dthm=self.save_dthm)
+        self.save_dir = self.checkpoint_path.format(task=self.args.task_name, dthm=self.save_dthm)
         logging.info("self.save_dir:" + self.save_dir)
 
     def get_restore_dir(self, dthm):
-        restore_dir = self.checkpoint_path.format(dthm=dthm)
+        restore_dir = self.checkpoint_path.format(task=self.args.task_name, dthm=dthm)
         assert hdfs_exist(restore_dir) is True
         logging.info('model_dir: %s is existed' % restore_dir)
         return restore_dir
@@ -98,8 +97,11 @@ class BaseFramework:
             if self.save_dir is not None:
                 self.task_restore_dir = self.save_dir
             self.get_save_dir(one_date)
+            logging.info("save_dir: {}".format(self.save_dir))
+            logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
             train_path = self.task_yaml["data.path.train"].format(one_date)
-            all_train_files = hdfs_ls(train_path)
+            logging.info("train_path: {}".format(train_path))
+            all_train_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
 
             assert len(all_train_files) > 10
             train_size = int(len(all_train_files) * 0.95)
@@ -109,16 +111,18 @@ class BaseFramework:
             logging.info("train_files: {}".format(train_files))
             logging.info("test_files: {}".format(test_files))
             predict_out = self.task_yaml["all_predict_out"]
-            remote_save_dir = predict_out.format(task=self.args.model_id, dthm=one_date + '_' + one_date)
+            remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
             if self.task_restore_dir is not None:
                 self.predict(all_train_files, remote_save_dir)
             self.train(train_files)
             self.task_restore_dir = self.save_dir
+            logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
             test_predict_out = self.task_yaml["test_predict_out"]
-            remote_save_dir = test_predict_out.format(task=self.args.model_id, dthm=one_date + '_' + one_date)
+            remote_save_dir = test_predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
             self.predict(test_files, remote_save_dir)
-            self.train(test_files)
-            self.clean_ckp()
+            self.train(test_files, is_load_save_dir=True)
+            if ts.is_chief():
+                self.clean_ckp()
 
     def batch_train(self):
         train_files = []
@@ -136,9 +140,8 @@ class BaseFramework:
             exit(-1)
         self.train(train_files)
 
-    def train(self, train_files):
-        if ts.is_chief() and hdfs_exist(self.save_dir):
-            logging.info('train_files: {}'.format(train_files))
+    def train(self, train_files, is_load_save_dir=False):
+        if ts.is_chief() and not is_load_save_dir and hdfs_exist(self.save_dir):
             hdfs_rm(self.save_dir)
         self.conf_parser.save_dthm = self.save_dthm
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
@@ -153,12 +156,11 @@ class BaseFramework:
 
     def predict(self, eval_files, remote_save_dir):
         def loop_fn(tf_config, predictions):
-            save_path = "%s_%s_%d" % (self.args.model_id, tf_config.task_type, tf_config.task_index)
+            save_path = "%s_%s_%d" % (self.args.task_name, tf_config.task_type, tf_config.task_index)
             with open(save_path, "w") as f:
                 index = 0
                 for pred in predictions:
                     if index % 100000 == 0:
-                        logging.info(pred)
                         logging.info('current predict count = %d' % index)
 
                     logid = pred["logid"]
@@ -191,15 +193,14 @@ class BaseFramework:
                 logging.info('save_path: %s, index_num: %s' % (save_path, index))
             logging.info('begin transfe`r')
 
-            hdfs_cluster = remote_save_dir.split('//')[-1].split('/')[0]
-            hdfs = pa.hdfs.connect(hdfs_cluster)
-            remote_path = remote_save_dir.split('//')[-1].replace(hdfs_cluster, '')
-            if not hdfs.exists(remote_save_dir):
-                hdfs.mkdir(remote_save_dir)
-            hdfs_put(remote_save_dir, remote_path, save_path)
+            if not hdfs_exist(remote_save_dir):
+                hdfs_mkdir(remote_save_dir)
+            hdfs_put(remote_save_dir, save_path)
             logging.info('end')
             logging.info("worker output Finished!")
 
+        if ts.is_chief() and hdfs_exist(remote_save_dir):
+            hdfs_rm(remote_save_dir)
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
         estimator.predict(
             input_fn=lambda: dataset_utils.input_fn(eval_files, self.conf_parser),
@@ -212,7 +213,7 @@ class BaseFramework:
 
     def export_model(self):
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
-        export_dir = self.saved_model_path.format(task=self.args.model_id, dthm=self.save_dthm,
+        export_dir = self.saved_model_path.format(task=self.args.task_name, dthm=self.save_dthm,
                                                   version=str(int(time.time())))
         logging.info("export: self.save_dir=" + str(self.save_dir))
         estimator.export_saved_model(
@@ -224,7 +225,7 @@ class BaseFramework:
         )
 
     def clean_ckp(self, reserve_days=7, reserve_months=3):
-        model_path = self.checkpoint_path.format(task=self.args.model_id, dthm="")
+        model_path = self.checkpoint_path.format(task=self.args.task_name, dthm="")
         logging.info("model_path:" + model_path)
         cpk_dirs = hdfs_ls(model_path)
         last_ckp_of_month = {}

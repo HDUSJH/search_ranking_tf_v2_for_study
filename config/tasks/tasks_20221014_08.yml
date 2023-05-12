@@ -1,7 +1,7 @@
 model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/train/{task}/{dthm}
 export_path: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/export/{task}/{dthm}/{version}
-all_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/predict/{task}/{dthm}
-test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/predict/{task}/{dthm}
+all_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/all_predict/{task}/{dthm}
+test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/test_predict/{task}/{dthm}
 tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/tensorboard/search/{task}/{dthm}
 warmup_path: hdfs://bipcluster06/user/kelvincai/tf_model/train/tp_rec_uid_mem_se_add_all/20220115_20221103
 sample_rate: 1.0
