@@ -1,26 +1,25 @@
-model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jerry01.he/tf_model/train/{task}/{dthm}
-export_path: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jerry01.he/tf_model/export/{task}/{dthm}/{version}
-all_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jerry01.he/tf_model/predict/{task}/{dthm}
-test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jerry01.he/tf_model/predict/{task}/{dthm}
-tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jerry01.he/tf_model/tensorboard/search/{task}/{dthm}
-warmup_path: hdfs://bipcluster06/user/jerry01.he/tf_model/train/tp_rec_uid_mem_se_add_all/20220115_20221103
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/train/{task}/{dthm}
+export_path: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/export/{task}/{dthm}/{version}
+all_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/all_predict/{task}/{dthm}
+test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/test_predict/{task}/{dthm}
+tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/tensorboard/search/{task}/{dthm}
+warmup_path: hdfs://bipcluster06/user/kelvincai/tf_model/train/tp_rec_uid_mem_se_add_all/20220115_20221103
 sample_rate: 1.0
 pred_sample_rate: 0.05
-reset_labels: is_clk:gt:1:1;is_addcart:gt:1:1;is_order:gt:1:1
-
+label_version: v1
 
 ts_version: 2.6.0
 is_debug: False
 log_steps: 1000
 summary_steps: 50000
 keep_checkpoint_max: 1
-save_every_n_steps: 1000000
+save_every_n_steps: 200000
 
 
-batch_size: 512
+batch_size: 2048
 optimizer: Adam
-learning_rate: 0.001
-l2_reg: 0.001
+learning_rate: 0.0001
+l2_reg: 0.0001
 use_bn: True
 sparse_seq_len: 50
 hidden_units: [ 512 ]
@@ -30,7 +29,8 @@ dropouts: [ 0.5, 0.5, 0.5 ]
 
 #DCN结构
 enable_dcn: True
-dcn_index: 0|2
+dcn_index: [ 0 ]
+dcn_layer_num: 2
 #SENET结构
 enable_senet: True
 senet_sqz_ratio: 8
@@ -51,7 +51,7 @@ afm_emb_size: [ 24, 12 ]
 
 skip_days: [ ]
 
-summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jerry01.he/tf_model/summary_log
+summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/summary_log
 
 hdfs_fs: bipcluster08
 data.path.train: hdfs://bipcluster08/ai/vip_searecap_sea/rank/tess/sea_neg_samp_5/{}/match_1/fe_1/single_1/multiple_1/join_1/tf_1/data/part-r-*

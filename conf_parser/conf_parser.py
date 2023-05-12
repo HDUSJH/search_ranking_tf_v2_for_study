@@ -14,9 +14,9 @@ class ConfParser:
         task_sub_dir = '/config/tasks/'
         feat_sub_dir = '/config/features/'
         with open(base_path + task_sub_dir + args.task_conf, "r") as io:
-            self.task_yaml = yaml.load(io)
+            self.task_yaml = yaml.load(io, Loader=yaml.FullLoader)
         with open(base_path + feat_sub_dir + args.feature_conf, "r") as io:
-            self.feature_conf = FeatureConfig(yaml.load(io), self.task_yaml)
+            self.feature_conf = FeatureConfig(yaml.load(io, Loader=yaml.FullLoader), self.task_yaml)
 
         self.model_fn = self.get_class(args.model_fn, 'model_fn', 'models')
         self.tower2label_name = self.get_tower2label()

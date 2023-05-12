@@ -1,5 +1,4 @@
 import tensorflow as tf
-from absl import logging
 
 from layers.layer_utils import get_incoming_shape
 
@@ -35,5 +34,5 @@ def build_cross_net_v2(inputs, is_train, num_layer=3):
         xl = tf.multiply(x0, y, name='dcn_mul_' + str(i)) + xl  # (b, dim)
         tf.compat.v1.summary.histogram('dcn/kernel_' + str(i), kernel)
         tf.compat.v1.summary.histogram('dcn/bias_' + str(i), bias)
-    logging.info('build_cross_net x0: %s, xl: %s' % (x0, xl))
+    # logging.info('build_cross_net x0: %s, xl: %s' % (x0, xl))
     return xl

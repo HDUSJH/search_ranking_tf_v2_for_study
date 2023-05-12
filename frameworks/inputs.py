@@ -8,10 +8,13 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode):
     feature_conf = conf_parser.feature_conf
     level0_feats = conf_parser.feature_conf.feature_yaml.get('level0_feats')
     sparse_fc_inputs = []
-    for idx, embedding_size in enumerate(task_yaml['afm_emb_size']):
+    for embedding_size in task_yaml['afm_emb_size']:
+        if embedding_size not in emb_variables or embedding_size not in feature_conf.sparse_feat:
+            continue
         emb_variable = emb_variables[embedding_size]
         feat_list = feature_conf.sparse_feat[embedding_size]
-        feat2emb = {}
+        logging.info("debug>>> feat_list: {}".format(feat_list))
+        feat2emb = []
         for feat in feat_list:
             fea_ids = features[feat]
             if mode == "serving":
@@ -23,8 +26,8 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode):
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [task_yaml['batch_size'], 1, 1])
-            feat2emb[feat] = embedding
-        sparse_fc_input = tf.concat(list(feat2emb.values()), axis=1,
+            feat2emb.append(embedding)
+        sparse_fc_input = tf.concat(feat2emb, axis=1,
                                     name='sparse_dim{}_fc_inputs'.format(embedding_size))
         sparse_fc_inputs.append(sparse_fc_input)
     return sparse_fc_inputs
@@ -34,7 +37,7 @@ def get_sparse_seq_embedded(features, emb_variables, conf_parser, mode):
     # Sparse 序列特征
     task_yaml = conf_parser.task_yaml
     feature_yaml = conf_parser.feature_conf.feature_yaml
-    seq_feat2emb = {}
+    seq_feat2emb = []
     max_emb_size = max(task_yaml['afm_emb_size'])
 
     level0_feats = feature_yaml.get('level0_feats')
@@ -53,9 +56,10 @@ def get_sparse_seq_embedded(features, emb_variables, conf_parser, mode):
         # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
         if mode == "serving" and (feat in level0_feats):
             embedding = tf.tile(embedding, [task_yaml['batch_size'], 1, 1])
-        seq_feat2emb[feat] = embedding
-    sparse_seq_fc_input = (tf.concat(list(seq_feat2emb.values()), axis=1,
-                                     name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size)))
+        seq_feat2emb.append(embedding)
+    sparse_seq_fc_input = tf.concat(seq_feat2emb,
+                                    axis=1,
+                                    name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
     return sparse_seq_fc_input
 
 
