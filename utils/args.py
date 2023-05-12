@@ -30,5 +30,9 @@ def get_args():
                         help='warmup_part, v1,v2')
     parser.add_argument('--model_fn', type=str, default="search_dcn",
                         help='model_fn, support: [search_dcn]')
+    parser.add_argument('--ps_name', type=str, default="",
+                        help='ps service name, e.g. search-online-ps-xxx')
+    parser.add_argument('--thor_name', type=str, default="",
+                        help='thor service name, e.g. thor-search-xxx')
     args, _ = parser.parse_known_args()
     return args

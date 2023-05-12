@@ -8,10 +8,12 @@
 
 
 class Constants(object):
-    """hdfs constant variables"""
-    TFSERVING_PATH = 'hdfs://biphotdata/models/deploy/{serving_name}-serving.ai.vip.com/{dthm}'
     REG_TFSERVING_URL = 'http://ai.vip.vip.com/api/noauth/open/v1/ml/server/version/add'
     RESTART_URL = 'http://ai.vip.vip.com/api/noauth/open/v1/ml/server/restart'
+
+    PS_DIR = "hdfs://biphotdata/models/export"
+    THORT_DIR = "hdfs://biphotdata/models/deploy"
+
     ALL_TOWERS = ['ctr', 'car', 'cvr']  # order by cvr depth
     TOWER2INDEX = {
         'ctr': 0,

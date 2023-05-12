@@ -10,7 +10,8 @@ import tensorps_tf as ts
 from absl import logging
 
 from data import dataset_utils
-from utils.hdfs import hdfs_exist, hdfs_ls, hdfs_rm, hdfs_put, remove_invalid_dir, hdfs_mkdir
+from utils.constants import Constants
+from utils.hdfs import hdfs_exist, hdfs_ls, hdfs_rm, hdfs_put, remove_invalid_dir, hdfs_mkdir, run_cmd
 
 
 class BaseFramework:
@@ -221,8 +222,13 @@ class BaseFramework:
             params=self.conf_parser,
             restore_dir=self.save_dir,
             export_dir=export_dir,
-            use_local_ps=self.args.use_local_ps
+            use_local_ps=False
         )
+        if ts.is_chief():
+            if self.args.ps_name != "":
+                self.deploy2reshard(export_dir)
+            if self.args.thor_name != "":
+                self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
 
     def clean_ckp(self, reserve_days=7, reserve_months=3):
         model_path = self.checkpoint_path.format(task=self.args.task_name, dthm="")
@@ -255,3 +261,39 @@ class BaseFramework:
             if end not in reserve_months_cpk and end not in reserve_days_cpk and hdfs_exist(cpk_dir):
                 logging.info("hdfs rm:" + cpk_dir)
                 hdfs_rm(cpk_dir)
+
+    def deploy2reshard(self, export_dir):
+        deploy_dthm = self.end_date.strftime("%Y%m%d")
+        deploy_dir = Constants.PS_DIR + '/' + self.args.ps_name + '-serving.ai.vip.com/' + deploy_dthm
+        logging.info("debug>>> reshard export_dir is {}, deploy_dir is {}".format(export_dir, deploy_dir))
+        if hdfs_exist(deploy_dir):
+            hdfs_rm(deploy_dir)
+        hdfs_mkdir(deploy_dir)
+        run_cmd("hdfs dfs -cp {}/* {}".format(export_dir, deploy_dir))
+        run_cmd("hdfs dfs -touchz {}/variables/params/_SUCCESS".format(deploy_dir))
+        logging.info('debug>>> finish deploy')
+
+    def deploy2thor(self, export_dir, deploy_dthm):
+        server_name = '%s-serving.ai.vip.com' % self.args.thor_name
+        deploy_dir = Constants.THORT_DIR + "/%s/%s" % (server_name, deploy_dthm)
+        logging.info("debug>>> thor export_dir is {}, deploy_dir is {}".format(export_dir, deploy_dir))
+
+        if hdfs_exist(deploy_dir):
+            hdfs_rm(deploy_dir)
+        hdfs_mkdir(deploy_dir + '/variables/params')
+
+        run_cmd("hdfs dfs -cp {}/saved_model.pbtxt {}/".format(export_dir, deploy_dir))
+        run_cmd("hdfs dfs -cp {}/variables/variables* {}/variables/".format(export_dir, deploy_dir))
+        run_cmd("hdfs dfs -cp {}/variables/params/dense.bin {}/variables/params/".format(export_dir, deploy_dir))
+
+        addversion_code = run_cmd("curl {add_tf_url}?name={name}\&version={dthm}\&hdfsAddr={hdfsAddr}".format(
+            add_tf_url=Constants.REG_TFSERVING_URL,
+            name=server_name,
+            dthm=deploy_dthm,
+            hdfsAddr=deploy_dir
+        ))
+        if addversion_code == 0:
+            run_cmd("curl {restart_url}?domain={name}".format(
+                restart_url=Constants.RESTART_URL,
+                name=server_name
+            ))
