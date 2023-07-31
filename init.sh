@@ -7,3 +7,14 @@ fepie init \
     --proto query_process_info.proto \
     --proto sea_recall_item_extra.proto \
     --proto sea_recall_query_extra.proto
+
+
+#fepie init \
+#  --idl_base /Users/leo04.zhang/projects/idls \
+#  --proto UserEntity.proto \
+#  --proto userRT.proto \
+#  --proto item_info.proto \
+#  --proto ItemEntity.proto \
+#  --proto query_process_info.proto \
+#  --proto sea_recall_item_extra.proto \
+#  --proto sea_recall_query_extra.proto

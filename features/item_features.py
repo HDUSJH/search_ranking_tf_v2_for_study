@@ -87,6 +87,28 @@ def create_item_features(item: ISchema, item_ext: IESchema, fe: FeatureExtract):
         "sparse_seq_item_vkg_tags_g2": sparse_seq(item.mining_tags, col_id=341, fixed_length=50, field_func=lambda x: str_join_items([x.tag_group_id, x.tag_id], "_")),
         "sparse_seq_item_vkg_tags_g3": sparse_seq(item.cat3_important_tag, col_id=341, fixed_length=50, field_func=lambda x: str_join_items([x.tag_group_id, x.tag_id], "_")),
 
+        #####################################################################################################################################
+        #####################################################################################################################################
+        # 新增特征 at 20230731, todo update colid
+        "sparse_has_video": sparse(item.pic_info.has_video, col_id=342),
+        "sparse_pic_num": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100], start=-1),col_id=343),
+        "sparse_reputation_num": sparse(segment(item.goods_appraise_info.reputation_num, [0, 1, 2, 3, 4, 6, 10, 20, 50, 100], start=-1), col_id=344),
+        "sparse_goods_return_rate_30d": sparse(segment( item.goods_stat_info.goods_return_rate_30d,
+                [0.000001, 0.02, 0.071, 0.114, 0.154, 0.2, 0.241, 0.286, 0.333, 0.389, 0.464, 0.514, 0.667], start=-1),col_id=345,
+        ),
+        "sparse_seq_spu_style": sparse_seq(item.spu_info.spu_style, 346, fixed_length=50),
+        "sparse_brandsn_level_buck": sparse(item.brandsn_level, segment(item.goods_price_info.arrival_price / item.goods_price_info.external_price, bucket=[0.000001, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1], start=-1), col_id=347),
+        "sparse_brandsn_buck": sparse(item.brandsn, item.cat3_id, segment(item.goods_price_info.arrival_price / item.goods_price_info.external_price, bucket=[0.000001, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1], start=-1), col_id=348),
+        "sparse_cat3_brandsn": sparse(item.cat3_id, item.brandsn, col_id=349),
+        "sparse_cat3_id_cd_level": sparse(item.cat3_id, item.cd_level, col_id=350),
+        "sparse_brandsn_cd_level": sparse(item.brandsn, item.cd_level, col_id=351),
+        "sparse_brandsn_bp_level": sparse(item.brandsn, item.bp_level, col_id=352),
+        "sparse_brandsn_level_cd_level": sparse(item.brandsn_level, item.cd_level, col_id=353),
+
+        #####################################################################################################################################
+        #####################################################################################################################################
+
+
     }
 
     # ItemExtra
