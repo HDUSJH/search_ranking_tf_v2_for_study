@@ -13,8 +13,7 @@ from schema.UserEntity import UserSchema as USchema
 from schema.userRT import UserRTSchema as URTSchema
 from schema.ItemEntity import ItemSchema as ISchema
 from schema.query_process_info import QueryProcessInfoSchema as QPSchema
-from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
-from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESchema
+from schema.sea_recall_query_extra_ol import SearchRecallQueryExtraSchema as QESchema
 from schema.context import ContextSchema
 
 
