@@ -4,9 +4,10 @@
 
 from fepie.frontend.api import *
 from fepie.frontend.ast.save import FeatureExtract
+from fepie.frontend.ast.primitive import F32, I32
 from fepie.frontend.ast.repeated import F32List, F64List, StringList, UI32List, UI64List
 from schema.query_process_info import QueryProcessInfoSchema as QPSchema
-from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESchema
+from schema.sea_recall_query_extra_ol import SearchRecallQueryExtraSchema as QESchema
 
 
 def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
@@ -57,6 +58,9 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         "dense_seq_251": F32List.variable(size=300).assign(qe.query_emb.emb_bert_rel).padding(0.0),       # query BERT向量
         "dense_seq_252": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_word_mean).padding(0.0),  # query W2V向量 词粒度mean
         "dense_seq_254": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_char_mean).padding(0.0),  # query W2V向量 字粒度mean
+
+        "dense_result_num_type": cast(qe.query_type.res_num_type, I32),
+        "dense_pv_heat_type": cast(qe.query_type.pv_heat_type, I32)
     }
 
     features.update(features_qp)
