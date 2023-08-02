@@ -57,9 +57,9 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_order_cnt_90d": sparse(segment(usr.order_cnt_90d, [0, 1, 2, 3, 4, 5, 8, 10, 20, 30], start=-1), col_id=121),
         "sparse_coupon_cnt_90d": sparse(segment(usr.coupon_cnt_90d, [0, 1, 2, 3, 4, 5, 8, 10, 20, 30], start=-1), col_id=122),
         # user_prefer
-        "sparse_seq_prefer_sellpoint": sparse_seq(usr.prefer_sellpoint, col_id=123, fixed_length=123),
-        "sparse_seq_prefer_style": sparse_seq(usr.prefer_style, col_id=124, fixed_length=124),
-        "sparse_seq_prefer_cat3": sparse_seq(usr.prefer_cat3, col_id=125, fixed_length=125),
+        "sparse_seq_prefer_sellpoint": sparse_seq(usr.prefer_sellpoint, col_id=123, fixed_length=20),
+        "sparse_seq_prefer_style": sparse_seq(usr.prefer_style, col_id=124, fixed_length=20),
+        "sparse_seq_prefer_cat3": sparse_seq(usr.prefer_cat3, col_id=125, fixed_length=20),
 
         "sparse_seq_col_spuid_long": sparse_seq(usr.seq_collect, col_id=126, fixed_length=50, field_func=lambda x: x.spu_id),
         "sparse_seq_col_cat3_long": sparse_seq(usr.seq_collect, col_id=127, fixed_length=50, field_func=lambda x: x.ct3_id),
