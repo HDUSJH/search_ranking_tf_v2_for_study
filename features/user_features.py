@@ -95,12 +95,12 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_seq_usr_clk_goods": sparse_seq(usr.seq_click, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
         "sparse_seq_usr_cart_goods": sparse_seq(usr.seq_cart, col_id=302, fixed_length=50, field_func=lambda x: x.goods_id),
         "sparse_seq_qu_usr_clk_goods": sparse_seq(
-            _fetch_seq_in_seq(usr.seq_click, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.goods, len_search=100, res_type=UI64List),
+            _fetch_seq_in_seq(usr.seq_click, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.goods_id, len_search=100, res_type=UI64List),
             col_id=302,
             fixed_length=50
         ),
         "sparse_seq_qu_usr_cart_goods": sparse_seq(
-            _fetch_seq_in_seq(usr.seq_cart, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.goods, len_search=100, res_type=UI64List),
+            _fetch_seq_in_seq(usr.seq_cart, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.goods_id, len_search=100, res_type=UI64List),
             col_id=302,
             fixed_length=50
         ),
