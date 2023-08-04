@@ -5,7 +5,7 @@
             "desc_name": "Match",
             "deps": [],
             "params": {
-                "impression": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/impression/$dt/search_recall_eval_qi_imp",
+                "impression": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/search_recallper_impression_topq\n",
                 "entity.1": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_v1.31",
                 "entity.3": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
                 "entity.5": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_rt_v2",
@@ -31,6 +31,6 @@
         "fepie_1"
     ],
      "params": {
-        "retain_days": "90"
+        "retain_days": "60"
     }
 }
