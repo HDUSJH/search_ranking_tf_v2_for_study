@@ -11,9 +11,8 @@ from schema.query_process_info import QueryProcessInfoSchema as QPSchema
 
 
 def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: FeatureExtract):
-
     def _fetch_seq_in_seq(
-        seq_search, seq_cond, search_func, fetch_func, len_search=100, res_type=UI64List
+            seq_search, seq_cond, search_func, fetch_func, len_search=100, res_type=UI64List
     ):
         var_list = res_type.variable()
         vat_list_ret = loop(
@@ -32,7 +31,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
     features_usr = {
         # sparse
         "sparse_101": sparse(usr.user_id, col_id=101),
-        "saprse_102": sparse(usr.gender, segment(usr.age, [0,20,25,30,35,40,45,50,60]), col_id=102),
+        "saprse_102": sparse(usr.gender, segment(usr.age, [0, 20, 25, 30, 35, 40, 45, 50, 60]), col_id=102),
         "sparse_103": sparse(usr.city_id, col_id=103),
 
         # sparse_seq
@@ -93,15 +92,15 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_order_cnt_90d": sparse(segment(usr.order_cnt_90d, [0, 1, 2, 3, 4, 5, 8, 10, 20, 30]), col_id=125),
 
         "sparse_seq_usr_clk_goods": sparse_seq(usr.seq_click, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
-        "sparse_seq_usr_cart_goods": sparse_seq(usr.seq_cart, col_id=302, fixed_length=50, field_func=lambda x: x.goods_id),
+        "sparse_seq_usr_cart_goods": sparse_seq(usr.seq_cart, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
         "sparse_seq_qu_usr_clk_goods": sparse_seq(
             _fetch_seq_in_seq(usr.seq_click, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.goods_id, len_search=100, res_type=UI64List),
-            col_id=302,
+            col_id=301,
             fixed_length=50
         ),
         "sparse_seq_qu_usr_cart_goods": sparse_seq(
             _fetch_seq_in_seq(usr.seq_cart, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.goods_id, len_search=100, res_type=UI64List),
-            col_id=302,
+            col_id=301,
             fixed_length=50
         ),
 
@@ -110,12 +109,14 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_seq_usr_order_cat3": sparse_seq(usr.seq_order, col_id=305, fixed_length=50, field_func=lambda x: x.ct3_id),
         "sparse_seq_usr_order_brand": sparse_seq(usr.seq_order, col_id=306, fixed_length=50, field_func=lambda x: x.brand_id),
 
-
         # user_prefer
-        "sparse_seq_prefer_cat3": sparse_seq(usr.prefer_cat3, col_id=127, fixed_length=20),
+        "sparse_seq_prefer_cat3": sparse_seq(usr.prefer_cat3, col_id=305, fixed_length=50),
 
         # basic cross
-        "sparse_coupon_rate": sparse(segment(usr.coupon_cnt_90d / usr.order_cnt_90d, [0.000001, 0.25, 0.363, 0.492, 0.5, 0.6, 0.666, 0.75, 0.818, 0.92, 1.0, 1.142, 1.333, 1.625, 2.0], start=-1), col_id=128),
+        "sparse_coupon_rate": sparse(
+            segment(usr.coupon_cnt_90d / usr.order_cnt_90d, [0.000001, 0.25, 0.363, 0.492, 0.5, 0.6, 0.666, 0.75, 0.818, 0.92, 1.0, 1.142, 1.333, 1.625, 2.0], start=-1),
+            col_id=128
+        ),
         "dense_order_amt_90d": truncate(usr.order_amt_90d, 2, 2000),
 
         "sparse_app_platform": sparse(usr.app_platform, col_id=129),
@@ -128,6 +129,14 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
     # UserRT
     features_urt = {
         # sparse_seq
+        ########################################################################################################################
+        ########################################################################################################################
+        # the below is new added
+        "sparse_seq_urt_clk_goods": sparse_seq(urt.user_click_item.item_info, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
+        "sparse_seq_urt_car_goods": sparse_seq(urt.user_click_item.item_info, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
+        # the above is new added
+        ########################################################################################################################
+        ########################################################################################################################
         "sparse_seq_urt_clk_spu": sparse_seq(urt.user_click_item.item_info, col_id=302, fixed_length=50, field_func=lambda x: x.spu_id),
         "sparse_seq_urt_clk_cat3": sparse_seq(urt.user_click_item.item_info, col_id=305, fixed_length=50, field_func=lambda x: x.ct3_id),
         "sparse_seq_urt_clk_brand": sparse_seq(urt.user_click_item.item_info, col_id=306, fixed_length=50, field_func=lambda x: x.brand_id),
@@ -165,6 +174,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
             col_id=306,
             fixed_length=50
         ),
+
     }
 
     features.update(features_usr)

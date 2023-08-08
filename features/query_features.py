@@ -12,6 +12,14 @@ from schema.sea_recall_query_extra_ol import SearchRecallQueryExtraSchema as QES
 
 
 def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
+    """
+    todo：1.文本特征和意图特征合并
+    todo：2.性别特征和用户性别合并
+    :param qp:
+    :param qe:
+    :param fe:
+    :return:
+    """
     features = dict()
 
     # QueryProcessInfo
