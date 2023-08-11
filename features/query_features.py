@@ -8,7 +8,7 @@ from fepie.frontend.ast.repeated import F32List
 from fepie.frontend.ast.save import FeatureExtract
 
 from schema.query_process_info import QueryProcessInfoSchema as QPSchema
-from schema.sea_recall_query_extra_ol import SearchRecallQueryExtraSchema as QESchema
+from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESchema
 
 
 
