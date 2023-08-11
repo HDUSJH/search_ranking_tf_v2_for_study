@@ -1,9 +1,6 @@
 from fepie.frontend.api import *
 from fepie.frontend.ast.save import FeatureExtract
-from fepie.frontend.ast.repeated import F32List, F64List, StringList, UI32List, UI64List
-from schema.UserEntity import UserSchema as USchema
-from schema.userRT import UserRTSchema as URTSchema
-from schema.query_process_info import QueryProcessInfoSchema as QPSchema
+
 from schema.context import ContextSchema
 
 

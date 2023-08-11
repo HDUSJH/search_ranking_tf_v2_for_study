@@ -3,15 +3,16 @@
 #
 
 from fepie.frontend.api import *
-from fepie.frontend.ast.save import FeatureExtract
 from fepie.frontend.ast.primitive import F32
-from fepie.frontend.ast.repeated import F32List, F64List, StringList, UI32List, UI64List
+from fepie.frontend.ast.repeated import F32List
+from fepie.frontend.ast.save import FeatureExtract
+
 from schema.ItemEntity import ItemSchema as ISchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 from schema.search_item_statistic import SearchItemStaSchema
 
 
-def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchItemStaSchema,fe: FeatureExtract):
+def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract):
     features = dict()
 
     # Item
@@ -104,7 +105,6 @@ def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchIte
         "sparse_pv_car_1d": sparse(item_stat.pv_car_1d, col_id=1018),
         "sparse_pv_cvr_1d": sparse(item_stat.pv_cvr_1d, col_id=1019),
         "sparse_pv_ctcvr_1d": sparse(item_stat.pv_ctcvr_1d, col_id=1020),
-
 
         "sparse_uv_ctr_30d": sparse(item_stat.uv_ctr_30d, col_id=1021),
         "sparse_uv_car_30d": sparse(item_stat.uv_car_30d, col_id=1022),

@@ -3,9 +3,10 @@
 #
 
 from fepie.frontend.api import *
-from fepie.frontend.ast.save import FeatureExtract
 from fepie.frontend.ast.primitive import F32
-from fepie.frontend.ast.repeated import F32List, F64List, StringList, UI32List, UI64List
+from fepie.frontend.ast.repeated import F32List
+from fepie.frontend.ast.save import FeatureExtract
+
 from schema.ItemEntity import ItemSchema as ISchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 from schema.search_item_statistic import SearchItemStaSchema

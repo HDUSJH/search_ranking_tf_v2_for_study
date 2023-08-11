@@ -11,7 +11,6 @@ from schema.query_process_info import QueryProcessInfoSchema as QPSchema
 from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESchema
 
 
-
 def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
     """
     todo：1.文本特征和意图特征合并
@@ -76,7 +75,6 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
     features.update(features_qp)
     features.update(features_qe)
     fe.save_by_dict(features)
-
 
 
 def create_query_features_merge(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
