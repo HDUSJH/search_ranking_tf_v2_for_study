@@ -4,12 +4,14 @@
 
 from fepie.frontend.api import *
 from fepie.frontend.ast.save import FeatureExtract
+from fepie.frontend.ast.primitive import F32
 from fepie.frontend.ast.repeated import F32List, F64List, StringList, UI32List, UI64List
 from schema.ItemEntity import ItemSchema as ISchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
+from schema.search_item_statistic import SearchItemStaSchema
 
 
-def create_item_neg_features(item: ISchema, item_ext: IESchema, fe: FeatureExtract):
+def create_item_neg_features(item: ISchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract):
     features = dict()
 
     # Item
@@ -77,30 +79,113 @@ def create_item_neg_features(item: ISchema, item_ext: IESchema, fe: FeatureExtra
         # 新增特征 at 20230731
         "sparse_has_video_n": sparse(item.pic_info.has_video, col_id=342),
         "sparse_pic_num_n": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100], start=-1), col_id=343),
-        "sparse_reputation_num_n": sparse(segment(item.goods_appraise_info.reputation_num, [0, 1, 2, 3, 4, 6, 10, 20, 50, 100], start=-1), col_id=344),
-        "sparse_satisfied_ratio_n": sparse(segment(item.goods_appraise_info.comments_satisfied_ratio, [0.000001, 0.5, 0.67, 0.75, 0.86, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99]), col_id=345),
-        "sparse_goods_return_rate_30d_n": sparse(
-            segment(item.goods_stat_info.goods_return_rate_30d, [0.000001, 0.02, 0.071, 0.114, 0.154, 0.2, 0.241, 0.286, 0.333, 0.389, 0.464, 0.514, 0.667], start=-1),
-            col_id=346,
-        ),
-        "sparse_seq_spu_style_n": sparse_seq(item.spu_info.spu_style, 347, fixed_length=50),
-        "sparse_brandsn_level_buck_n": sparse(
-            item.brandsn_level,
-            segment(item.goods_price_info.arrival_price / item.goods_price_info.external_price, bucket=[0.000001, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1], start=-1),
-            col_id=348
-        ),
-        "sparse_brandsn_buck_n": sparse(
-            item.brandsn,
-            item.cat3_id,
-            segment(item.goods_price_info.arrival_price / item.goods_price_info.external_price, bucket=[0.000001, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1], start=-1),
-            col_id=349
-        ),
-        "sparse_cat3_brandsn_n": sparse(item.cat3_id, item.brandsn, col_id=350),
-        "sparse_cat3_id_cd_level_n": sparse(item.cat3_id, item.cd_level, col_id=351),
-        "sparse_brandsn_cd_level_n": sparse(item.brandsn, item.cd_level, col_id=352),
-        "sparse_brandsn_bp_level_n": sparse(item.brandsn, item.bp_level, col_id=353),
-        "sparse_brandsn_level_cd_level_n": sparse(item.brandsn_level, item.cd_level, col_id=354),
-        "sparse_seq_sellpoint_n": sparse_seq(item.spu_info.spu_sellpoint, col_id=355, fixed_length=50)
+
+        "sparse_pv_ctr_smooth_n": sparse(item_stat.bucket_pv_ctr_smooth, col_id=1001),
+        "sparse_pv_car_smooth_n": sparse(item_stat.bucket_pv_car_smooth, col_id=1002),
+        "sparse_pv_cvr_smooth_n": sparse(item_stat.bucket_pv_cvr_smooth, col_id=1003),
+        "sparse_pv_ctcvr_smooth_n": sparse(item_stat.bucket_pv_ctcvr_smooth, col_id=1004),
+
+        "sparse_uv_ctr_smooth_n": sparse(item_stat.bucket_uv_ctr_smooth, col_id=1005),
+        "sparse_uv_car_smooth_n": sparse(item_stat.bucket_uv_car_smooth, col_id=1006),
+        "sparse_uv_cvr_smooth_n": sparse(item_stat.bucket_uv_cvr_smooth, col_id=1007),
+        "sparse_uv_ctcvr_smooth_n": sparse(item_stat.bucket_uv_ctcvr_smooth, col_id=1008),
+
+        "sparse_pv_ctr_30d_n": sparse(item_stat.pv_ctr_30d, col_id=1009),
+        "sparse_pv_car_30d_n": sparse(item_stat.pv_car_30d, col_id=1010),
+        "sparse_pv_cvr_30d_n": sparse(item_stat.pv_cvr_30d, col_id=1011),
+        "sparse_pv_ctcvr_30d_n": sparse(item_stat.pv_ctcvr_30d, col_id=1012),
+
+        "sparse_pv_ctr_5d_n": sparse(item_stat.pv_ctr_5d, col_id=1013),
+        "sparse_pv_car_5d_n": sparse(item_stat.pv_car_5d, col_id=1014),
+        "sparse_pv_cvr_5d_n": sparse(item_stat.pv_cvr_5d, col_id=1015),
+        "sparse_pv_ctcvr_5d_n": sparse(item_stat.pv_ctcvr_5d, col_id=1016),
+
+        "sparse_pv_ctr_1d_n": sparse(item_stat.pv_ctr_1d, col_id=1017),
+        "sparse_pv_car_1d_n": sparse(item_stat.pv_car_1d, col_id=1018),
+        "sparse_pv_cvr_1d_n": sparse(item_stat.pv_cvr_1d, col_id=1019),
+        "sparse_pv_ctcvr_1d_n": sparse(item_stat.pv_ctcvr_1d, col_id=1020),
+
+        "sparse_uv_ctr_30d_n": sparse(item_stat.uv_ctr_30d, col_id=1021),
+        "sparse_uv_car_30d_n": sparse(item_stat.uv_car_30d, col_id=1022),
+        "sparse_uv_cvr_30d_n": sparse(item_stat.uv_cvr_30d, col_id=1023),
+        "sparse_uv_ctcvr_30d_n": sparse(item_stat.uv_ctcvr_30d, col_id=1024),
+
+        "sparse_uv_ctr_5d_n": sparse(item_stat.uv_ctr_5d, col_id=1025),
+        "sparse_uv_car_5d_n": sparse(item_stat.uv_car_5d, col_id=1026),
+        "sparse_uv_cvr_5d_n": sparse(item_stat.uv_cvr_5d, col_id=1027),
+        "sparse_uv_ctcvr_5d_n": sparse(item_stat.uv_ctcvr_5d, col_id=1028),
+
+        "sparse_uv_ctr_1d_n": sparse(item_stat.uv_ctr_1d, col_id=1029),
+        "sparse_uv_car_1d_n": sparse(item_stat.uv_car_1d, col_id=1030),
+        "sparse_uv_cvr_1d_n": sparse(item_stat.uv_cvr_1d, col_id=1031),
+        "sparse_uv_ctcvr_1d_n": sparse(item_stat.uv_ctcvr_1d, col_id=1032),
+
+        "dense_pv_ctr_smooth_n": cast(item_stat.pv_ctr_smooth, F32),
+        "dense_pv_car_smooth_n": cast(item_stat.pv_car_smooth, F32),
+        "dense_pv_cvr_smooth_n": cast(item_stat.pv_cvr_smooth, F32),
+        "dense_pv_ctcvr_smooth_n": cast(item_stat.pv_ctcvr_smooth, F32),
+
+        "dense_uv_ctr_smooth_n": cast(item_stat.uv_ctr_smooth, F32),
+        "dense_uv_car_smooth_n": cast(item_stat.uv_car_smooth, F32),
+        "dense_uv_cvr_smooth_n": cast(item_stat.uv_cvr_smooth, F32),
+        "dense_uv_ctcvr_smooth_n": cast(item_stat.uv_ctcvr_smooth, F32),
+
+        "dense_pv_ctr_30d_n": cast(item_stat.pv_ctr_30d, F32),
+        "dense_pv_car_30d_n": cast(item_stat.pv_car_30d, F32),
+        "dense_pv_cvr_30d_n": cast(item_stat.pv_cvr_30d, F32),
+        "dense_pv_ctcvr_30d_n": cast(item_stat.pv_ctcvr_30d, F32),
+
+        "dense_pv_ctr_5d_n": cast(item_stat.pv_ctr_5d, F32),
+        "dense_pv_car_5d_n": cast(item_stat.pv_car_5d, F32),
+        "dense_pv_cvr_5d_n": cast(item_stat.pv_cvr_5d, F32),
+        "dense_pv_ctcvr_5d_n": cast(item_stat.pv_ctcvr_5d, F32),
+
+        "dense_pv_ctr_1d_n": cast(item_stat.pv_ctr_1d, F32),
+        "dense_pv_car_1d_n": cast(item_stat.pv_car_1d, F32),
+        "dense_pv_cvr_1d_n": cast(item_stat.pv_cvr_1d, F32),
+        "dense_pv_ctcvr_1d_n": cast(item_stat.pv_ctcvr_1d, F32),
+
+        "dense_uv_ctr_30d_n": cast(item_stat.uv_ctr_30d, F32),
+        "dense_uv_car_30d_n": cast(item_stat.uv_car_30d, F32),
+        "dense_uv_cvr_30d_n": cast(item_stat.uv_cvr_30d, F32),
+        "dense_uv_ctcvr_30d_n": cast(item_stat.uv_ctcvr_30d, F32),
+
+        "dense_uv_ctr_5d_n": cast(item_stat.uv_ctr_5d, F32),
+        "dense_uv_car_5d_n": cast(item_stat.uv_car_5d, F32),
+        "dense_uv_cvr_5d_n": cast(item_stat.uv_cvr_5d, F32),
+        "dense_uv_ctcvr_5d_n": cast(item_stat.uv_ctcvr_5d, F32),
+
+        "dense_uv_ctr_1d_n": cast(item_stat.uv_ctr_1d, F32),
+        "dense_uv_car_1d_n": cast(item_stat.uv_car_1d, F32),
+        "dense_uv_cvr_1d_n": cast(item_stat.uv_cvr_1d, F32),
+        "dense_uv_ctcvr_1d_n": cast(item_stat.uv_ctcvr_1d, F32),
+
+        "sparse_click_pv_30d_n": sparse(item_stat.bucket_click_pv_30d, col_id=1033),
+        "sparse_cart_pv_30d_n": sparse(item_stat.bucket_cart_pv_30d, col_id=1034),
+        "sparse_order_pv_30d_n": sparse(item_stat.bucket_order_pv_30d, col_id=1035),
+        "sparse_click_pv_5d_n": sparse(item_stat.bucket_click_pv_5d, col_id=1036),
+        "sparse_cart_pv_5d_n": sparse(item_stat.bucket_cart_pv_5d, col_id=1037),
+        "sparse_order_pv_5d_n": sparse(item_stat.bucket_order_pv_5d, col_id=1038),
+        "sparse_click_pv_1d_n": sparse(item_stat.bucket_click_pv_1d, col_id=1039),
+        "sparse_cart_pv_1d_n": sparse(item_stat.bucket_cart_pv_1d, col_id=1040),
+
+        "sparse_click_uv_30d_n": sparse(item_stat.bucket_click_uv_30d, col_id=1041),
+        "sparse_cart_uv_30d_n": sparse(item_stat.bucket_cart_uv_30d, col_id=1042),
+        "sparse_order_uv_30d_n": sparse(item_stat.bucket_order_uv_30d, col_id=1043),
+        "sparse_click_uv_5d_n": sparse(item_stat.bucket_click_uv_5d, col_id=1044),
+        "sparse_cart_uv_5d_n": sparse(item_stat.bucket_cart_uv_5d, col_id=1045),
+        "sparse_order_uv_5d_n": sparse(item_stat.bucket_order_uv_5d, col_id=1046),
+        "sparse_click_uv_1d_n": sparse(item_stat.bucket_click_uv_1d, col_id=1047),
+        "sparse_cart_uv_1d_n": sparse(item_stat.bucket_cart_uv_1d, col_id=1048),
+
+        "sparse_click_uv_smooth_n": sparse(item_stat.bucket_click_uv_smooth, col_id=1049),
+        "sparse_cart_uv_smooth_n": sparse(item_stat.bucket_cart_uv_smooth, col_id=1050),
+        "sparse_order_uv_smooth_n": sparse(item_stat.bucket_order_uv_smooth, col_id=1051),
+
+        "sparse_click_pv_smooth_n": sparse(item_stat.bucket_click_pv_smooth, col_id=1052),
+        "sparse_cart_pv_smooth_n": sparse(item_stat.bucket_cart_pv_smooth, col_id=1053),
+        "sparse_order_pv_smooth_n": sparse(item_stat.bucket_order_pv_smooth, col_id=1054)
+
         #####################################################################################################################################
         #####################################################################################################################################
 

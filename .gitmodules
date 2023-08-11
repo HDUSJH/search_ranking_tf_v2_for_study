@@ -1,4 +1,4 @@
 [submodule "idls"]
 	path = idls
 	url = git@gitlab.tools.vipshop.com:tesseract/idls.git
-	branch = gx_pb
+	branch = dev_leo

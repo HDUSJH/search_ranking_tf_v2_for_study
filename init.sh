@@ -7,7 +7,8 @@ fepie init \
     --proto query_process_info.proto \
     --proto sea_recall_item_extra.proto \
     --proto context.proto \
-    --proto sea_recall_query_extra_ol.proto
+    --proto sea_recall_query_extra.proto \
+    --proto search_item_statistic.proto
 
 
 #fepie init \
@@ -19,4 +20,5 @@ fepie init \
 #  --proto ItemEntity.proto \
 #  --proto query_process_info.proto \
 #  --proto sea_recall_item_extra.proto \
-#  --proto sea_recall_query_extra_ol.proto
+#  --proto sea_recall_query_extra.proto \
+#  --proto search_item_statistic.proto
