@@ -14,14 +14,8 @@ feature_config:
     - "list_name(sparse_seq(multiple_match_seq({User.[seq_cart,100].ct3_id}, {User.[seq_cart,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_usr_cart_cat3')"
     - "list_name(sparse_seq(multiple_match_seq({User.[seq_cart,100].brand_id}, {User.[seq_cart,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_usr_cart_brand')"
 
-    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].spu_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_urt_clk_spu')"
-    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].ct3_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_urt_clk_cat3')"
-    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].brand_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_urt_clk_brand')"
-
-    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].spu_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_urt_cart_spu')"
-    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].ct3_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_urt_cart_cat3')"
-    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].brand_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_urt_cart_brand')"
-
+    ##################################################################
+    # the below is new added
     - "sparse({User.gender}, 105)"
     - "sparse(seg({User.age}, [0, 20, 25, 30, 35, 40, 45, 50, 60]), 106)"
     - "sparse({User.province_id}, 107)"
@@ -34,10 +28,45 @@ feature_config:
     - "sparse(seg({User.buy_days}, [0, 7, 14, 30, 45, 90, 120, 180, 360]), 116)"
     - "sparse(seg({User.order_amt_90d}, [0.000001, 27.1, 41.0, 59.2, 75.0, 89.4, 106.5, 128.6, 160.0, 196, 228.0, 500.0, 1000.0]), 120)"
     - "sparse(seg({User.click2order_rate_90d}, [0.000001, 0.0061, 0.0087, 0.014, 0.019, 0.026, 0.035, 0.046, 0.062, 0.086, 0.13, 0.25]), 122)"
-    - "sparse(seg({User.order_cnt_90d}, [0.000001, 0.0061, 0.0087, 0.014, 0.019, 0.026, 0.035, 0.046, 0.062, 0.086, 0.13, 0.25]), 122)"
+    - "sparse(seg({User.cart2order_rate_90d}, [0.000001, 0.05, 0.10, 0.15, 0.2, 0.25, 0.30, 0.35, 0.5, 0.75]), 123)"
+    - "sparse(seg({User.order_cnt_90d}, [0, 1, 2, 3, 4, 5, 8, 10, 20, 30]), 125)"
 
+    - "list_name(sparse_seq({User.[seq_click, 100].goods_id}, 602, 50),'urt_clk_goods')"
+    - "list_name(sparse_seq({User.[seq_cart, 100].goods_id}, 602, 50),'urt_clk_goods')"
 
-    - "sparse(seg({User.register_days}, [0,7,30,60,180,360,720,1080,1440,1800,2160]), 9)"                       # 注册时长（天）
+    - "list_name(sparse_seq(multiple_match_seq({User.[seq_click,100].goods_id}, {User.[seq_click,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_usr_clk_goods')"
+    - "list_name(sparse_seq(multiple_match_seq({User.[seq_cart,100].goods_id}, {User.[seq_click,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_usr_cart_goods')"
+
+    - "list_name(sparse_seq({User.[seq_order, 100].goods_id}, 602, 50),'usr_order_goods')" # 用户长周期最近点击商品序列(截断1000个)
+    - "list_name(sparse_seq({User.[seq_order, 100].spu_id}, 602, 50),'usr_order_spu')" # 用户长周期最近点击商品序列(截断1000个)
+    - "list_name(sparse_seq({User.[seq_order, 100].ct3_id}, 602, 50),'usr_order_cat3')" # 用户长周期最近点击商品序列(截断1000个)
+    - "list_name(sparse_seq({User.[seq_order, 100].brand_id}, 602, 50),'usr_order_brand')" # 用户长周期最近点击商品序列(截断1000个)
+
+    - "sparse({User.app_platform}, 129)"
+    - "sparse({User.manufacturer}, 130)"
+
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].goods_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_urt_click_goods')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].goods_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_urt_cart_goods')"
+
+    - "list_name(sparse_seq({User.[user_click_item, 100].goods_id}, 602, 50),'urt_clk_goods')"
+    - "list_name(sparse_seq({User.[user_click_item, 100].spu_id}, 602, 50),'urt_clk_spu')"
+    - "list_name(sparse_seq({User.[user_click_item, 100].ct3_id}, 602, 50),'urt_clk_cat3')"
+    - "list_name(sparse_seq({User.[user_click_item, 100].brand_id}, 602, 50),'urt_clk_brand')"
+
+    - "list_name(sparse_seq({User.[user_add_cart_item, 100].goods_id}, 602, 50),'urt_car_goods')"
+    - "list_name(sparse_seq({User.[user_add_cart_item, 100].spu_id}, 602, 50),'urt_cart_spu')"
+    - "list_name(sparse_seq({User.[user_add_cart_item, 100].ct3_id}, 602, 50),'urt_cart_cat3')"
+    - "list_name(sparse_seq({User.[user_add_cart_item, 100].brand_id}, 602, 50),'urt_cart_brand')"
+    # the above is new added
+    ##################################################################
+
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].spu_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_urt_clk_spu')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].ct3_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_urt_clk_cat3')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].brand_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_urt_clk_brand')"
+
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].spu_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_urt_cart_spu')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].ct3_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_urt_cart_cat3')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].brand_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_urt_cart_brand')"
 
 
     # QueryProcessInfo
