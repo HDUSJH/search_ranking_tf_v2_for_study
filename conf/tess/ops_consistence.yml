@@ -1,0 +1,82 @@
+feature_config:
+  - level: 0
+    ops:
+    # User & UserRT
+    - "sparse({User.user_id}, 101)"
+    - "sparse(comb({User.gender}, seg({User.age}, [0,1,20,25,30,35,40,45,50,60])), 102)"
+    - "sparse({User.city_id}, 103)"
+
+    - "list_name(sparse_seq(multiple_match_seq({User.[seq_click,100].spu_id}, {User.[seq_click,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_usr_clk_spu')"
+    - "list_name(sparse_seq(multiple_match_seq({User.[seq_click,100].ct3_id}, {User.[seq_click,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_usr_clk_cat3')"
+    - "list_name(sparse_seq(multiple_match_seq({User.[seq_click,100].brand_id}, {User.[seq_click,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_usr_clk_brand')"
+
+    - "list_name(sparse_seq(multiple_match_seq({User.[seq_cart,100].spu_id}, {User.[seq_cart,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_usr_cart_spu')"
+    - "list_name(sparse_seq(multiple_match_seq({User.[seq_cart,100].ct3_id}, {User.[seq_cart,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_usr_cart_cat3')"
+    - "list_name(sparse_seq(multiple_match_seq({User.[seq_cart,100].brand_id}, {User.[seq_cart,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_usr_cart_brand')"
+
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].spu_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_urt_clk_spu')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].ct3_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_urt_clk_cat3')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_click_item.[item_info,100].brand_id}, {UserRT.user_click_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_urt_clk_brand')"
+
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].spu_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 302, 50), 'qu_urt_cart_spu')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].ct3_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 305, 50), 'qu_urt_cart_cat3')"
+    - "list_name(sparse_seq(multiple_match_seq({UserRT.user_add_cart_item.[item_info,100].brand_id}, {UserRT.user_add_cart_item.[item_info,100].ct3_id}, {QueryProcessInfo.query_process_result.cat3}), 306, 50), 'qu_urt_cart_brand')"
+
+    - "sparse({User.gender}, 105)"
+    - "sparse(seg({User.age}, [0, 20, 25, 30, 35, 40, 45, 50, 60]), 106)"
+    - "sparse({User.province_id}, 107)"
+    - "sparse({User.city_id}, 108)"
+    - "sparse({User.city_level}, 109)"
+    - "sparse(seg({User.register_days}, [0,7,30,60,180,360,720,1080,1440,1800,2160]), 110)"
+    - "sparse(seg({User.vmark}, [0, 100, 150, 200, 250, 470, 690, 950, 1335, 1840, 2580, 3750, 5970, 11090, 16120, 31120]), 111)"
+    - "sparse({User.vmark_name}, 112)"
+    - "sparse(seg({User.visit_days}, [0, 1, 2, 5, 10, 20, 30, 60, 120]), 115)"
+    - "sparse(seg({User.buy_days}, [0, 7, 14, 30, 45, 90, 120, 180, 360]), 116)"
+    - "sparse(seg({User.order_amt_90d}, [0.000001, 27.1, 41.0, 59.2, 75.0, 89.4, 106.5, 128.6, 160.0, 196, 228.0, 500.0, 1000.0]), 120)"
+    - "sparse(seg({User.click2order_rate_90d}, [0.000001, 0.0061, 0.0087, 0.014, 0.019, 0.026, 0.035, 0.046, 0.062, 0.086, 0.13, 0.25]), 122)"
+    - "sparse(seg({User.order_cnt_90d}, [0.000001, 0.0061, 0.0087, 0.014, 0.019, 0.026, 0.035, 0.046, 0.062, 0.086, 0.13, 0.25]), 122)"
+
+
+    - "sparse(seg({User.register_days}, [0,7,30,60,180,360,720,1080,1440,1800,2160]), 9)"                       # 注册时长（天）
+
+
+    # QueryProcessInfo
+    # - "sparse({QueryProcessInfo.query}, 201)"                                                                              # 搜索词
+    - "list_name(sparse_seq({QueryProcessInfo.query_seg_lst}, 201, 20), 'qry_segs')"                                       # 搜索分词列表
+    - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.main_prod}, 202, 20), 'qry_int_main_prod')"                # 主产品意图
+    - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.ext_prod_lst}, 202, 20), 'qry_int_ext_prod')"              # 扩展产品意图
+    - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.prop_lst}, 202, 20), 'qry_int_props')"                     # 属性词意图
+    - "list_name(sparse_seq({QueryProcessInfo.query_proc_intent.brandsn}, 306, 20), 'qry_int_brand')"                      # 品牌意图
+
+    - "sparse({QueryProcessInfo.query_process_result.norm_query}, 211)"
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.crowd}, 212, 20), 'qry_res_crowd')"                     # 适用人群
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.gender}, 213, 20), 'qry_res_gender')"                   # 适用性别
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3}, 305, 20), 'qry_res_cat3')"                       # 全局反馈三级类目-新类目
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_female}, 305, 20), 'qry_res_cat3_fm')"             # 全局反馈女性三级类目-新类目
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.cat3_male}, 305, 20), 'qry_res_cat3_m')"                # 全局反馈男性三级类目-新类目
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.confident_brandsns}, 306, 20), 'qry_res_conf_brand')"   # 反馈置信品牌
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.color_words}, 219, 20), 'qry_res_color')"               # 颜色词
+
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.words}, 201, 20), 'qry_ner_segs')"                                # ner分词结果
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_main_product_words}, 201, 20), 'qry_res_main_prod_words')"    # NER识别 主产品词
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_vice_product_words}, 201, 20), 'qry_res_vice_prod_words')"    # NER识别 副产品词
+    - "list_name(sparse_seq({QueryProcessInfo.query_process_result.ner_property_words}, 201, 20), 'qry_res_prop_words')"             # NER识别 属性词
+
+    - "sparse(list_size({QueryProcessInfo.query_process_result.words}), 231)"     #  queryNER分词长度
+    - "sparse(comb(truncate(list_size({QueryProcessInfo.query_process_result.ner_main_product_words}), 0, 1), truncate(list_size({QueryProcessInfo.query_process_result.ner_property_words}), 0, 1), truncate(list_size({QueryProcessInfo.query_process_result.confident_brandsns}), 0, 1)), 232)"  # query类型编码
+
+    # QueryExtra
+    - "list_name(sparse_seq({QueryExtra.query_ngram.unigram_list}, 233, 20), 'qry_1gram')"  # query 1-gram
+    - "list_name(sparse_seq({QueryExtra.query_ngram.bigram_list}, 233, 20), 'qry_2gram')"   # query 2-gram
+    - "list_name(sparse_seq({QueryExtra.query_ngram.trigram_list}, 233, 20), 'qry_3gram')"  # query 3-gram
+
+    - "dense_list({QueryExtra.query_emb.emb_bert_rel}, 251, 300)"        # query BERT向量
+    - "dense_list({QueryExtra.query_emb.emb_w2v_word_mean}, 252, 128)"   # query W2V向量 词粒度mean
+    - "dense_list({QueryExtra.query_emb.emb_w2v_char_mean}, 254, 128)"   # query W2V向量 字粒度mean
+
+    - "dense({QueryExtra.query_type.res_num_type}, 240)"   # 结果数标志
+    - "dense({QueryExtra.query_type.pv_heat_type}, 241)"   # 搜索热度标志
+
+
+  - level: 1
+    ops:

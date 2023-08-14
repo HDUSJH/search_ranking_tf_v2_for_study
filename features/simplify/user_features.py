@@ -12,9 +12,7 @@ from schema.userRT import UserRTSchema as URTSchema
 
 
 def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: FeatureExtract):
-    def _fetch_seq_in_seq(
-            seq_search, seq_cond, search_func, fetch_func, len_search=100, res_type=UI64List
-    ):
+    def _fetch_seq_in_seq(seq_search, seq_cond, search_func, fetch_func, len_search=100, res_type=UI64List):
         var_list = res_type.variable()
         vat_list_ret = loop(
             seq_search,
@@ -42,6 +40,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_seq_usr_cart_spu": sparse_seq(usr.seq_cart, col_id=302, fixed_length=50, field_func=lambda x: x.spu_id),
         "sparse_seq_usr_cart_cat3": sparse_seq(usr.seq_cart, col_id=305, fixed_length=50, field_func=lambda x: x.ct3_id),
         "sparse_seq_usr_cart_brand": sparse_seq(usr.seq_cart, col_id=306, fixed_length=50, field_func=lambda x: x.brand_id),
+
 
         "sparse_seq_qu_usr_clk_spu": sparse_seq(
             _fetch_seq_in_seq(usr.seq_click, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.spu_id, len_search=100, res_type=UI64List),

@@ -89,7 +89,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_116": sparse(segment(usr.buy_days, [0, 7, 14, 30, 45, 90, 120, 180, 360]), col_id=116),
         "sparse_120": sparse(segment(usr.order_amt_90d, [0.000001, 27.1, 41.0, 59.2, 75.0, 89.4, 106.5, 128.6, 160.0, 196, 228.0, 500.0, 1000.0]), col_id=120),
         "sparse_122": sparse(segment(usr.click2order_rate_90d, [0.000001, 0.0061, 0.0087, 0.014, 0.019, 0.026, 0.035, 0.046, 0.062, 0.086, 0.13, 0.25]), col_id=122),
-        "sparse_123": sparse(segment(usr.cart2order_rate_90d, [0.000001, 0.05, 0.10, 0.15, 0.2, 0.25, 0.30, 0.35, 0.5, 0.75], start=-1), col_id=123),
+        "sparse_123": sparse(segment(usr.cart2order_rate_90d, [0.000001, 0.05, 0.10, 0.15, 0.2, 0.25, 0.30, 0.35, 0.5, 0.75]), col_id=123),
         "sparse_125": sparse(segment(usr.order_cnt_90d, [0, 1, 2, 3, 4, 5, 8, 10, 20, 30]), col_id=125),
 
         "sparse_seq_usr_clk_goods": sparse_seq(usr.seq_click, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
@@ -115,7 +115,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
 
         # basic cross
         "sparse_coupon_rate": sparse(
-            segment(usr.coupon_cnt_90d / usr.order_cnt_90d, [0.000001, 0.25, 0.363, 0.492, 0.5, 0.6, 0.666, 0.75, 0.818, 0.92, 1.0, 1.142, 1.333, 1.625, 2.0], start=-1),
+            segment(usr.coupon_cnt_90d / usr.order_cnt_90d, [0.000001, 0.25, 0.363, 0.492, 0.5, 0.6, 0.666, 0.75, 0.818, 0.92, 1.0, 1.142, 1.333, 1.625, 2.0]),
             col_id=128
         ),
         "dense_order_amt_90d": truncate(usr.order_amt_90d, 2, 2000),

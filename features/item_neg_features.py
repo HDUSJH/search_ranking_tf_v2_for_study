@@ -79,7 +79,7 @@ def create_item_neg_features(item: ISchema, item_ext: IESchema, item_stat: Searc
         #####################################################################################################################################
         # 新增特征 at 20230731
         "sparse_342_n": sparse(item.pic_info.has_video, col_id=342),
-        "sparse_343_n": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100], start=-1), col_id=343),
+        "sparse_343_n": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100]), col_id=343),
 
         "sparse_3001_n": sparse(item_stat.bucket_pv_ctr_smooth, col_id=3001),
         "sparse_3002_n": sparse(item_stat.bucket_pv_car_smooth, col_id=3002),
