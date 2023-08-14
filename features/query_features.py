@@ -68,8 +68,8 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         "dense_seq_252": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_word_mean).padding(0.0),  # query W2V向量 词粒度mean
         "dense_seq_254": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_char_mean).padding(0.0),  # query W2V向量 字粒度mean
 
-        "dense_result_num_type": cast(qe.query_type.res_num_type, UI64),
-        "dense_pv_heat_type": cast(qe.query_type.pv_heat_type, UI64)
+        "dense_2000": cast(qe.query_type.res_num_type, F32),
+        "dense_2001": cast(qe.query_type.pv_heat_type, F32)
     }
 
     features.update(features_qp)

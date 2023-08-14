@@ -77,20 +77,20 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         ########################################################################################################################
         ########################################################################################################################
         # new add
-        "sparse_user_gender": sparse(usr.gender, col_id=105),
-        "sparse_user_age": sparse(segment(usr.age, [0, 20, 25, 30, 35, 40, 45, 50, 60]), col_id=106),
-        "sparse_province": sparse(usr.province_id, col_id=107),
-        "sparse_city_id": sparse(usr.city_id, col_id=108),
-        "sparse_city_level": sparse(usr.city_level, col_id=109),
-        "sparse_user_register_days": sparse(segment(usr.register_days, [0, 7, 30, 60, 180, 360, 720, 1080, 1440, 1800, 2160]), col_id=110),
-        "sparse_vmark": sparse(segment(usr.vmark, [0, 100, 150, 200, 250, 470, 690, 950, 1335, 1840, 2580, 3750, 5970, 11090, 16120, 31120]), col_id=111),
-        "sparse_vmark_name": sparse(usr.vmark_name, col_id=112),
-        "sparse_visit_days": sparse(segment(usr.visit_days, [0, 1, 2, 5, 10, 20, 30, 60, 120]), col_id=115),
-        "sparse_buy_days": sparse(segment(usr.buy_days, [0, 7, 14, 30, 45, 90, 120, 180, 360]), col_id=116),
-        "sparse_order_amt_90d": sparse(segment(usr.order_amt_90d, [0.000001, 27.1, 41.0, 59.2, 75.0, 89.4, 106.5, 128.6, 160.0, 196, 228.0, 500.0, 1000.0]), col_id=120),
-        "sparse_click2order_rate_90d": sparse(segment(usr.click2order_rate_90d, [0.000001, 0.0061, 0.0087, 0.014, 0.019, 0.026, 0.035, 0.046, 0.062, 0.086, 0.13, 0.25]), col_id=122),
-        "sparse_cart2order_rate_90d": sparse(segment(usr.cart2order_rate_90d, [0.000001, 0.05, 0.10, 0.15, 0.2, 0.25, 0.30, 0.35, 0.5, 0.75], start=-1), col_id=123),
-        "sparse_order_cnt_90d": sparse(segment(usr.order_cnt_90d, [0, 1, 2, 3, 4, 5, 8, 10, 20, 30]), col_id=125),
+        "sparse_105": sparse(usr.gender, col_id=105),
+        "sparse_106": sparse(segment(usr.age, [0, 20, 25, 30, 35, 40, 45, 50, 60]), col_id=106),
+        "sparse_107": sparse(usr.province_id, col_id=107),
+        "sparse_108": sparse(usr.city_id, col_id=108),
+        "sparse_109": sparse(usr.city_level, col_id=109),
+        "sparse_110": sparse(segment(usr.register_days, [0, 7, 30, 60, 180, 360, 720, 1080, 1440, 1800, 2160]), col_id=110),
+        "sparse_111": sparse(segment(usr.vmark, [0, 100, 150, 200, 250, 470, 690, 950, 1335, 1840, 2580, 3750, 5970, 11090, 16120, 31120]), col_id=111),
+        "sparse_112": sparse(usr.vmark_name, col_id=112),
+        "sparse_115": sparse(segment(usr.visit_days, [0, 1, 2, 5, 10, 20, 30, 60, 120]), col_id=115),
+        "sparse_116": sparse(segment(usr.buy_days, [0, 7, 14, 30, 45, 90, 120, 180, 360]), col_id=116),
+        "sparse_120": sparse(segment(usr.order_amt_90d, [0.000001, 27.1, 41.0, 59.2, 75.0, 89.4, 106.5, 128.6, 160.0, 196, 228.0, 500.0, 1000.0]), col_id=120),
+        "sparse_122": sparse(segment(usr.click2order_rate_90d, [0.000001, 0.0061, 0.0087, 0.014, 0.019, 0.026, 0.035, 0.046, 0.062, 0.086, 0.13, 0.25]), col_id=122),
+        "sparse_123": sparse(segment(usr.cart2order_rate_90d, [0.000001, 0.05, 0.10, 0.15, 0.2, 0.25, 0.30, 0.35, 0.5, 0.75], start=-1), col_id=123),
+        "sparse_125": sparse(segment(usr.order_cnt_90d, [0, 1, 2, 3, 4, 5, 8, 10, 20, 30]), col_id=125),
 
         "sparse_seq_usr_clk_goods": sparse_seq(usr.seq_click, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
         "sparse_seq_usr_cart_goods": sparse_seq(usr.seq_cart, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
@@ -120,8 +120,8 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         ),
         "dense_order_amt_90d": truncate(usr.order_amt_90d, 2, 2000),
 
-        "sparse_app_platform": sparse(usr.app_platform, col_id=129),
-        "sparse_manufacturer": sparse(usr.manufacturer, col_id=130),
+        "sparse_129": sparse(usr.app_platform, col_id=129),
+        "sparse_130": sparse(usr.manufacturer, col_id=130),
 
         ########################################################################################################################
         ########################################################################################################################
