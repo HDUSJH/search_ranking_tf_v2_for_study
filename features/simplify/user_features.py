@@ -29,7 +29,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
     # User
     features_usr = {
         # sparse
-        "sparse_101": sparse(usr.user_id, col_id=101),
+        "sparse_101": sparse(usr.user_id, col_id=1),
         "saprse_102": sparse(usr.gender, segment(usr.age, [0, 20, 25, 30, 35, 40, 45, 50, 60]), col_id=102),
         "sparse_103": sparse(usr.city_id, col_id=103),
 
