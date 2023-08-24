@@ -8,27 +8,64 @@ from fepie.frontend.ast.repeated import F32List
 from fepie.frontend.ast.save import FeatureExtract
 
 from schema.ItemEntity import ItemSchema as ISchema
+from schema.ItemRT import ItemRTSchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 from schema.search_item_statistic import SearchItemStaSchema
 
 
-def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract):
+def create_item_features(item: ISchema, item_rt: ItemRTSchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract):
     features = dict()
 
     # Item
     features_item = {
         # sparse
-        "sparse_goods": sparse(item.goods_id, col_id=301),  # goods_id
-        "sparse_spu": sparse(item.spu_info.spu_id, col_id=302),  # spu_id
-        "sparse_cat3": sparse(item.cat3_id, col_id=305),  # 三级类目id
-        "sparse_brandsn": sparse(item.brandsn, col_id=306),  # 品牌sn
-        "sparse_brandsn_level": sparse(item.brandsn_level, col_id=307),  # 品牌等级
-        "sparse_is_new": sparse(item.spu_info.is_new, col_id=308),  # 是否新款
-        "sparse_is_hot": sparse(item.spu_info.is_hot, col_id=309),  # 是否爆款
-        "sparse_is_vip": sparse(item.spu_info.is_vip_special, col_id=310),  # 是否唯品会专供
-        "sparse_cd_level": sparse(item.cd_level, col_id=311),  # 穿戴品牌等级
-        "sparse_bp_level": sparse(item.bp_level, col_id=312),  # 标品品牌等级
-        "sparse_cat1_brand_label": sparse(item.cat1_brand_label, col_id=313),  # 品牌聚类标签
+        "sparse_101": sparse(item.goods_id, col_id=101),  # goods_id
+        "sparse_102": sparse(item.spu_info.spu_id, col_id=102),  # spu_id
+        "sparse_103": sparse(item.cat3_id, col_id=103),  # 三级类目id
+        "sparse_104": sparse(item.brandsn, col_id=104),  # 品牌sn
+
+        "sparse_105": sparse(item.cat2_id, col_id=105),
+        "sparse_106": sparse(item.brandsn_level, col_id=106),  # 品牌等级
+        "sparse_107": sparse(segment(item.goods_price_info.arrival_price, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0]), 107),
+        "sparse_108": sparse(segment(item.goods_price_info.vipshop_price, [0.000001,29.0,39.1,55.0,69.0,81.0,99.0,116.0,129.0,149.0,169.0,198.0,228.0,259.0,299.0,367.0,449.0,588.0,799.0,1299.0]), 108),
+        "sparse_109": sparse(item.pic_info.has_video, 109),
+        "sparse_110": sparse(item.pic_info.pic_num, 110),
+        "sparse_111": sparse(segment(item.goods_appraise_info.reputation_num, [0,1,2,3,4,6,10,20,50,100]), 111),
+        "sparse_112": sparse(segment(item.goods_appraise_info.reputation_pic_num, [0,1,2,3,4,10,20,50,100]), 112),
+        "sparse_113": sparse(segment(item.goods_appraise_info.comments_satisfied_ratio, [0.000001,0.5,0.67,0.75,0.86,0.90,0.95,0.96,0.97,0.98,0.99]), 113),
+        "sparse_114": sparse(segment(item.goods_stat_info.click_count_30d, [0,1,3,7,13,22,34,51,73,102,141,193,265,365,509,724,1065,1664,2879,6245]), 114),
+        "sparse_115": sparse(segment(item.goods_stat_info.add_cart_count_30d, [0,1,3,7,14,27,51,106,281]), 115),
+        "sparse_116": sparse(segment(item.goods_stat_info.click_order_rate_30d, [0.000001,0.001,0.004,0.006,0.008,0.01,0.012,0.015,0.017,0.021,0.026,0.032,0.04,0.052,0.073,0.114,0.25]), 116),
+        "sparse_117": sparse(segment(item.goods_stat_info.goods_return_rate_30d, [0.000001,0.02,0.071,0.114,0.154,0.2,0.241,0.286,0.333,0.389,0.464,0.514,0.667]), 117),
+
+        "sparse_seq_items": sparse_seq(item.spu_info.spu_item, col_id=118, fixed_length=50),
+        "sparse_seq_stype": sparse_seq(item.spu_info.spu_style, col_id=119, fixed_length=50),
+        "sparse_seq_sell_point": sparse_seq(item.spu_info.spu_sellpoint, col_id=120, fixed_length=50),
+        "sparse_121": sparse(segment(item_rt.pv_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000]), segment(item_rt.click_count_3h/item_rt.pv_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0]), 121),
+        "sparse_122": sparse(segment(item_rt.click_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000]), segment(item_rt.add_cart_count_3h/item_rt.click_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0]), 122),
+        "sparse_123": sparse(segment(item_rt.add_cart_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000]), segment(item_rt.order_count_3h/item_rt.add_cart_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0]), 123),
+        "sparse_124": sparse(segment(item_rt.pv_count_24h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000]), segment(item_rt.click_count_24h/item_rt.pv_count_24h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0]), 124),
+        "sparse_125": sparse(segment(item_rt.click_count_24h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000]), segment(item_rt.add_cart_count_24h/item_rt.click_count_24h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0]), 125),
+        "sparse_126": sparse(segment(item_rt.pv_count_72h,  [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000]), segment(item_rt.click_count_72h/item_rt.pv_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0]), 126),
+        "sparse_127": sparse(segment(item_rt.click_count_72h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000]), segment(item_rt.add_cart_count_72h/item_rt.click_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0]), 127),
+        "sparse_128": sparse(segment(item_rt.add_cart_count_72h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000]), segment(item_rt.order_count_72h/item_rt.add_cart_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0]), 128),
+
+        "sparse_129": sparse(segment(item_rt.goods_completeness_score, [0, 10, 20, 30, 40, 50,60,70,80,90,100]), 129),
+
+
+
+
+        "sparse_is_new": sparse(item.spu_info.is_new, col_id=106),  # 是否新款
+        "sparse_is_hot": sparse(item.spu_info.is_hot, col_id=107),  # 是否爆款
+        "sparse_is_vip": sparse(item.spu_info.is_vip_special, col_id=108),  # 是否唯品会专供
+        "sparse_cd_level": sparse(item.cd_level, col_id=109),  # 穿戴品牌等级
+        "sparse_bp_level": sparse(item.bp_level, col_id=110),  # 标品品牌等级
+        "sparse_cat1_brand_label": sparse(item.cat1_brand_label, col_id=111),  # 品牌聚类标签
+
+
+
+
+
 
         "sparse_price": sparse(
             item.cat2_id,

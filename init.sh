@@ -8,7 +8,9 @@ fepie init \
     --proto sea_recall_item_extra.proto \
     --proto context.proto \
     --proto sea_recall_query_extra.proto \
-    --proto search_item_statistic.proto
+    --proto search_item_statistic.proto \
+    --proto QueryFeedback.proto \
+    --proto ItemRT.proto
 
 
 #fepie init \
