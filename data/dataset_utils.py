@@ -12,6 +12,7 @@ def parse_fn(serialized, conf_parser):
 
     features = {}
     sparse_seq_len = conf_parser.task_yaml['sparse_seq_len']
+    dense_seq_len = conf_parser.task_yaml['dense_seq_len']
     for feats in list(conf_parser.feature_conf.sparse_feat.values()):
         for feat in feats:
             features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.int64, default_value=[0])
@@ -24,8 +25,8 @@ def parse_fn(serialized, conf_parser):
         features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
 
     for feat in conf_parser.feature_conf.dense_seq_feat:
-        features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.float32,
-                                               default_value=[0] * sparse_seq_len)
+        features[feat] = tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,
+                                               default_value=[0] * dense_seq_len)
 
     for label in labels:
         features[label] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32)

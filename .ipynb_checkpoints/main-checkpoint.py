@@ -1,0 +1,77 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+# @Time    : 2020/11/22
+# @Author  : kelvincai
+# @File    : main.py
+# coding=utf-8
+"""main function"""
+from __future__ import absolute_import, division, print_function
+
+import logging
+import time
+
+from conf_parser.conf_parser import ConfParser
+from frameworks.base_framework import BaseFramework
+from utils.args import get_args
+
+logging.basicConfig(format='%(asctime)s - %(levelname)s: %(message)s',
+                    level=logging.INFO)
+
+
+def batch_train_model(running_config):
+    """build train model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.batch_train()
+
+
+def daily_train_model(running_config):
+    """build train model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.daily_train()
+
+
+def export_model(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.export_model()
+
+def predict(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.predict(None, None)
+    
+
+def get_conf_parser(args):
+    running_config = ConfParser(args)
+    return running_config
+
+
+def main():
+    """start main entrance"""
+    args = get_args()
+    running_config = get_conf_parser(args)
+
+    start_time = time.time()
+    for step in args.task_steps.split("|"):
+        if step == "batch_train":
+            logging.info("begin batch_train steps")
+            batch_train_model(running_config)
+        elif step == "daily_train":
+            logging.info("begin daily_train steps")
+            daily_train_model(running_config)
+        elif step == "feature_importance":
+            pass
+        elif step == "export":
+            logging.info("begin export steps")
+            export_model(running_config)
+        elif step == "predict":
+            logging.info("begin predict steps")
+            predict(running_config)
+        else:
+            raise ValueError("not supported step types")
+    end_time = time.time()
+    logging.info("cost time: " + str(end_time - start_time))
+
+
+if __name__ == "__main__":
+    main()

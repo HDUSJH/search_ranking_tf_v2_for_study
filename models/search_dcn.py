@@ -19,7 +19,7 @@ from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
 from layers.senet import build_senet
 from utils.constants import Constants
-from utils.model_utils import get_optimizer, get_sample_logits
+from utils.model_utils import get_optimizer, get_sample_logits, RestoreVariableHookFromVariable, SaveVariableHook
 
 
 def model_fn(features, mode, params):
@@ -56,17 +56,36 @@ def model_fn(features, mode, params):
             name="emb_variable_" + str(embedding_size),
             value_dim=embedding_size,
             initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
+            freq_filter_threshold=6,
             is_train=is_train)
         emb_variables[embedding_size] = emb_variable
 
     logging.info("debug>>> ------ build sparse feature -------")
-    sparse_fc_inputs = get_sparse_embedded(features, emb_variables, params, mode)
+    sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map = get_sparse_embedded(features, emb_variables,
+                                                                                             params, mode)
     logging.info("debug>>> ------ build sparse seq feature -------")
-    sparse_seq_fc_input = get_sparse_seq_embedded(features, emb_variables, params, mode)
+    sparse_seq_fc_input, sparse_seq_map = get_sparse_seq_embedded(features, emb_variables, params, mode)
     logging.info("debug>>> ------ build dense feature -------")
     dense_fc_inputs = get_dense_feature_input(features, params)
     logging.info("debug>>> ------ build dense seq feature -------")
     dense_seq_fc_inputs = get_dense_seq_feature_input(features, params)
+
+    logging.info("really use sparse_24 is {}".format(sparse_max_emb_size_map.keys()))
+    logging.info("really use sparse_12 is {}".format(sparse_min_emb_size_map.keys()))
+    logging.info("really use sparse_seq is {}".format(sparse_seq_map.keys()))
+    ############################################################################
+    logging.info("Debug >>>>>>>>>>>> the feature map is ")
+
+    for feat_name, feat_split in sparse_max_emb_size_map.items():
+        logging.info("{} : {}".format(feat_name, feat_split))
+
+    for feat_name, feat_split in sparse_min_emb_size_map.items():
+        logging.info("{} : {}".format(feat_name, feat_split))
+
+    for feat_name, feat_split in sparse_seq_map.items():
+        logging.info("{} : {}".format(feat_name, feat_split))
+
+        ############################################################################
 
     logging.info("debug>>> ------ build labels -------")
     has_label = True if 'is_clk' in features else False
@@ -287,8 +306,26 @@ def model_fn(features, mode, params):
         log_info.update(esmm_tower2pred_avg)
         log_info.update(tower2bias_avg)
 
+        all_fe_map = {}
+        all_fe_map.update(sparse_max_emb_size_map)
+        all_fe_map.update(sparse_min_emb_size_map)
+        all_fe_map.update(sparse_seq_map)
+        var_split_map = {
+            "mlp_out_mlp_0/kernel": all_fe_map
+        }
+
         step_hook = tf.estimator.StepCounterHook(every_n_steps=500, every_n_secs=None, output_dir=None,
                                                  summary_writer=None)
+
+        ## save hook
+        save_variable_hook = SaveVariableHook(var_split_map=var_split_map, sparse_24_map=sparse_max_emb_size_map,
+                                              sparse_12_map=sparse_min_emb_size_map,
+                                              sparse_seq_map=sparse_seq_map, _mlp_nums=task_yaml["hidden_units"][0],
+                                              _l2_reg=task_yaml['l2_reg'],
+                                              kernel_initializer=task_yaml['kernel_initializer'])
+
+        chief_hooks = [save_variable_hook]
+
         hooks = [
             tf.estimator.LoggingTensorHook(
                 log_info,
@@ -296,6 +333,19 @@ def model_fn(features, mode, params):
             ),
             step_hook,
         ]
+
+        args = params.args
+
+        if args.warmup_part == 'v2' or args.warmup_part == 'v3' or args.warmup_part == 'custom':
+            ## restore hook
+            restore_var_hook = RestoreVariableHookFromVariable(var_split_map=var_split_map,
+                                                               sparse_24_map=sparse_max_emb_size_map,
+                                                               sparse_12_map=sparse_min_emb_size_map,
+                                                               sparse_seq_map=sparse_seq_map,
+                                                               _mlp_nums=task_yaml["hidden_units"][0],
+                                                               _l2_reg=task_yaml['l2_reg'],
+                                                               kernel_initializer=task_yaml['kernel_initializer'])
+            hooks.append(restore_var_hook)
 
         if task_yaml['is_debug']:
             profiler_hook = ts.estimator.ProfilerHook(save_steps=10000,
@@ -320,5 +370,6 @@ def model_fn(features, mode, params):
         return {
             "loss": total_loss,
             "update_op": train_op,
-            "hooks": hooks
+            "hooks": hooks,
+            "chief_hooks": chief_hooks
         }

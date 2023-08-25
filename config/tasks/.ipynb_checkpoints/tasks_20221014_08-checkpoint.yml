@@ -1,0 +1,77 @@
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jialin01.shen/tf_model/train/{task}/{dthm}
+#export_path: export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
+export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
+predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jialin01.shen/tf_model/predict/{task}/{dthm}
+test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jialin01.shen/tf_model/test_predict/{task}/{dthm}
+tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/jialin01.shen/tf_model/tensorboard/search/{task}/{dthm}
+sample_rate: 1.0
+pred_sample_rate: 0.05
+label_version: v1
+
+ts_version: 2.6.0
+is_debug: False
+log_steps: 1000
+summary_steps: 50000
+keep_checkpoint_max: 1
+save_every_n_seconds: 43200
+
+
+batch_size: 2048
+optimizer: Adam
+learning_rate: 0.0001
+l2_reg: 0.0001
+use_bn: True
+sparse_seq_len: 50
+dense_seq_len: 64
+hidden_units: [ 512 ]
+model_cvr_hidden_units: [ 512 ]
+model_ctr_hidden_units: [ 512, 512, 512 ]
+dropouts: [ 0.5, 0.5, 0.5 ]
+
+#DCN结构
+enable_dcn: True
+dcn_index: [ 0 , 2]
+dcn_layer_num: 2
+
+DCN_SEQ : []
+
+
+
+#SENET结构
+enable_senet: True
+senet_sqz_ratio: 8
+
+#创意模型图片塔结构
+image_layers: [256,128,64]
+image_task_layers: [64, 16, 1]
+img_feature_list: ["sparse_2001", "sparse_2002", "sparse_2003", "sparse_2004", "sparse_2005", "sparse_2006", "sparse_2007", "sparse_2008", "sparse_2009", "sparse_2010", "sparse_2011", "sparse_2012", "sparse_2013", "sparse_2014", "sparse_2015", 
+                   #     "dense_seq_2017",
+                        "sparse_2101", "sparse_2103","sparse_2104","sparse_2106","sparse_2107","sparse_2109","sparse_2110",
+                        "sparse_2112","sparse_2113","sparse_2115","sparse_2116","sparse_2118","sparse_2119",
+                        "sparse_2201","sparse_2202","sparse_2203","sparse_2204","sparse_2205","sparse_2206","sparse_2207","sparse_2208","sparse_2211"]
+
+valid_towers: [ "ctr", "car", "cvr" ]
+img_task_names:  ["img_ctr", "img_car", "img_cvr" ]
+expert_layers: [ [ 512, 256 ], [ 256, 128 ], [ 128, 64 ], [ 64, 32 ], [ 32, 16 ] ]
+expert_dim: 496
+kernel_initializer: ""
+ctr_head_layers: [ 16, 1 ]
+car_head_layers: [ 16, 1 ]
+cvr_head_layers: [ 16, 1 ]
+weight_ctr: 1.0
+weight_cvr: 1.0
+weight_car: 1.0
+afm_emb_size: [ 24, 12 ]
+
+
+skip_days: [ ]
+
+pic_sample_only: True
+
+summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/kelvincai/tf_model/summary_log
+
+hdfs_fs: bipcluster08
+data.path.train: hdfs://bipcluster08/ai/search/tess_data/tf_record/rank/ui_img/train_ui_data_fepie_align_gt_v2/{}/match_1/fepie_tf/data/part-r-*
+data.path.eval: hdfs://bipcluster08/ai/search/tess_data/tf_record/rank/ui_img/train_ui_data_fepie_align_gt_v2/{}/match_1/fepie_tf/data/part-r-*
+
+
