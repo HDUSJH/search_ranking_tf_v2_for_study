@@ -27,6 +27,7 @@ def recall_pair() -> FeatureExtract:
     qe = QESchema.entity_of(entity_type=8, level=0)
     context = ContextSchema.entity_of(entity_type=4, level=0)
     item = ISchema.entity_of(entity_type=2, level=1)
+    qf = QueryFeedbackSchema.entity_of(entity_type=7, level=0)
     item_ext = IESchema.entity_of(entity_type=9, level=1)
     item_neg = ISchema.entity_of(entity_type=10, level=1)
     item_ext_neg = IESchema.entity_of(entity_type=11, level=1)
@@ -34,9 +35,9 @@ def recall_pair() -> FeatureExtract:
     item_statistic_neg = SearchItemStaSchema.entity_of(entity_type=21, level=1)
 
     create_user_features(usr, urt, qp, fe)
-    create_query_features(qp, qe, fe) # qp: QPSchema, qe: QESchema, qf:QueryFeedbackSchema,fe: FeatureExtract
+    create_query_features(qp, qe, qf, fe)  # qp: QPSchema, qe: QESchema, qf:QueryFeedbackSchema,fe: FeatureExtract
     create_context_features(context, fe)
-    create_item_features(item, item_ext, item_statistic, fe) # item: ISchema, item_rt: ItemRTSchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract
+    create_item_features(item, item_ext, item_statistic, fe)  # item: ISchema, item_rt: ItemRTSchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract
     create_item_neg_features(item_neg, item_ext_neg, item_statistic_neg, fe)
 
     return fe
