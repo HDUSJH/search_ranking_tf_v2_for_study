@@ -8,12 +8,11 @@ from fepie.frontend.ast.repeated import F32List
 from fepie.frontend.ast.save import FeatureExtract
 
 from schema.ItemEntity import ItemSchema as ISchema
-from schema.ItemRT import ItemRTSchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 from schema.search_item_statistic import SearchItemStaSchema
 
 
-def create_item_features(item: ISchema, item_rt: ItemRTSchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract):
+def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract):
     features = dict()
 
     # Item
@@ -41,53 +40,13 @@ def create_item_features(item: ISchema, item_rt: ItemRTSchema, item_ext: IESchem
         "sparse_seq_items": sparse_seq(item.spu_info.spu_item, col_id=118, fixed_length=50),
         "sparse_seq_stype": sparse_seq(item.spu_info.spu_style, col_id=119, fixed_length=50),
         "sparse_seq_sell_point": sparse_seq(item.spu_info.spu_sellpoint, col_id=120, fixed_length=50),
-        "sparse_121": sparse(segment(item_rt.pv_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.click_count_3h/item_rt.pv_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 121),
-        "sparse_122": sparse(segment(item_rt.click_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.add_cart_count_3h/item_rt.click_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 122),
-        "sparse_123": sparse(segment(item_rt.add_cart_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.order_count_3h/item_rt.add_cart_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 123),
-        "sparse_124": sparse(segment(item_rt.pv_count_24h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.click_count_24h/item_rt.pv_count_24h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 124),
-        "sparse_125": sparse(segment(item_rt.click_count_24h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.add_cart_count_24h/item_rt.click_count_24h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 125),
-        "sparse_126": sparse(segment(item_rt.pv_count_72h,  [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000],start=-1), segment(item_rt.click_count_72h/item_rt.pv_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 126),
-        "sparse_127": sparse(segment(item_rt.click_count_72h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.add_cart_count_72h/item_rt.click_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 127),
-        "sparse_128": sparse(segment(item_rt.add_cart_count_72h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.order_count_72h/item_rt.add_cart_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 128),
-
-        "sparse_129": sparse(segment(item_rt.goods_completeness_score, [0, 10, 20, 30, 40, 50,60,70,80,90,100], start=-1), 129),
-        "sparse_130": sparse(segment(item_rt.spu_completeness_score, [0, 10, 20, 30, 40, 50,60,70,80,90,100], start=-1), 130),
-        "sparse_131": sparse(segment(item_rt.pay_price_rt, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0], start=-1), 131),
-        "sparse_132": sparse(segment(item_rt.total_num,  [0, 10, 50, 100, 500, 1000, 5000,10000], start=-1), segment(item_rt.cart_hold_num/item_rt.total_num, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 132),
-        "sparse_133": sparse(segment(item_rt.total_num, [0, 10, 50, 100, 500, 1000, 5000,10000], start=-1), segment(item_rt.leaving_num/item_rt.total_num, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 133),
-        "sparse_134": sparse(segment(item_rt.size_num, [0,1,2,3,4,5,6,7,8,9,10,15,20,50,100,200], start=-1), 134),
-        "sparse_135": sparse(item_rt.is_main_type_out_of_stock, 135),
-        "sparse_136": sparse(item.goods_id, item_rt.is_main_type_out_of_stock, 136),
-        "sparse_137": sparse(item.cat3_id, item_rt.is_main_type_out_of_stock, 137),
-        "sparse_138": sparse(item.brandsn, item_rt.is_main_type_out_of_stock, 138),
-        "sparse_139": sparse(segment(item_rt.out_of_stock_size_num/item_rt.size_num, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 139),
-        "sparse_140": sparse(segment(item_rt.search_goods_hot_result, [0.0,5.0,10.0,15.0,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,105.0,110.0,115.0,120.0], start=-1), 140),
-        "sparse_141": sparse(segment(item_rt.search_spu_hot_result, [0.0,5.0,10.0,15.0,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,105.0,110.0,115.0,120.0], start=-1), 141),
 
         "sparse_seq_color": sparse_seq(item.pic_info.color, fixed_length=50, col_id=142),
         "sparse_seq_size": sparse_seq(item.pic_info.size, fixed_length=50, col_id=143),
 
         "sparse_144": sparse(item.spu_info.is_new, 144),
         "sparse_145": sparse(item.spu_info.is_hot, 145),
-        "sparse_146": sparse(segment(item_rt.last_3hours_price, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0], start=-1), 146),
-        "sparse_147": sparse(segment(item_rt.pay_price_rt - item_rt.last_3hours_price, [-90.0,-55.0,-40.0,-32.0,-27.0,-23.0,-20.0,-18.0,-16.0,-14.0,-12.0,-10.75,-10.0,-8.0,-7.0,-5.92,-4.0,-3.0,-0.5,0.5,5.0], start=-1), 147),
-        "sparse_148": sparse(segment((item_rt.pay_price_rt - item_rt.last_3hours_price)/item_rt.last_3hours_price, [-0.2785,-0.2216,-0.1964,-0.1702,-0.1523,-0.1435,-0.1159,-0.1059,-0.1022,-0.1006,-0.097,-0.0757,-0.0571,-0.0517,-0.05,-0.0307,-0.005,0.005,0.0531], start=-1), 148),
-        "saprse_149": sparse(segment(item_rt.pay_price_rt - item_rt.external_price, [-384.0,-216.7,-151.0,-115.0,-91.0,-74.0,-61.0,-51.0,-42.0,-36.0,-30.0,-24.95,-20.0,-16.0,-12.0,-9.0,-5.0,-1.0,-0.5,0.5,30.0], start=-1), 149),
-        "sparse_150": sparse(segment((item_rt.pay_price_rt - item_rt.external_price)/item_rt.external_price, [-0.634,-0.531,-0.463,-0.4104,-0.3689,-0.333,-0.301,-0.2725,-0.2433,-0.2169,-0.1933,-0.1675,-0.1445,-0.1173,-0.1,-0.07,-0.0468,-0.002,-0.005,0.005,0.185], start=-1), 150),
-        "sparse_151": sparse(segment(item_rt.pay_price_rt - item.goods_price_info.arrival_price_7d, [-26.5,-15.375,-10.375,-7.5,-5.4,-3.5,-1.987,-0.5,0.5,1.5,3.0,3.642,5.0,6.318,8.625,10.25,13.428,19.081,25.625,40.0,72.952], start=-1), 151),
-        "sparse_152": sparse(segment((item_rt.pay_price_rt - item.goods_price_info.arrival_price_7d)/item.goods_price_info.arrival_price_7d, [-0.146,-0.1032,-0.0832,-0.056,-0.0442,-0.035,-0.0203,-0.005,0.005,0.0106,0.0237,0.0418,0.0535,0.0632,0.0737,0.088,0.1096,0.1294,0.1672,0.2284,0.356], start=-1), 152),
-        "sparse_153": sparse(segment(item_rt.pay_price_rt - item.goods_price_info.arrival_price_30d, [-34.1,-20.8,-14.8,-11.2,-8.5,-6.4,-4.5,-2.9,-1.4,-0.5,0.5,1.8,2.8,3.8,5.1,7.0,9.6,12.9,19.3,30.0,59.6], start=-1), 153),
-        "sparse_154": sparse(segment((item_rt.pay_price_rt - item.goods_price_info.arrival_price_30d)/item.goods_price_info.arrival_price_30d, [-0.179,-0.133,-0.102,-0.083,-0.0672,-0.0544,-0.0438,-0.0287,-0.0104,-0.005,0.005,0.0165,0.03,0.0399,0.0503,0.0595,0.0736,0.0947,0.123,0.172,0.278], start=-1)),
 
-        "sparse_155": sparse(segment((item_rt.click_count_3h+1)/(item_rt.pv_count_3h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 155),
-        "sparse_156": sparse(segment((item_rt.add_cart_count_3h + 1)/(item_rt.click_count_3h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 156),
-        "sparse_157": sparse(segment((item_rt.order_count_3h + 1)/(item_rt.add_cart_count_3h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 157),
-        "saprse_158": sparse(segment((item_rt.click_count_24h + 1)/(item_rt.pv_count_24h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 158),
-        "sparse_159": sparse(segment((item_rt.add_cart_count_24h + 1)/(item_rt.pv_count_24h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1),159),
-        "sparse_160": sparse(segment((item_rt.order_count_24h + 1)/(item_rt.add_cart_count_24h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 160),
-        "sparse_161": sparse(segment((item_rt.click_count_72h + 1)/(item_rt.pv_count_72h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 161),
-        "sparse_162": sparse(segment((item_rt.add_cart_count_72h + 1)/(item_rt.click_count_72h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 162),
-        "sparse_163": sparse(segment((item_rt.order_count_72h + 1)/(item_rt.add_cart_count_72h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 163),
         "sparse_164": sparse(segment((item.goods_stat_info.add_cart_count_30d + 1)/(item.goods_stat_info.click_count_30d + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 164),
         "sparse_165": sparse(segment((item.goods_stat_info.order_count_30d + 1)/(item.goods_stat_info.click_count_30d + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 165),
         "sparse_166": sparse(segment((item.goods_stat_info.order_count_30d + 1)/(item.goods_stat_info.add_cart_count_30d + 500), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0],start=-1), 166),
