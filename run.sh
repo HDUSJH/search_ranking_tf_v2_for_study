@@ -9,8 +9,9 @@ pip3 install pyarrow=='5.0.0' --user -i http://pypi.vip.vip.com/simple --trusted
 pip3 install arrow=='1.2.0' --user -i http://pypi.vip.vip.com/simple --trusted-host pypi.vip.vip.com
 
 #改成自己的oa name
-oa_user_name="kelvin01.cai"
-train_path=/home/mlp/notebooks/${oa_user_name}/search_ranking_tf_v2
+oa_user_name="jialin01.shen"
+
+train_path=/home/mlp/notebooks/${oa_user_name}/Pro/new_base/search_ranking_tf_v2
 
 export PYTHONPATH=${train_path}
 

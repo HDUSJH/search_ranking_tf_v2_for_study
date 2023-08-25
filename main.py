@@ -35,6 +35,11 @@ def export_model(running_config):
     frameworker = BaseFramework(running_config)
     frameworker.export_model()
 
+def predict(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.predict(None, None)
+    
 
 def get_conf_parser(args):
     running_config = ConfParser(args)
@@ -59,6 +64,9 @@ def main():
         elif step == "export":
             logging.info("begin export steps")
             export_model(running_config)
+        elif step == "predict":
+            logging.info("begin predict steps")
+            predict(running_config)
         else:
             raise ValueError("not supported step types")
     end_time = time.time()
