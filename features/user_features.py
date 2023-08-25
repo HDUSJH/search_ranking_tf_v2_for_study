@@ -150,12 +150,12 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
             fixed_length=50
         ),
         "sparse_seq_qu_urt_clk_cat3": sparse_seq(
-            _fetch_seq_in_seq(urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.ct3_id, len_search=100, res_type=UI32List),
+            _fetch_seq_in_seq(urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.ct3_id, len_search=100, res_type=UI64List),
             col_id=103,
             fixed_length=50
         ),
         "sparse_seq_qu_urt_clk_brand": sparse_seq(
-            _fetch_seq_in_seq(urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI32List),
+            _fetch_seq_in_seq(urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI64List),
             col_id=104,
             fixed_length=50
         ),
@@ -171,30 +171,30 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
             fixed_length=50
         ),
         "sparse_seq_qu_urt_cart_cat3": sparse_seq(
-            _fetch_seq_in_seq(urt.user_add_cart_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.ct3_id, len_search=100, res_type=UI32List),
+            _fetch_seq_in_seq(urt.user_add_cart_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.ct3_id, len_search=100, res_type=UI64List),
             col_id=103,
             fixed_length=50
         ),
         "sparse_seq_qu_urt_cart_brand": sparse_seq(
-            _fetch_seq_in_seq(urt.user_add_cart_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI32List),
+            _fetch_seq_in_seq(urt.user_add_cart_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI64List),
             col_id=104,
             fixed_length=50
         ),
 
         "sparse_seq_qu_urt_like_spu": sparse_seq(
-            _fetch_seq_in_seq(urt.user_like_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.spu_id, len_search=100, res_type=UI32List),
+            _fetch_seq_in_seq(urt.user_like_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.spu_id, len_search=100, res_type=UI64List),
             col_id=102,
             fixed_length=50
         ),
 
         "sparse_seq_qu_urt_cart_spu": sparse_seq(
-            _fetch_seq_in_seq(urt.user_add_cart_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.spu_id, len_search=100, res_type=UI32List),
+            _fetch_seq_in_seq(urt.user_add_cart_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.spu_id, len_search=100, res_type=UI64List),
             col_id=102,
             fixed_length=50
         ),
 
         "sparse_seq_qu_urt_order_spu": sparse_seq(
-            _fetch_seq_in_seq(urt.user_order_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.spu_id, len_search=100, res_type=UI32List),
+            _fetch_seq_in_seq(urt.user_order_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.spu_id, len_search=100, res_type=UI64List),
             col_id=102,
             fixed_length=50
         ),
