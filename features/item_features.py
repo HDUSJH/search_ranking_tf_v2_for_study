@@ -8,69 +8,129 @@ from fepie.frontend.ast.repeated import F32List
 from fepie.frontend.ast.save import FeatureExtract
 
 from schema.ItemEntity import ItemSchema as ISchema
+from schema.ItemRT import ItemRTSchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 from schema.search_item_statistic import SearchItemStaSchema
 
 
-def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract):
+def create_item_features(item: ISchema, item_rt: ItemRTSchema, item_ext: IESchema, item_stat: SearchItemStaSchema, fe: FeatureExtract):
     features = dict()
 
     # Item
     features_item = {
         # sparse
-        "sparse_301": sparse(item.goods_id, col_id=301),  # goods_id
-        "sparse_302": sparse(item.spu_info.spu_id, col_id=302),  # spu_id
-        "sparse_303": sparse(item.cat1_id, col_id=303),  # 一级类目id
-        "sparse_304": sparse(item.cat2_id, col_id=304),  # 二级类目id
-        "sparse_305": sparse(item.cat3_id, col_id=305),  # 三级类目id
-        "sparse_306": sparse(item.brandsn, col_id=306),  # 品牌sn
-        "sparse_307": sparse(item.brandsn_level, col_id=307),  # 品牌等级
-        "sparse_308": sparse(item.spu_info.is_new, col_id=308),  # 是否新款
-        "sparse_309": sparse(item.spu_info.is_hot, col_id=309),  # 是否爆款
-        "sparse_310": sparse(item.spu_info.is_vip_special, col_id=310),  # 是否唯品会专供
-        "sparse_311": sparse(item.cd_level, col_id=311),  # 穿戴品牌等级
-        "sparse_312": sparse(item.bp_level, col_id=312),  # 标品品牌等级
-        "sparse_313": sparse(item.cat1_brand_label, col_id=313),  # 品牌聚类标签
+        "sparse_101": sparse(item.goods_id, col_id=101),  # goods_id
+        "sparse_102": sparse(item.spu_info.spu_id, col_id=102),  # spu_id
+        "sparse_103": sparse(item.cat3_id, col_id=103),  # 三级类目id
+        "sparse_104": sparse(item.brandsn, col_id=104),  # 品牌sn
 
-        "sparse_320": sparse(
+        "sparse_105": sparse(item.cat2_id, col_id=105),
+        "sparse_106": sparse(item.brandsn_level, col_id=106),  # 品牌等级
+        "sparse_107": sparse(segment(item.goods_price_info.arrival_price, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0], start=-1), 107),
+        "sparse_108": sparse(segment(item.goods_price_info.vipshop_price, [0.000001,29.0,39.1,55.0,69.0,81.0,99.0,116.0,129.0,149.0,169.0,198.0,228.0,259.0,299.0,367.0,449.0,588.0,799.0,1299.0], start=-1), 108),
+        "sparse_109": sparse(item.pic_info.has_video, 109),
+        "sparse_110": sparse(item.pic_info.pic_num, 110),
+        "sparse_111": sparse(segment(item.goods_appraise_info.reputation_num, [0,1,2,3,4,6,10,20,50,100], start=-1), 111),
+        "sparse_112": sparse(segment(item.goods_appraise_info.reputation_pic_num, [0,1,2,3,4,10,20,50,100], start=-1), 112),
+        "sparse_113": sparse(segment(item.goods_appraise_info.comments_satisfied_ratio, [0.000001,0.5,0.67,0.75,0.86,0.90,0.95,0.96,0.97,0.98,0.99], start=-1), 113),
+        "sparse_114": sparse(segment(item.goods_stat_info.click_count_30d, [0,1,3,7,13,22,34,51,73,102,141,193,265,365,509,724,1065,1664,2879,6245], start=-1), 114),
+        "sparse_115": sparse(segment(item.goods_stat_info.add_cart_count_30d, [0,1,3,7,14,27,51,106,281], start=-1), 115),
+        "sparse_116": sparse(segment(item.goods_stat_info.click_order_rate_30d, [0.000001,0.001,0.004,0.006,0.008,0.01,0.012,0.015,0.017,0.021,0.026,0.032,0.04,0.052,0.073,0.114,0.25], start=-1), 116),
+        "sparse_117": sparse(segment(item.goods_stat_info.goods_return_rate_30d, [0.000001,0.02,0.071,0.114,0.154,0.2,0.241,0.286,0.333,0.389,0.464,0.514,0.667], start=-1), 117),
+
+        "sparse_seq_items": sparse_seq(item.spu_info.spu_item, col_id=118, fixed_length=50),
+        "sparse_seq_stype": sparse_seq(item.spu_info.spu_style, col_id=119, fixed_length=50),
+        "sparse_seq_sell_point": sparse_seq(item.spu_info.spu_sellpoint, col_id=120, fixed_length=50),
+        "sparse_121": sparse(segment(item_rt.pv_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.click_count_3h/item_rt.pv_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 121),
+        "sparse_122": sparse(segment(item_rt.click_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.add_cart_count_3h/item_rt.click_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 122),
+        "sparse_123": sparse(segment(item_rt.add_cart_count_3h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.order_count_3h/item_rt.add_cart_count_3h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 123),
+        "sparse_124": sparse(segment(item_rt.pv_count_24h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.click_count_24h/item_rt.pv_count_24h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 124),
+        "sparse_125": sparse(segment(item_rt.click_count_24h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.add_cart_count_24h/item_rt.click_count_24h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 125),
+        "sparse_126": sparse(segment(item_rt.pv_count_72h,  [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000],start=-1), segment(item_rt.click_count_72h/item_rt.pv_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 126),
+        "sparse_127": sparse(segment(item_rt.click_count_72h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.add_cart_count_72h/item_rt.click_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 127),
+        "sparse_128": sparse(segment(item_rt.add_cart_count_72h, [0, 10, 50, 100, 200, 500, 800, 1200, 1800, 3000, 5000, 10000], start=-1), segment(item_rt.order_count_72h/item_rt.add_cart_count_72h, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 128),
+
+        "sparse_129": sparse(segment(item_rt.goods_completeness_score, [0, 10, 20, 30, 40, 50,60,70,80,90,100], start=-1), 129),
+        "sparse_130": sparse(segment(item_rt.spu_completeness_score, [0, 10, 20, 30, 40, 50,60,70,80,90,100], start=-1), 130),
+        "sparse_131": sparse(segment(item_rt.pay_price_rt, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0], start=-1), 131),
+        "sparse_132": sparse(segment(item_rt.total_num,  [0, 10, 50, 100, 500, 1000, 5000,10000], start=-1), segment(item_rt.cart_hold_num/item_rt.total_num, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 132),
+        "sparse_133": sparse(segment(item_rt.total_num, [0, 10, 50, 100, 500, 1000, 5000,10000], start=-1), segment(item_rt.leaving_num/item_rt.total_num, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 133),
+        "sparse_134": sparse(segment(item_rt.size_num, [0,1,2,3,4,5,6,7,8,9,10,15,20,50,100,200], start=-1), 134),
+        "sparse_135": sparse(item_rt.is_main_type_out_of_stock, 135),
+        "sparse_136": sparse(item.goods_id, item_rt.is_main_type_out_of_stock, 136),
+        "sparse_137": sparse(item.cat3_id, item_rt.is_main_type_out_of_stock, 137),
+        "sparse_138": sparse(item.brandsn, item_rt.is_main_type_out_of_stock, 138),
+        "sparse_139": sparse(segment(item_rt.out_of_stock_size_num/item_rt.size_num, [0.0000001,0.01,0.02,0.03,0.04,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 139),
+        "sparse_140": sparse(segment(item_rt.search_goods_hot_result, [0.0,5.0,10.0,15.0,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,105.0,110.0,115.0,120.0], start=-1), 140),
+        "sparse_141": sparse(segment(item_rt.search_spu_hot_result, [0.0,5.0,10.0,15.0,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,105.0,110.0,115.0,120.0], start=-1), 141),
+
+        "sparse_seq_color": sparse_seq(item.pic_info.color, fixed_length=50, col_id=142),
+        "sparse_seq_size": sparse_seq(item.pic_info.size, fixed_length=50, col_id=143),
+
+        "sparse_144": sparse(item.spu_info.is_new, 144),
+        "sparse_145": sparse(item.spu_info.is_hot, 145),
+        "sparse_146": sparse(segment(item_rt.last_3hours_price, [0.000001,25.0,36.0,47.4,59.0,69.0,80.0,94.0,107.0,121.0,139.0,158.0,179.0,205.02,241.0,288.0,349.0,444.6,599.0,999.0], start=-1), 146),
+        "sparse_147": sparse(segment(item_rt.pay_price_rt - item_rt.last_3hours_price, [-90.0,-55.0,-40.0,-32.0,-27.0,-23.0,-20.0,-18.0,-16.0,-14.0,-12.0,-10.75,-10.0,-8.0,-7.0,-5.92,-4.0,-3.0,-0.5,0.5,5.0], start=-1), 147),
+        "sparse_148": sparse(segment((item_rt.pay_price_rt - item_rt.last_3hours_price)/item_rt.last_3hours_price, [-0.2785,-0.2216,-0.1964,-0.1702,-0.1523,-0.1435,-0.1159,-0.1059,-0.1022,-0.1006,-0.097,-0.0757,-0.0571,-0.0517,-0.05,-0.0307,-0.005,0.005,0.0531], start=-1), 148),
+        "saprse_149": sparse(segment(item_rt.pay_price_rt - item_rt.external_price, [-384.0,-216.7,-151.0,-115.0,-91.0,-74.0,-61.0,-51.0,-42.0,-36.0,-30.0,-24.95,-20.0,-16.0,-12.0,-9.0,-5.0,-1.0,-0.5,0.5,30.0], start=-1), 149),
+        "sparse_150": sparse(segment((item_rt.pay_price_rt - item_rt.external_price)/item_rt.external_price, [-0.634,-0.531,-0.463,-0.4104,-0.3689,-0.333,-0.301,-0.2725,-0.2433,-0.2169,-0.1933,-0.1675,-0.1445,-0.1173,-0.1,-0.07,-0.0468,-0.002,-0.005,0.005,0.185], start=-1), 150),
+        "sparse_151": sparse(segment(item_rt.pay_price_rt - item.goods_price_info.arrival_price_7d, [-26.5,-15.375,-10.375,-7.5,-5.4,-3.5,-1.987,-0.5,0.5,1.5,3.0,3.642,5.0,6.318,8.625,10.25,13.428,19.081,25.625,40.0,72.952], start=-1), 151),
+        "sparse_152": sparse(segment((item_rt.pay_price_rt - item.goods_price_info.arrival_price_7d)/item.goods_price_info.arrival_price_7d, [-0.146,-0.1032,-0.0832,-0.056,-0.0442,-0.035,-0.0203,-0.005,0.005,0.0106,0.0237,0.0418,0.0535,0.0632,0.0737,0.088,0.1096,0.1294,0.1672,0.2284,0.356], start=-1), 152),
+        "sparse_153": sparse(segment(item_rt.pay_price_rt - item.goods_price_info.arrival_price_30d, [-34.1,-20.8,-14.8,-11.2,-8.5,-6.4,-4.5,-2.9,-1.4,-0.5,0.5,1.8,2.8,3.8,5.1,7.0,9.6,12.9,19.3,30.0,59.6], start=-1), 153),
+        "sparse_154": sparse(segment((item_rt.pay_price_rt - item.goods_price_info.arrival_price_30d)/item.goods_price_info.arrival_price_30d, [-0.179,-0.133,-0.102,-0.083,-0.0672,-0.0544,-0.0438,-0.0287,-0.0104,-0.005,0.005,0.0165,0.03,0.0399,0.0503,0.0595,0.0736,0.0947,0.123,0.172,0.278], start=-1)),
+
+        "sparse_155": sparse(segment((item_rt.click_count_3h+1)/(item_rt.pv_count_3h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 155),
+        "sparse_156": sparse(segment((item_rt.add_cart_count_3h + 1)/(item_rt.click_count_3h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 156),
+        "sparse_157": sparse(segment((item_rt.order_count_3h + 1)/(item_rt.add_cart_count_3h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 157),
+        "saprse_158": sparse(segment((item_rt.click_count_24h + 1)/(item_rt.pv_count_24h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 158),
+        "sparse_159": sparse(segment((item_rt.add_cart_count_24h + 1)/(item_rt.pv_count_24h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1),159),
+        "sparse_160": sparse(segment((item_rt.order_count_24h + 1)/(item_rt.add_cart_count_24h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 160),
+        "sparse_161": sparse(segment((item_rt.click_count_72h + 1)/(item_rt.pv_count_72h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 161),
+        "sparse_162": sparse(segment((item_rt.add_cart_count_72h + 1)/(item_rt.click_count_72h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 162),
+        "sparse_163": sparse(segment((item_rt.order_count_72h + 1)/(item_rt.add_cart_count_72h + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 163),
+        "sparse_164": sparse(segment((item.goods_stat_info.add_cart_count_30d + 1)/(item.goods_stat_info.click_count_30d + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 164),
+        "sparse_165": sparse(segment((item.goods_stat_info.order_count_30d + 1)/(item.goods_stat_info.click_count_30d + 1000), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0], start=-1), 165),
+        "sparse_166": sparse(segment((item.goods_stat_info.order_count_30d + 1)/(item.goods_stat_info.add_cart_count_30d + 500), [0.0000001,0.005,0.007,0.01,0.015,0.017,0.02,0.025,0.03,0.035,0.04,0.045,0.05,0.075,0.1,0.125,0.15,0.175,0.2,0.25,0.3,0.4,0.5,1.0],start=-1), 166),
+
+
+        "sparse_167": sparse(
             item.cat2_id,
-            segment(item.goods_price_info.arrival_price, bucket=[0.000001, 25.0, 36.0, 47.4, 59.0, 69.0, 80.0, 94.0, 107.0, 121.0, 139.0, 158.0, 179.0, 205.02, 241.0, 288.0, 349.0, 444.6, 599.0, 999.0]),
-            col_id=320
+            segment(item.goods_price_info.arrival_price, bucket=[0.000001, 25.0, 36.0, 47.4, 59.0, 69.0, 80.0, 94.0, 107.0, 121.0, 139.0, 158.0, 179.0, 205.02, 241.0, 288.0, 349.0, 444.6, 599.0, 999.0], start=-1),
+            col_id=167
         ),
-        "sparse_321": sparse(
+        "sparse_168": sparse(
             item.cat2_id,
-            segment(item.goods_appraise_info.comments_satisfied_ratio, bucket=[0.000001, 0.5, 0.67, 0.75, 0.86, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99]),
-            col_id=321
+            segment(item.goods_appraise_info.comments_satisfied_ratio, bucket=[0.000001, 0.5, 0.67, 0.75, 0.86, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99], start=-1),
+            col_id=168
         ),
-        "sparse_322": sparse(
+        "sparse_169": sparse(
             item.cat2_id,
-            segment(item.goods_stat_info.click_count_30d, bucket=[0, 1, 3, 7, 13, 22, 34, 51, 73, 102, 141, 193, 265, 365, 509, 724, 1065, 1664, 2879, 6245]),
-            col_id=322
+            segment(item.goods_stat_info.click_count_30d, bucket=[0, 1, 3, 7, 13, 22, 34, 51, 73, 102, 141, 193, 265, 365, 509, 724, 1065, 1664, 2879, 6245], start=-1),
+            col_id=169
         ),
-        "sparse_323": sparse(
+        "sparse_170": sparse(
             item.cat2_id,
-            segment(item.goods_stat_info.add_cart_count_30d, bucket=[0, 1, 3, 7, 14, 27, 51, 106, 281]),
-            col_id=323
+            segment(item.goods_stat_info.add_cart_count_30d, bucket=[0, 1, 3, 7, 14, 27, 51, 106, 281], start=-1),
+            col_id=170
         ),
-        "sparse_324": sparse(
+        "sparse_171": sparse(
             item.cat2_id,
-            segment(item.goods_stat_info.click_order_rate_30d, bucket=[0.000001, 0.001, 0.004, 0.006, 0.008, 0.01, 0.012, 0.015, 0.017, 0.021, 0.026, 0.032, 0.04, 0.052, 0.073, 0.114, 0.25]),
-            col_id=324
+            segment(item.goods_stat_info.click_order_rate_30d, bucket=[0.000001, 0.001, 0.004, 0.006, 0.008, 0.01, 0.012, 0.015, 0.017, 0.021, 0.026, 0.032, 0.04, 0.052, 0.073, 0.114, 0.25], start=-1),
+            col_id=171
         ),
 
         # sparse_seq
-        "sparse_seq_spu_age": sparse_seq(item.spu_info.spu_age, col_id=330, fixed_length=50),  # 商品适用年龄
-        "sparse_seq_spu_gender": sparse_seq(item.spu_info.gender, col_id=331, fixed_length=50),  # 商品适用性别
+        "sparse_seq_spu_gender": sparse_seq(item.spu_info.gender, col_id=105, fixed_length=50),  # 商品适用性别,这里和用户的性别保持一致
         "sparse_seq_spu_season": sparse_seq(item.spu_info.suit_season, col_id=332, fixed_length=50),  # 商品适用季节
-        "sparse_seq_spu_words": sparse_seq(item.spu_info.spu_item, col_id=201, fixed_length=50),  # 商品物品词
-        "sparse_seq_spu_sellpoint": sparse_seq(item.spu_info.spu_sellpoint, col_id=334, fixed_length=50),  # 商品卖点
         "sparse_seq_spu_main_prod_id": sparse_seq(item.spu_info.main_prod_id_st, col_id=335, fixed_length=50),  # 商品主产品词id
+
         "sparse_seq_spu_ext_prod_id": sparse_seq(item.spu_info.ext_prod_id_lst, col_id=335, fixed_length=50),  # 商品副产品词id
         "sparse_seq_spu_prop_id": sparse_seq(item.spu_info.property_id_lst, col_id=335, fixed_length=50),  # 商品属性词id
         "sparse_seq_item_pic_color": sparse_seq(item.pic_info.color, col_id=338, fixed_length=50),  # 商品颜色
         "sparse_seq_item_pic_size": sparse_seq(item.pic_info.size, col_id=339, fixed_length=50),  # 商品尺码
         "sparse_seq_item_crowd": sparse_seq(item.spu_applicable_gender, col_id=340, fixed_length=50),  # 商品适用性别/人群
 
+        # 如下的特征并不明确
         "sparse_seq_item_vkg_tags_g1": sparse_seq(item.tags, col_id=341, fixed_length=50, field_func=lambda x: str_join_items([x.tag_group_id, x.tag_id], "_")),
         "sparse_seq_item_vkg_tags_g2": sparse_seq(item.mining_tags, col_id=341, fixed_length=50, field_func=lambda x: str_join_items([x.tag_group_id, x.tag_id], "_")),
         "sparse_seq_item_vkg_tags_g3": sparse_seq(item.cat3_important_tag, col_id=341, fixed_length=50, field_func=lambda x: str_join_items([x.tag_group_id, x.tag_id], "_")),
@@ -78,114 +138,114 @@ def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchIte
         #####################################################################################################################################
         #####################################################################################################################################
         # 新增特征 at 20230731
-        "sparse_342": sparse(item.pic_info.has_video, col_id=342),
-        "sparse_343": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100]), col_id=343),
+        "sparse_has_video": sparse(item.pic_info.has_video, col_id=342),
+        "sparse_pic_num": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100], start=-1), col_id=343),
 
-        "sparse_3001": sparse(item_stat.bucket_pv_ctr_smooth, col_id=3001),
-        "sparse_3002": sparse(item_stat.bucket_pv_car_smooth, col_id=3002),
-        "sparse_3003": sparse(item_stat.bucket_pv_cvr_smooth, col_id=3003),
-        "sparse_3004": sparse(item_stat.bucket_pv_ctcvr_smooth, col_id=3004),
+        "sparse_pv_ctr_smooth": sparse(item_stat.bucket_pv_ctr_smooth, col_id=1001),
+        "sparse_pv_car_smooth": sparse(item_stat.bucket_pv_car_smooth, col_id=1002),
+        "sparse_pv_cvr_smooth": sparse(item_stat.bucket_pv_cvr_smooth, col_id=1003),
+        "sparse_pv_ctcvr_smooth": sparse(item_stat.bucket_pv_ctcvr_smooth, col_id=1004),
 
-        "sparse_3005": sparse(item_stat.bucket_uv_ctr_smooth, col_id=3005),
-        "sparse_3006": sparse(item_stat.bucket_uv_car_smooth, col_id=3006),
-        "sparse_3007": sparse(item_stat.bucket_uv_cvr_smooth, col_id=3007),
-        "sparse_3008": sparse(item_stat.bucket_uv_ctcvr_smooth, col_id=3008),
+        "sparse_uv_ctr_smooth": sparse(item_stat.bucket_uv_ctr_smooth, col_id=1005),
+        "sparse_uv_car_smooth": sparse(item_stat.bucket_uv_car_smooth, col_id=1006),
+        "sparse_uv_cvr_smooth": sparse(item_stat.bucket_uv_cvr_smooth, col_id=1007),
+        "sparse_uv_ctcvr_smooth": sparse(item_stat.bucket_uv_ctcvr_smooth, col_id=1008),
 
-        "sparse_3009": sparse(item_stat.pv_ctr_30d, col_id=3009),
-        "sparse_3010": sparse(item_stat.pv_car_30d, col_id=3010),
-        "sparse_3011": sparse(item_stat.pv_cvr_30d, col_id=3011),
-        "sparse_3012": sparse(item_stat.pv_ctcvr_30d, col_id=3012),
+        "sparse_pv_ctr_30d": sparse(item_stat.pv_ctr_30d, col_id=1009),
+        "sparse_pv_car_30d": sparse(item_stat.pv_car_30d, col_id=1010),
+        "sparse_pv_cvr_30d": sparse(item_stat.pv_cvr_30d, col_id=1011),
+        "sparse_pv_ctcvr_30d": sparse(item_stat.pv_ctcvr_30d, col_id=1012),
 
-        "sparse_3013": sparse(item_stat.pv_ctr_5d, col_id=3013),
-        "sparse_3014": sparse(item_stat.pv_car_5d, col_id=3014),
-        "sparse_3015": sparse(item_stat.pv_cvr_5d, col_id=3015),
-        "sparse_3016": sparse(item_stat.pv_ctcvr_5d, col_id=3016),
+        "sparse_pv_ctr_5d": sparse(item_stat.pv_ctr_5d, col_id=1013),
+        "sparse_pv_car_5d": sparse(item_stat.pv_car_5d, col_id=1014),
+        "sparse_pv_cvr_5d": sparse(item_stat.pv_cvr_5d, col_id=1015),
+        "sparse_pv_ctcvr_5d": sparse(item_stat.pv_ctcvr_5d, col_id=1016),
 
-        "sparse_3017": sparse(item_stat.pv_ctr_1d, col_id=3017),
-        "sparse_3018": sparse(item_stat.pv_car_1d, col_id=3018),
-        "sparse_3019": sparse(item_stat.pv_cvr_1d, col_id=3019),
-        "sparse_3020": sparse(item_stat.pv_ctcvr_1d, col_id=3020),
+        "sparse_pv_ctr_1d": sparse(item_stat.pv_ctr_1d, col_id=1017),
+        "sparse_pv_car_1d": sparse(item_stat.pv_car_1d, col_id=1018),
+        "sparse_pv_cvr_1d": sparse(item_stat.pv_cvr_1d, col_id=1019),
+        "sparse_pv_ctcvr_1d": sparse(item_stat.pv_ctcvr_1d, col_id=1020),
 
-        "sparse_3021": sparse(item_stat.uv_ctr_30d, col_id=3021),
-        "sparse_3022": sparse(item_stat.uv_car_30d, col_id=3022),
-        "sparse_3023": sparse(item_stat.uv_cvr_30d, col_id=3023),
-        "sparse_3024": sparse(item_stat.uv_ctcvr_30d, col_id=3024),
+        "sparse_uv_ctr_30d": sparse(item_stat.uv_ctr_30d, col_id=1021),
+        "sparse_uv_car_30d": sparse(item_stat.uv_car_30d, col_id=1022),
+        "sparse_uv_cvr_30d": sparse(item_stat.uv_cvr_30d, col_id=1023),
+        "sparse_uv_ctcvr_30d": sparse(item_stat.uv_ctcvr_30d, col_id=1024),
 
-        "sparse_3025": sparse(item_stat.uv_ctr_5d, col_id=3025),
-        "sparse_3026": sparse(item_stat.uv_car_5d, col_id=3026),
-        "sparse_3027": sparse(item_stat.uv_cvr_5d, col_id=3027),
-        "sparse_3028": sparse(item_stat.uv_ctcvr_5d, col_id=3028),
+        "sparse_uv_ctr_5d": sparse(item_stat.uv_ctr_5d, col_id=1025),
+        "sparse_uv_car_5d": sparse(item_stat.uv_car_5d, col_id=1026),
+        "sparse_uv_cvr_5d": sparse(item_stat.uv_cvr_5d, col_id=1027),
+        "sparse_uv_ctcvr_5d": sparse(item_stat.uv_ctcvr_5d, col_id=1028),
 
-        "sparse_3029": sparse(item_stat.uv_ctr_1d, col_id=3029),
-        "sparse_3030": sparse(item_stat.uv_car_1d, col_id=3030),
-        "sparse_3031": sparse(item_stat.uv_cvr_1d, col_id=3031),
-        "sparse_3032": sparse(item_stat.uv_ctcvr_1d, col_id=3032),
+        "sparse_uv_ctr_1d": sparse(item_stat.uv_ctr_1d, col_id=1029),
+        "sparse_uv_car_1d": sparse(item_stat.uv_car_1d, col_id=1030),
+        "sparse_uv_cvr_1d": sparse(item_stat.uv_cvr_1d, col_id=1031),
+        "sparse_uv_ctcvr_1d": sparse(item_stat.uv_ctcvr_1d, col_id=1032),
 
-        "dense_3055": cast(item_stat.pv_ctr_smooth, F32),
-        "dense_3056": cast(item_stat.pv_car_smooth, F32),
-        "dense_3057": cast(item_stat.pv_cvr_smooth, F32),
-        "dense_3058": cast(item_stat.pv_ctcvr_smooth, F32),
+        "dense_pv_ctr_smooth": cast(item_stat.pv_ctr_smooth, F32),
+        "dense_pv_car_smooth": cast(item_stat.pv_car_smooth, F32),
+        "dense_pv_cvr_smooth": cast(item_stat.pv_cvr_smooth, F32),
+        "dense_pv_ctcvr_smooth": cast(item_stat.pv_ctcvr_smooth, F32),
 
-        "dense_3059": cast(item_stat.uv_ctr_smooth, F32),
-        "dense_3060": cast(item_stat.uv_car_smooth, F32),
-        "dense_3061": cast(item_stat.uv_cvr_smooth, F32),
-        "dense_3062": cast(item_stat.uv_ctcvr_smooth, F32),
+        "dense_uv_ctr_smooth": cast(item_stat.uv_ctr_smooth, F32),
+        "dense_uv_car_smooth": cast(item_stat.uv_car_smooth, F32),
+        "dense_uv_cvr_smooth": cast(item_stat.uv_cvr_smooth, F32),
+        "dense_uv_ctcvr_smooth": cast(item_stat.uv_ctcvr_smooth, F32),
 
-        "dense_3063": cast(item_stat.pv_ctr_30d, F32),
-        "dense_3064": cast(item_stat.pv_car_30d, F32),
-        "dense_3065": cast(item_stat.pv_cvr_30d, F32),
-        "dense_3066": cast(item_stat.pv_ctcvr_30d, F32),
+        "dense_pv_ctr_30d": cast(item_stat.pv_ctr_30d, F32),
+        "dense_pv_car_30d": cast(item_stat.pv_car_30d, F32),
+        "dense_pv_cvr_30d": cast(item_stat.pv_cvr_30d, F32),
+        "dense_pv_ctcvr_30d": cast(item_stat.pv_ctcvr_30d, F32),
 
-        "dense_3067": cast(item_stat.pv_ctr_5d, F32),
-        "dense_3068": cast(item_stat.pv_car_5d, F32),
-        "dense_3069": cast(item_stat.pv_cvr_5d, F32),
-        "dense_3070": cast(item_stat.pv_ctcvr_5d, F32),
+        "dense_pv_ctr_5d": cast(item_stat.pv_ctr_5d, F32),
+        "dense_pv_car_5d": cast(item_stat.pv_car_5d, F32),
+        "dense_pv_cvr_5d": cast(item_stat.pv_cvr_5d, F32),
+        "dense_pv_ctcvr_5d": cast(item_stat.pv_ctcvr_5d, F32),
 
-        "dense_3071": cast(item_stat.pv_ctr_1d, F32),
-        "dense_3072": cast(item_stat.pv_car_1d, F32),
-        "dense_3073": cast(item_stat.pv_cvr_1d, F32),
-        "dense_3074": cast(item_stat.pv_ctcvr_1d, F32),
+        "dense_pv_ctr_1d": cast(item_stat.pv_ctr_1d, F32),
+        "dense_pv_car_1d": cast(item_stat.pv_car_1d, F32),
+        "dense_pv_cvr_1d": cast(item_stat.pv_cvr_1d, F32),
+        "dense_pv_ctcvr_1d": cast(item_stat.pv_ctcvr_1d, F32),
 
-        "dense_3075": cast(item_stat.uv_ctr_30d, F32),
-        "dense_3076": cast(item_stat.uv_car_30d, F32),
-        "dense_3077": cast(item_stat.uv_cvr_30d, F32),
-        "dense_3078": cast(item_stat.uv_ctcvr_30d, F32),
+        "dense_uv_ctr_30d": cast(item_stat.uv_ctr_30d, F32),
+        "dense_uv_car_30d": cast(item_stat.uv_car_30d, F32),
+        "dense_uv_cvr_30d": cast(item_stat.uv_cvr_30d, F32),
+        "dense_uv_ctcvr_30d": cast(item_stat.uv_ctcvr_30d, F32),
 
-        "dense_3079": cast(item_stat.uv_ctr_5d, F32),
-        "dense_3080": cast(item_stat.uv_car_5d, F32),
-        "dense_3081": cast(item_stat.uv_cvr_5d, F32),
-        "dense_3082": cast(item_stat.uv_ctcvr_5d, F32),
+        "dense_uv_ctr_5d": cast(item_stat.uv_ctr_5d, F32),
+        "dense_uv_car_5d": cast(item_stat.uv_car_5d, F32),
+        "dense_uv_cvr_5d": cast(item_stat.uv_cvr_5d, F32),
+        "dense_uv_ctcvr_5d": cast(item_stat.uv_ctcvr_5d, F32),
 
-        "dense_3083": cast(item_stat.uv_ctr_1d, F32),
-        "dense_3084": cast(item_stat.uv_car_1d, F32),
-        "dense_3085": cast(item_stat.uv_cvr_1d, F32),
-        "dense_3086": cast(item_stat.uv_ctcvr_1d, F32),
+        "dense_uv_ctr_1d": cast(item_stat.uv_ctr_1d, F32),
+        "dense_uv_car_1d": cast(item_stat.uv_car_1d, F32),
+        "dense_uv_cvr_1d": cast(item_stat.uv_cvr_1d, F32),
+        "dense_uv_ctcvr_1d": cast(item_stat.uv_ctcvr_1d, F32),
 
-        "sparse_3033": sparse(item_stat.bucket_click_pv_30d, col_id=3033),
-        "sparse_3034": sparse(item_stat.bucket_cart_pv_30d, col_id=3034),
-        "sparse_3035": sparse(item_stat.bucket_order_pv_30d, col_id=3035),
-        "sparse_3036": sparse(item_stat.bucket_click_pv_5d, col_id=3036),
-        "sparse_3037": sparse(item_stat.bucket_cart_pv_5d, col_id=3037),
-        "sparse_3038": sparse(item_stat.bucket_order_pv_5d, col_id=3038),
-        "sparse_3039": sparse(item_stat.bucket_click_pv_1d, col_id=3039),
-        "sparse_3040": sparse(item_stat.bucket_cart_pv_1d, col_id=3040),
+        "sparse_click_pv_30d": sparse(item_stat.bucket_click_pv_30d, col_id=1033),
+        "sparse_cart_pv_30d": sparse(item_stat.bucket_cart_pv_30d, col_id=1034),
+        "sparse_order_pv_30d": sparse(item_stat.bucket_order_pv_30d, col_id=1035),
+        "sparse_click_pv_5d": sparse(item_stat.bucket_click_pv_5d, col_id=1036),
+        "sparse_cart_pv_5d": sparse(item_stat.bucket_cart_pv_5d, col_id=1037),
+        "sparse_order_pv_5d": sparse(item_stat.bucket_order_pv_5d, col_id=1038),
+        "sparse_click_pv_1d": sparse(item_stat.bucket_click_pv_1d, col_id=1039),
+        "sparse_cart_pv_1d": sparse(item_stat.bucket_cart_pv_1d, col_id=1040),
 
-        "sparse_3041": sparse(item_stat.bucket_click_uv_30d, col_id=3041),
-        "sparse_3042": sparse(item_stat.bucket_cart_uv_30d, col_id=3042),
-        "sparse_3043": sparse(item_stat.bucket_order_uv_30d, col_id=3043),
-        "sparse_3044": sparse(item_stat.bucket_click_uv_5d, col_id=3044),
-        "sparse_3045": sparse(item_stat.bucket_cart_uv_5d, col_id=3045),
-        "sparse_3046": sparse(item_stat.bucket_order_uv_5d, col_id=3046),
-        "sparse_3047": sparse(item_stat.bucket_click_uv_1d, col_id=3047),
-        "sparse_3048": sparse(item_stat.bucket_cart_uv_1d, col_id=3048),
+        "sparse_click_uv_30d": sparse(item_stat.bucket_click_uv_30d, col_id=1041),
+        "sparse_cart_uv_30d": sparse(item_stat.bucket_cart_uv_30d, col_id=1042),
+        "sparse_order_uv_30d": sparse(item_stat.bucket_order_uv_30d, col_id=1043),
+        "sparse_click_uv_5d": sparse(item_stat.bucket_click_uv_5d, col_id=1044),
+        "sparse_cart_uv_5d": sparse(item_stat.bucket_cart_uv_5d, col_id=1045),
+        "sparse_order_uv_5d": sparse(item_stat.bucket_order_uv_5d, col_id=1046),
+        "sparse_click_uv_1d": sparse(item_stat.bucket_click_uv_1d, col_id=1047),
+        "sparse_cart_uv_1d": sparse(item_stat.bucket_cart_uv_1d, col_id=1048),
 
-        "sparse_3049": sparse(item_stat.bucket_click_uv_smooth, col_id=3049),
-        "sparse_3050": sparse(item_stat.bucket_cart_uv_smooth, col_id=3050),
-        "sparse_3051": sparse(item_stat.bucket_order_uv_smooth, col_id=3051),
+        "sparse_click_uv_smooth": sparse(item_stat.bucket_click_uv_smooth, col_id=1049),
+        "sparse_cart_uv_smooth": sparse(item_stat.bucket_cart_uv_smooth, col_id=1050),
+        "sparse_order_uv_smooth": sparse(item_stat.bucket_order_uv_smooth, col_id=1051),
 
-        "sparse_3052": sparse(item_stat.bucket_click_pv_smooth, col_id=3052),
-        "sparse_3053": sparse(item_stat.bucket_cart_pv_smooth, col_id=3053),
-        "sparse_3054": sparse(item_stat.bucket_order_pv_smooth, col_id=3054)
+        "sparse_click_pv_smooth": sparse(item_stat.bucket_click_pv_smooth, col_id=1052),
+        "sparse_cart_pv_smooth": sparse(item_stat.bucket_cart_pv_smooth, col_id=1053),
+        "sparse_order_pv_smooth": sparse(item_stat.bucket_order_pv_smooth, col_id=1054)
 
         #####################################################################################################################################
         #####################################################################################################################################

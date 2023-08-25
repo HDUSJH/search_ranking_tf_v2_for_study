@@ -9,10 +9,9 @@ from fepie.frontend.ast.save import FeatureExtract
 
 from schema.query_process_info import QueryProcessInfoSchema as QPSchema
 from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESchema
-from schema.QueryFeedback import QueryFeedbackSchema
 
 
-def create_query_features(qp: QPSchema, qe: QESchema, qf:QueryFeedbackSchema,fe: FeatureExtract):
+def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
     """
     todo：1.文本特征和意图特征合并
     todo：2.性别特征和用户性别合并
@@ -25,25 +24,8 @@ def create_query_features(qp: QPSchema, qe: QESchema, qf:QueryFeedbackSchema,fe:
 
     # QueryProcessInfo
     features_qp = {
-
         # sparse
         "sparse_201": sparse(qp.query, col_id=201),  # 搜索词
-        "sparse_seq_query_seg_lst": sparse_seq(qp.query_seg_lst, col_id=202, fixed_length=50),
-        "sparse_seq_main_prod": sparse_seq(qp.query_proc_intent.main_prod, col_id=203, fixed_length=50),
-
-        "sparse_204": sparse(qf.v2_max_score_cat3_id, col_id=204),
-        "sparse_205": sparse(qf.v2_max_score_cat3_id_female, col_id=205), # todo colID 融合
-        "sparse_206": sparse(qf.v2_max_score_cat3_id_male, col_id=206),
-        "sparse_207": sparse(qf.v2_max_score_brandsn, col_id=207), # todo colID融合
-        "sparse_seq_qft_c": sparse_seq(qf.v2_rs_search_word_cat3_id_list, 103, fixed_length=50),
-        "sparse_seq_qfb_m_c": sparse_seq(qf.v2_rs_search_word_cat3_id_male_list, 103, fixed_length=50),
-
-
-
-
-
-
-
         "sparse_211": sparse(qp.query_process_result.norm_query, col_id=211),  # 归一化搜索词
         "sparse_231": sparse(qp.query_process_result.words.size(), col_id=231),  # NER分词长度
         "sparse_232": sparse(
@@ -86,8 +68,8 @@ def create_query_features(qp: QPSchema, qe: QESchema, qf:QueryFeedbackSchema,fe:
         "dense_seq_252": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_word_mean).padding(0.0),  # query W2V向量 词粒度mean
         "dense_seq_254": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_char_mean).padding(0.0),  # query W2V向量 字粒度mean
 
-        "dense_result_num_type": cast(qe.query_type.res_num_type, UI64),
-        "dense_pv_heat_type": cast(qe.query_type.pv_heat_type, UI64)
+        "dense_2000": cast(qe.query_type.res_num_type, F32),
+        "dense_2001": cast(qe.query_type.pv_heat_type, F32)
     }
 
     features.update(features_qp)
