@@ -78,6 +78,8 @@ def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchIte
             col_id=171
         ),
 
+        "sparse_seq_brand_id": sparse_seq(item.brand_list, col_id=172, fixed_length=50),
+
         # sparse_seq
         "sparse_seq_spu_gender": sparse_seq(item.spu_info.gender, col_id=105, fixed_length=50),  # 商品适用性别,这里和用户的性别保持一致
         "sparse_seq_spu_season": sparse_seq(item.spu_info.suit_season, col_id=332, fixed_length=50),  # 商品适用季节

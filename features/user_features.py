@@ -57,9 +57,9 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "saprse_25": sparse(usr.gender, segment(usr.age, [0, 20, 25, 30, 35, 40, 45, 50, 60], start=-1), col_id=25),
         "sparse_26": sparse(segment(usr.coupon_cnt_90d/usr.order_cnt_90d, [0.000001,0.25,0.363,0.492,0.5,0.6,0.666,0.75,0.818,0.92,1.0,1.142,1.333,1.625,2.0], start=-1), 26),
         # sparse_seq
-        "sparse_seq_usr_clk_spu": sparse_seq(usr.seq_click, col_id=102, fixed_length=50, field_func=lambda x: x.spu_id),
-        "sparse_seq_usr_clk_cat3": sparse_seq(usr.seq_click, col_id=103, fixed_length=50, field_func=lambda x: x.ct3_id),
-        "sparse_seq_usr_clk_brand": sparse_seq(usr.seq_click, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),
+        "sparse_seq_usr_clk_spu": sparse_seq(usr.seq_click, col_id=102, fixed_length=50, field_func=lambda x: x.spu_id),  # spuId 的数量：2567609
+        "sparse_seq_usr_clk_cat3": sparse_seq(usr.seq_click, col_id=103, fixed_length=50, field_func=lambda x: x.ct3_id),  # cat3的数量： 1973
+        "sparse_seq_usr_clk_brand_id": sparse_seq(usr.seq_click, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),  # brand_id 的数量： 11143
         "sparse_seq_collect_brandsn": sparse_seq(usr.seq_collect_brandsn, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),  # 用户最近收藏品牌序列(截断50个)，缺失25.5%，平均长度16
 
         "sparse_seq_usr_cart_spu": sparse_seq(usr.seq_cart, col_id=102, fixed_length=50, field_func=lambda x: x.spu_id),
@@ -76,7 +76,7 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "spase_seq_usr_order_brand": sparse_seq(usr.seq_order, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),
 
         # 用户消费习惯
-        "sparse_seq_usr_prefer_sellpoint": sparse_seq(usr.prefer_sellpoint, 110),
+        "sparse_seq_usr_prefer_sellpoint": sparse_seq(usr.prefer_sellpoint, 110),  # 9个分桶
         "sparse_seq_user_prefer_style": sparse_seq(usr.prefer_style, 111),
 
         # the above is new added
