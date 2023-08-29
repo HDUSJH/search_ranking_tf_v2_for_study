@@ -18,10 +18,10 @@ def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchIte
     # Item
     features_item = {
         # sparse
-        "sparse_101": sparse(item.goods_id, col_id=101),  # goods_id
-        "sparse_102": sparse(item.spu_info.spu_id, col_id=102),  # spu_id
-        "sparse_103": sparse(item.cat3_id, col_id=103),  # 三级类目id
-        "sparse_104": sparse(item.brandsn, col_id=104),  # 品牌sn
+        "sparse_101": sparse(item.goods_id, col_id=101),  # goods_id, 单天的goods_id 数量 4810575
+        "sparse_102": sparse(item.spu_info.spu_id, col_id=102),  # spu_id  2551991
+        "sparse_103": sparse(item.cat3_id, col_id=103),  # 三级类目id  1973
+        "sparse_104": sparse(item.brandsn, col_id=104),  # 品牌sn 11143
 
         "sparse_105": sparse(item.cat2_id, col_id=105),
         "sparse_106": sparse(item.brandsn_level, col_id=106),  # 品牌等级

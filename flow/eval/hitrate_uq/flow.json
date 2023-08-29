@@ -10,8 +10,9 @@
                 "entity.3": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
                 "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/context_req",
                 "entity.5": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_rt_v2",
+                "entity.7": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/QueryFeedbackV2",
                 "entity.8": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
-                "type_join_seq": "3,8,4,5,1",
+                "type_join_seq": "3,8,4,5,7,1",
                 "retain_days": "1"
             }
         },
