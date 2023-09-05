@@ -34,27 +34,27 @@ def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchIte
 
         "sparse_320": sparse(
             item.cat2_id,
-            segment(item.goods_price_info.arrival_price, bucket=[0.000001, 25.0, 36.0, 47.4, 59.0, 69.0, 80.0, 94.0, 107.0, 121.0, 139.0, 158.0, 179.0, 205.02, 241.0, 288.0, 349.0, 444.6, 599.0, 999.0]),
+            segment(item.goods_price_info.arrival_price, bucket=[0.000001, 25.0, 36.0, 47.4, 59.0, 69.0, 80.0, 94.0, 107.0, 121.0, 139.0, 158.0, 179.0, 205.02, 241.0, 288.0, 349.0, 444.6, 599.0, 999.0], start=-1),
             col_id=320
         ),
         "sparse_321": sparse(
             item.cat2_id,
-            segment(item.goods_appraise_info.comments_satisfied_ratio, bucket=[0.000001, 0.5, 0.67, 0.75, 0.86, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99]),
+            segment(item.goods_appraise_info.comments_satisfied_ratio, bucket=[0.000001, 0.5, 0.67, 0.75, 0.86, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99], start=-1),
             col_id=321
         ),
         "sparse_322": sparse(
             item.cat2_id,
-            segment(item.goods_stat_info.click_count_30d, bucket=[0, 1, 3, 7, 13, 22, 34, 51, 73, 102, 141, 193, 265, 365, 509, 724, 1065, 1664, 2879, 6245]),
+            segment(item.goods_stat_info.click_count_30d, bucket=[0, 1, 3, 7, 13, 22, 34, 51, 73, 102, 141, 193, 265, 365, 509, 724, 1065, 1664, 2879, 6245], start=-1),
             col_id=322
         ),
         "sparse_323": sparse(
             item.cat2_id,
-            segment(item.goods_stat_info.add_cart_count_30d, bucket=[0, 1, 3, 7, 14, 27, 51, 106, 281]),
+            segment(item.goods_stat_info.add_cart_count_30d, bucket=[0, 1, 3, 7, 14, 27, 51, 106, 281], start=-1),
             col_id=323
         ),
         "sparse_324": sparse(
             item.cat2_id,
-            segment(item.goods_stat_info.click_order_rate_30d, bucket=[0.000001, 0.001, 0.004, 0.006, 0.008, 0.01, 0.012, 0.015, 0.017, 0.021, 0.026, 0.032, 0.04, 0.052, 0.073, 0.114, 0.25]),
+            segment(item.goods_stat_info.click_order_rate_30d, bucket=[0.000001, 0.001, 0.004, 0.006, 0.008, 0.01, 0.012, 0.015, 0.017, 0.021, 0.026, 0.032, 0.04, 0.052, 0.073, 0.114, 0.25], start=-1),
             col_id=324
         ),
 
@@ -79,7 +79,7 @@ def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchIte
         #####################################################################################################################################
         # 新增特征 at 20230731
         "sparse_342": sparse(item.pic_info.has_video, col_id=342),
-        "sparse_343": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100]), col_id=343),
+        "sparse_343": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100], start=-1), col_id=343),
 
         "sparse_3001": sparse(item_stat.bucket_pv_ctr_smooth, col_id=3001),
         "sparse_3002": sparse(item_stat.bucket_pv_car_smooth, col_id=3002),
