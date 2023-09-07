@@ -67,17 +67,17 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_seq_usr_cart_brand": sparse_seq(usr.seq_cart, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),
         "sparse_seq_usr_prefer_cat3": sparse_seq(usr.prefer_cat3, col_id=103, fixed_length=50),
 
-        "spase_seq_usr_collect_spu": sparse_seq(usr.seq_collect, col_id=102, fixed_length=50, field_func=lambda x: x.spu_id),
-        "spase_seq_usr_collect_cat3": sparse_seq(usr.seq_collect, col_id=103, fixed_length=50, field_func=lambda x: x.ct3_id),
-        "spase_seq_usr_collect_brand": sparse_seq(usr.seq_collect, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),
+        "sparse_seq_usr_collect_spu": sparse_seq(usr.seq_collect, col_id=102, fixed_length=50, field_func=lambda x: x.spu_id),
+        "sparse_seq_usr_collect_cat3": sparse_seq(usr.seq_collect, col_id=103, fixed_length=50, field_func=lambda x: x.ct3_id),
+        "sparse_seq_usr_collect_brand": sparse_seq(usr.seq_collect, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),
 
-        "spase_seq_usr_order_spu": sparse_seq(usr.seq_order, col_id=102, fixed_length=50, field_func=lambda x: x.spu_id),
-        "spase_seq_usr_order_cat3": sparse_seq(usr.seq_order, col_id=103, fixed_length=50, field_func=lambda x: x.ct3_id),
-        "spase_seq_usr_order_brand": sparse_seq(usr.seq_order, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),
+        "sparse_seq_usr_order_spu": sparse_seq(usr.seq_order, col_id=102, fixed_length=50, field_func=lambda x: x.spu_id),
+        "sparse_seq_usr_order_cat3": sparse_seq(usr.seq_order, col_id=103, fixed_length=50, field_func=lambda x: x.ct3_id),
+        "sparse_seq_usr_order_brand": sparse_seq(usr.seq_order, col_id=104, fixed_length=50, field_func=lambda x: x.brand_id),
 
         # 用户消费习惯
-        "sparse_seq_usr_prefer_sellpoint": sparse_seq(usr.prefer_sellpoint, 110),  # 9个分桶
-        "sparse_seq_user_prefer_style": sparse_seq(usr.prefer_style, 111),
+        "sparse_seq_usr_prefer_sellpoint": sparse_seq(usr.prefer_sellpoint, col_id=110, fixed_length=50),  # 9个分桶
+        "sparse_seq_user_prefer_style": sparse_seq(usr.prefer_style, col_id=111, fixed_length=50),
 
         # the above is new added
         ################################################################################################################
