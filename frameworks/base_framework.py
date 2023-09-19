@@ -85,7 +85,8 @@ class BaseFramework:
                 self.restore_dthm = self.args.restore_dthm
             self.task_restore_dir = self.get_restore_dir(self.restore_dthm) 
         self.date_arr = self.get_train_dates()
-        
+        self.eval_days = self.args.eval_days
+
         ts.init()
         tf.random.set_seed(42)
         logging.info("model_fn:" + str(self.args.model_fn))
@@ -200,9 +201,11 @@ class BaseFramework:
             cur_day += timedelta(days=1)
         return dates_arr
 
-    def daily_train(self):
-        logging.info("the daily train data : {}".format(self.date_arr))
-        for one_date in self.date_arr:
+    def daily_train(self, date_arr=None):
+        if date_arr is None:
+            date_arr = self.date_arr
+        logging.info("the daily train data : {}".format(date_arr))
+        for one_date in date_arr:
             if self.save_dir is not None:
                 self.task_restore_dir = self.save_dir
             self.get_save_dir(one_date)
@@ -236,9 +239,11 @@ class BaseFramework:
     def batch_train(self):
         train_files = []
         dates_arr = self.get_train_dates()
-        end = max(dates_arr)
+        batch_dates = dates_arr[:-int(self.eval_days)]
+        daily_dates = dates_arr[-int(self.eval_days):]
+        end = max(batch_dates)
         self.get_save_dir(end)
-        for one_date in dates_arr:
+        for one_date in batch_dates:
             logging.info("append train_files: {}".format(self.task_yaml["data.path.train"].format(one_date)))
             train_files.append(self.task_yaml["data.path.train"].format(one_date))
 
@@ -248,6 +253,7 @@ class BaseFramework:
         if not train_files:
             exit(-1)
         self.train(train_files)
+        self.daily_train(date_arr=daily_dates)
 
     def train(self, train_files, is_load_save_dir=False):
         if ts.is_chief() and not is_load_save_dir and hdfs_exist(self.save_dir):
@@ -370,7 +376,7 @@ class BaseFramework:
         dates_arr_list = self.get_train_dates()
         dthm = self.restore_dthm
         for one_date in dates_arr_list:
-            self.get_restore_dir(dthm)
+            self.task_restore_dir = self.get_restore_dir(dthm)
             ckp_start = dthm.split('_')[0] if dthm != '' and dthm is not None else self.start_date
 
             # self.get_save_dir(start, end, ckp_start)
@@ -391,6 +397,37 @@ class BaseFramework:
             # logging.info("""begin eval, start={}, end={}""".format(next_date, next_date))
 
             dthm = ckp_start + '_' + one_date
+
+    def daily_predict_train_sample_eval_sample(self):
+        eval_out = self.task_yaml["eval_sample_out"]
+        train_out = self.task_yaml["train_sample_out"]
+        logging.info('eval_out: %s' % eval_out)
+        logging.info('train_out: %s' % train_out)
+        dates_arr_list = self.get_train_dates()
+        batch_dates = dates_arr_list[:-int(self.eval_days)]
+        daily_dates = dates_arr_list[-int(self.eval_days):]
+        logging.info(
+            'dates_arr_list={}, batch_dates={}, daily_dates={}'.format(dates_arr_list, batch_dates, daily_dates))
+        dthm = dates_arr_list[0] + "_" + batch_dates[-1]
+        for one_date in daily_dates:  # [20230904,20230905,20230906,20230907,20230908]
+            # 加载模型
+            self.task_restore_dir = self.get_restore_dir(dthm)
+            logging.info('load_model_dir={}, eval_day={}'.format(self.task_restore_dir, one_date))
+            eval_files = [self.task_yaml["data.path.eval"].format(one_date)]
+            train_files = [self.task_yaml["data.path.train"].format(one_date)]
+            logging.info('eval_files: {}'.format(eval_files))
+            logging.info('train_files: {}'.format(train_files))
+            if not eval_files:
+                logging.info("no eval_files: " + one_date)
+                return
+            if not train_files:
+                logging.info("no train_files: " + one_date)
+                return
+            remote_save_dir_eval = eval_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            remote_save_dir_train = train_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            self.predict(eval_files, remote_save_dir_eval)
+            self.predict(train_files, remote_save_dir_train)
+            dthm = dates_arr_list[0] + '_' + one_date
 
     def export_model(self):
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)

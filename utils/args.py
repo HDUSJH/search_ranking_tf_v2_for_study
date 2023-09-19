@@ -44,7 +44,8 @@ def get_args():
                         help='ps service name, e.g. search-online-ps-xxx')
     parser.add_argument('--thor_name', type=str, default="",
                         help='thor service name, e.g. thor-search-xxx')
-
+    parser.add_argument('--eval_days', type=str, default="5",
+                        help='eval_days, like 5')
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''

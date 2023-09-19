@@ -39,7 +39,22 @@ def predict(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
     frameworker.predict(None, None)
-    
+
+'''
+函数功能：逐天评估一份测试集
+'''
+def daily_predict(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.daily_predict()
+
+'''
+函数功能：“逐天+同时”评估训练集、全量不采样测试集
+'''
+def daily_predict_train_sample_eval_sample(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.daily_predict_train_sample_eval_sample()
 
 def get_conf_parser(args):
     running_config = ConfParser(args)
@@ -67,6 +82,12 @@ def main():
         elif step == "predict":
             logging.info("begin predict steps")
             predict(running_config)
+        elif step == "daily_predict":
+            logging.info("begin daily_predict steps")
+            daily_predict(running_config)
+        elif step == "daily_predict_train_sample_eval_sample":
+            logging.info("begin daily_predict_train_sample_eval_sample steps")
+            daily_predict_train_sample_eval_sample(running_config)
         else:
             raise ValueError("not supported step types")
     end_time = time.time()
