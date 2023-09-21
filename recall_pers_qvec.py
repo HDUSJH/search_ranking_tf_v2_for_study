@@ -28,6 +28,7 @@ def recall_pair() -> FeatureExtract:
     return fe
 
 
+print("\n\tStart run agent...")
 GenerateAgent(
     fe_nodes=[
         recall_pair()
