@@ -15,11 +15,11 @@ from schema.userRT import UserRTSchema as URTSchema
 def recall_pair() -> FeatureExtract:
     fe = FeatureExtract("fe", hash_type=FepieHashType.FEPIE_HASH_LEGACY)
 
-    usr = USchema.entity_of(entity_type=1, level=0)
-    urt = URTSchema.entity_of(entity_type=5, level=0)
-    qp = QPSchema.entity_of(entity_type=3, level=0)
-    qe = QESchema.entity_of(entity_type=8, level=0)
-    context = ContextSchema.entity_of(entity_type=4, level=0)
+    usr = USchema.entity_of(entity_type=4, level=0)
+    urt = URTSchema.entity_of(entity_type=6, level=0)
+    qp = QPSchema.entity_of(entity_type=5, level=0)
+    qe = QESchema.entity_of(entity_type=3, level=0)
+    context = ContextSchema.entity_of(entity_type=1, level=0)
 
     create_user_features(usr, urt, qp, fe)
     create_query_features(qp, qe, fe)
