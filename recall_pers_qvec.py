@@ -35,4 +35,5 @@ GenerateAgent(
     idl_base="./idls",
     path="recall_pair",
     so_name="recall_pair",
+    export_legacy_config=True
 ).generate()
