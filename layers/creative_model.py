@@ -13,7 +13,7 @@ def build_creative_task(features, emb_variables, mode, main_tower_expert_out_dic
     """
 
     feature_conf = conf_parser.feature_conf
-    level0_feats = conf_parser.feature_conf.feature_yaml.get('level0_feats')
+    level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
     goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
     task_yaml = conf_parser.task_yaml
     batch_size = tf.shape(features[goods_id_sparse_id])[0]

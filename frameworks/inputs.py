@@ -11,8 +11,12 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
     
     task_yaml = conf_parser.task_yaml
     feature_conf = conf_parser.feature_conf
-    level0_feats = conf_parser.feature_conf.feature_yaml.get('level0_feats')
+    level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
     sparse_fc_inputs = []
+
+    ## 获取线上的batch size
+    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
+    batch_size = tf.shape(features[goods_id_sparse_id])[0]
 
     max_emb_size = max(task_yaml['afm_emb_size'])
 
@@ -40,7 +44,7 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
                 name="sparse_embedding_lookup_%s" % feat)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
-                embedding = tf.tile(embedding, [task_yaml['batch_size'], 1, 1])
+                embedding = tf.tile(embedding, [batch_size, 1, 1])
             feat2emb.append(embedding)
             
             if idx==0:
@@ -63,9 +67,13 @@ def get_sparse_embedded_test( features, emb_variables, conf_parser, mode, back_l
     
     feat_list_len = []
     
+    ## 获取线上的batch size
+    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
+    batch_size = tf.shape(features[goods_id_sparse_id])[0]
+
     task_yaml = conf_parser.task_yaml
     feature_conf = conf_parser.feature_conf
-    level0_feats = conf_parser.feature_conf.feature_yaml.get('level0_feats')
+    level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
     sparse_fc_inputs = []
 
     max_emb_size = max(task_yaml['afm_emb_size'])
@@ -105,7 +113,7 @@ def get_sparse_embedded_test( features, emb_variables, conf_parser, mode, back_l
                 name="sparse_embedding_lookup_%s" % feat)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
-                embedding = tf.tile(embedding, [task_yaml['batch_size'], 1, 1])
+                embedding = tf.tile(embedding, [batch_size, 1, 1])
             feat2emb.append(embedding)
             
             if idx==0:
@@ -130,6 +138,10 @@ def get_sparse_seq_embedded( features, emb_variables, conf_parser, mode, back_li
     task_yaml = conf_parser.task_yaml
     sparse_seq_map = collections.OrderedDict()
     
+    ## 获取线上的batch size
+    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
+    batch_size = tf.shape(features[goods_id_sparse_id])[0]
+
     feature_conf = conf_parser.feature_conf
     max_emb_size = max(task_yaml['afm_emb_size'])
     min_emb_size = min(task_yaml['afm_emb_size'])
@@ -146,7 +158,7 @@ def get_sparse_seq_embedded( features, emb_variables, conf_parser, mode, back_li
     feature_yaml = conf_parser.feature_conf.feature_yaml
     seq_feat2emb = []
 
-    level0_feats = feature_yaml.get('level0_feats')
+    level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
     
     seq_list = conf_parser.feature_conf.sparse_seq_feat
     seq_list = [x for x in seq_list if x not in back_list]
@@ -164,7 +176,7 @@ def get_sparse_seq_embedded( features, emb_variables, conf_parser, mode, back_li
             name="sparse_seq_embedding_lookup_%s" % feat)
         # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
         if mode == "serving" and (feat in level0_feats):
-            embedding = tf.tile(embedding, [task_yaml['batch_size'], 1, 1])
+            embedding = tf.tile(embedding, [batch_size, 1, 1])
         seq_feat2emb.append(embedding)
         sparse_seq_map[feat] = (sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+i*max_emb_size, sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+(i+1)*max_emb_size)
         
@@ -189,7 +201,10 @@ def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back
     max_emb_size = max(task_yaml['afm_emb_size'])
     min_emb_size = min(task_yaml['afm_emb_size'])
     
-    
+    ## 获取线上的batch size
+    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
+    batch_size = tf.shape(features[goods_id_sparse_id])[0]
+
     sparse_max_size_len = len([x for x in feature_conf.sparse_feat[max_emb_size] if x not in back_list])
     sparse_min_size_len = len([x for x in feature_conf.sparse_feat[min_emb_size] if x not in back_list])
     
@@ -201,7 +216,7 @@ def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back
     feature_yaml = conf_parser.feature_conf.feature_yaml
     seq_feat2emb = []
 
-    level0_feats = feature_yaml.get('level0_feats')
+    level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
     
     seq_list = conf_parser.feature_conf.sparse_seq_feat
     seq_list = [x for x in seq_list if x not in back_list]
@@ -221,7 +236,7 @@ def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back
             name="sparse_seq_embedding_lookup_%s" % feat)
         # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
         if mode == "serving" and (feat in level0_feats):
-            embedding = tf.tile(embedding, [task_yaml['batch_size'], 1, 1])
+            embedding = tf.tile(embedding, [batch_size, 1, 1])
         seq_feat2emb.append(embedding)
         sparse_seq_map[feat] = (sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+i*max_emb_size, sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+(i+1)*max_emb_size)
         if feat in task_yaml['DCN_SEQ']:
