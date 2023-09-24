@@ -1,19 +1,16 @@
-from fepie.frontend.api import *
+from fepie.backend.generate_agent import GenerateAgent
 from fepie.frontend.ast.save import FeatureExtract
 from fepie.frontend.ast.sparse import FepieHashType
-from fepie.backend.generate_agent import GenerateAgent
 
-from features.user_features import create_user_features
-from features.query_features import create_query_features
 from features.item_features import create_item_features
-from features.item_neg_features import create_item_neg_features
-
-from schema.UserEntity import UserSchema as USchema
-from schema.userRT import UserRTSchema as URTSchema
+from features.query_features import create_query_features
+from features.user_features import create_user_features
 from schema.ItemEntity import ItemSchema as ISchema
+from schema.UserEntity import UserSchema as USchema
 from schema.query_process_info import QueryProcessInfoSchema as QPSchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESchema
+from schema.userRT import UserRTSchema as URTSchema
 
 
 def recall_pair() -> FeatureExtract:

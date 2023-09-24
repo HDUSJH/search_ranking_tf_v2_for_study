@@ -19,14 +19,14 @@ from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESche
 def recall_pair() -> FeatureExtract:
     fe = FeatureExtract("fe", hash_type=FepieHashType.FEPIE_HASH_LEGACY)
 
-    usr = USchema.entity_of(entity_type=1, level=0)
-    urt = URTSchema.entity_of(entity_type=5, level=0)
-    qp = QPSchema.entity_of(entity_type=3, level=0)
-    qe = QESchema.entity_of(entity_type=8, level=0)
-    item = ISchema.entity_of(entity_type=2, level=1)
+    usr = USchema.entity_of(entity_type=4, level=0)
+    urt = URTSchema.entity_of(entity_type=6, level=0)
+    qp = QPSchema.entity_of(entity_type=5, level=0)
+    qe = QESchema.entity_of(entity_type=3, level=0)
+    item = ISchema.entity_of(entity_type=8, level=1)
     item_ext = IESchema.entity_of(entity_type=9, level=1)
-    item_neg = ISchema.entity_of(entity_type=10, level=1)
-    item_ext_neg = IESchema.entity_of(entity_type=11, level=1)
+    item_neg = ISchema.entity_of(entity_type=11, level=1)
+    item_ext_neg = IESchema.entity_of(entity_type=12, level=1)
 
     create_user_features(usr, urt, qp, fe)
     create_query_features(qp, qe, fe)
