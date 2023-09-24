@@ -29,6 +29,6 @@ GenerateAgent(
         recall_pair()
     ],
     idl_base="./idls",
-    path="recall_pair",
-    so_name="recall_pair",
+    path="recall_query_vec",
+    so_name="recall_query_vec",
 ).generate()
