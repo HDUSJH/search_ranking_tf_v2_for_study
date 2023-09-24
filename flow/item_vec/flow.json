@@ -5,11 +5,11 @@
             "desc_name": "Match",
             "deps": [],
             "params": {
-                "impression": "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall_samples/item_tower/uqi_samples/$dt",
-                "entity.2": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
+                "impression": "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall_samples/item_tower/item_samples_leo_dev_20230913_version/$dt",
+                "entity.8": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
                 "entity.9": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
-                "entity.20": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic",
-                "type_join_seq": "2,9,20",
+
+                "type_join_seq": "8,9,10",
                 "retain_days": "1"
             }
         },
@@ -20,7 +20,7 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "recall_pair",
+                "so_name": "recall_item_vec",
                 "fe_name": "fe",
                 "out_type": "tf"
             }
@@ -30,6 +30,6 @@
         "fepie_1"
     ],
      "params": {
-        "retain_days": "60"
+        "retain_days": "20"
     }
 }

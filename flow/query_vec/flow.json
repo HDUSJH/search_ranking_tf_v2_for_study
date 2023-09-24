@@ -5,13 +5,14 @@
             "desc_name": "Match",
             "deps": [],
             "params": {
-                "impression": "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall_samples/query_tower/uqi_samples/$dt",
-                "entity.1": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_v1.31",
-                "entity.3": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
-                "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/context_req",
-                "entity.5": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_rt_v2",
-                "entity.8": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
-                "type_join_seq": "3,8,4,5,1",
+                "impression": "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall_samples/query_tower/20230913_version_click/$dt",
+                "entity.1": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/context_req",
+                "entity.3": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
+                "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_v1.31",
+                "entity.5": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
+                "entity.6": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_rt_v2",
+
+                "type_join_seq": "5,3,6,4,1",
                 "retain_days": "1"
             }
         },
@@ -22,7 +23,7 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "recall_pair",
+                "so_name": "recall_query_vec",
                 "fe_name": "fe",
                 "out_type": "tf"
             }
@@ -32,6 +33,6 @@
         "fepie_1"
     ],
      "params": {
-        "retain_days": "60"
+        "retain_days": "20"
     }
 }
