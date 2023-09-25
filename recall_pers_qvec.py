@@ -11,7 +11,7 @@ from schema.userRT import UserRTSchema as URTSchema
 
 
 def recall_pair() -> FeatureExtract:
-    fe = FeatureExtract("fe", hash_type=FepieHashType.FEPIE_HASH_LEGACY)
+    fe = FeatureExtract("fe")
 
     usr = USchema.entity_of(entity_type=4, level=0)
     urt = URTSchema.entity_of(entity_type=6, level=0)

@@ -8,7 +8,7 @@ from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 
 
 def recall_pair() -> FeatureExtract:
-    fe = FeatureExtract("fe", hash_type=FepieHashType.FEPIE_HASH_LEGACY)
+    fe = FeatureExtract("fe")
 
     item = ISchema.entity_of(entity_type=8, level=1)
     item_ext = IESchema.entity_of(entity_type=9, level=1)
