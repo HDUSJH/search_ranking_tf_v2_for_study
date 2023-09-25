@@ -1,0 +1,81 @@
+{
+  "fepie_entity": [
+    {
+      "fepie_so_name": "lib_ranking_qf_ui_dump_entity.so",
+      "items": [
+        {
+          "type": 1,
+          "pool_size": 100
+        },
+        {
+          "type": 2,
+          "pool_size": 10000,
+          "has_rocksdb": true,
+          "cache": {
+            "size": 200000,
+            "switch_interval_ms": 60000,
+            "replace_batch": 2000,
+            "enable_bf": true
+          },
+          "rocksdb": {
+            "resource_name": "0.80001.0"
+          }
+        },
+        {
+          "type": 3,
+          "pool_size": 100
+        },
+        {
+          "type": 4,
+          "pool_size": 100
+        },
+        {
+          "type": 5,
+          "pool_size": 100
+        },
+        {
+          "type": 6,
+          "pool_size": 10000,
+          "has_rocksdb": true,
+          "cache": {
+            "size": 200000,
+            "switch_interval_ms": 60000,
+            "replace_batch": 2000,
+            "enable_bf": true
+          },
+          "rocksdb": {
+            "resource_name": "0.80006.0"
+          }
+        },
+        {
+          "type": 7,
+          "pool_size": 10000,
+          "has_rocksdb": true,
+          "cache": {
+            "size": 200000,
+            "switch_interval_ms": 60000,
+            "replace_batch": 2000,
+            "enable_bf": true
+          },
+          "rocksdb": {
+            "resource_name": "0.80068.0"
+          }
+        },
+        {
+          "type": 14,
+          "pool_size": 10000,
+          "has_rocksdb": true,
+          "cache": {
+            "size": 100000,
+            "switch_interval_ms": 60000,
+            "replace_batch": 2000,
+            "enable_bf": true
+          },
+          "rocksdb": {
+            "resource_name": "0.80079.0"
+          }
+        }
+      ]
+    }
+  ]
+}

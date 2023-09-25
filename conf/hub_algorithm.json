@@ -1,0 +1,12 @@
+{
+  "search_recall_uqi_base": {
+    "category": 1,
+    "fepie_so_name": "lib_recall_pair_name.so",
+    "fe_node_name": "recall_pair",
+    "inference_batch_size": 5,
+    "thor_domain": "xds:///thor-labs-search-recall-04-serving.ai.vip.com",
+    "thor_timeout_ms": 30,
+    "thor_output_keys": ["query_vec", "query_head"],
+    "entity_list": [ 3, 4, 5, 6]
+  }
+}
