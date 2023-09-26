@@ -1,6 +1,5 @@
 from fepie.backend.generate_agent import GenerateAgent
 from fepie.frontend.ast.save import FeatureExtract
-from fepie.frontend.ast.sparse import FepieHashType
 
 from features.query_features import create_query_features
 from features.user_features import create_user_features

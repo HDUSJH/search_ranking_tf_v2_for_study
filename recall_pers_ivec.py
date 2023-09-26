@@ -1,6 +1,5 @@
 from fepie.backend.generate_agent import GenerateAgent
 from fepie.frontend.ast.save import FeatureExtract
-from fepie.frontend.ast.sparse import FepieHashType
 
 from features.item_features import create_item_features
 from schema.ItemEntity import ItemSchema as ISchema
