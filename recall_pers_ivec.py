@@ -7,8 +7,8 @@ from schema.ItemEntity import ItemSchema as ISchema
 from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 
 
-def recall_pair() -> FeatureExtract:
-    fe = FeatureExtract(fe_name="fe", hash_type=FepieHashType.FEPIE_HASH_LEGACY)
+def recall_pair(fe_name) -> FeatureExtract:
+    fe = FeatureExtract(fe_name=fe_name, hash_type=FepieHashType.FEPIE_HASH_LEGACY)
 
     item = ISchema.entity_of(entity_type=8, level=1)
     item_ext = IESchema.entity_of(entity_type=9, level=1)
@@ -18,11 +18,12 @@ def recall_pair() -> FeatureExtract:
     return fe
 
 
+task_name = 'item_vec_recall_base'
 GenerateAgent(
     fe_nodes=[
-        recall_pair()
+        recall_pair(fe_name=task_name)
     ],
     idl_base="./idls",
-    path="recall_item_vec",
-    so_name="recall_item_vec",
+    path=task_name,
+    so_name=task_name,
 ).generate()

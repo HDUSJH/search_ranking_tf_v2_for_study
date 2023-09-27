@@ -22,8 +22,8 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "recall_query_vec",
-                "fe_name": "fe",
+                "so_name": "qeury_vec_base",
+                "fe_name": "qeury_vec_base",
                 "out_type": "tf"
             }
         }

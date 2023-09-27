@@ -29,8 +29,8 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "recall_pair",
-                "fe_name": "fe",
+                "so_name": "train_base",
+                "fe_name": "train_base",
                 "out_type": "tf"
             }
         }

@@ -20,8 +20,8 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "recall_item_vec",
-                "fe_name": "fe",
+                "so_name": "item_vec_recall_base",
+                "fe_name": "item_vec_recall_base",
                 "out_type": "tf"
             }
         }

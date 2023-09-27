@@ -14,8 +14,8 @@ from schema.sea_recall_query_extra import SearchRecallQueryExtraSchema as QESche
 from schema.userRT import UserRTSchema as URTSchema
 
 
-def recall_pair() -> FeatureExtract:
-    fe = FeatureExtract(fe_name="fe", hash_type=FepieHashType.FEPIE_HASH_LEGACY)
+def recall_pair(fe_name) -> FeatureExtract:
+    fe = FeatureExtract(fe_name=fe_name, hash_type=FepieHashType.FEPIE_HASH_LEGACY)
 
     usr = USchema.entity_of(entity_type=4, level=0)
     urt = URTSchema.entity_of(entity_type=6, level=0)
@@ -34,11 +34,12 @@ def recall_pair() -> FeatureExtract:
     return fe
 
 
+task_name='train_base'
 GenerateAgent(
     fe_nodes=[
-        recall_pair()
+        recall_pair(fe_name=task_name)
     ],
     idl_base="./idls",
-    path="recall_pair",
-    so_name="recall_pair",
+    path=task_name,
+    so_name=task_name,
 ).generate()
