@@ -18,7 +18,7 @@ def recall_pair(fe_name) -> FeatureExtract:
     return fe
 
 
-task_name = 'item_vec_recall_base'
+task_name = 'item_vec_base'
 GenerateAgent(
     fe_nodes=[
         recall_pair(fe_name=task_name)
