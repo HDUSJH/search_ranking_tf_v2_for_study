@@ -22,7 +22,7 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "qeury_vec_base",
+                "so_name": "query_vec_base",
                 "fe_name": "qeury_vec_base",
                 "out_type": "tf"
             }
