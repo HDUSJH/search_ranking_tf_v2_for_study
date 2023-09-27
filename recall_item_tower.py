@@ -18,12 +18,13 @@ def recall_pair(fe_name) -> FeatureExtract:
     return fe
 
 
-task_name = 'item_vec_base'
-GenerateAgent(
-    fe_nodes=[
-        recall_pair(fe_name=task_name)
-    ],
-    idl_base="./idls",
-    path=task_name,
-    so_name=task_name,
-).generate()
+if __name__ == '__main__':
+    task_name = 'item_vec_base'
+    GenerateAgent(
+        fe_nodes=[
+            recall_pair(fe_name=task_name)
+        ],
+        idl_base="./idls",
+        path=task_name,
+        so_name=task_name,
+    ).generate()
