@@ -1,5 +1,6 @@
 from fepie.backend.generate_agent import GenerateAgent
 from fepie.frontend.ast.save import FeatureExtract
+from fepie.frontend.ast.sparse import FepieHashType
 
 from features.item_features import create_item_features
 from features.item_neg_features import create_item_neg_features
@@ -14,7 +15,7 @@ from schema.userRT import UserRTSchema as URTSchema
 
 
 def recall_pair() -> FeatureExtract:
-    fe = FeatureExtract(fe_name="fe")
+    fe = FeatureExtract(fe_name="fe", hash_type=FepieHashType.FEPIE_HASH_LEGACY)
 
     usr = USchema.entity_of(entity_type=4, level=0)
     urt = URTSchema.entity_of(entity_type=6, level=0)
