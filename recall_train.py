@@ -3,7 +3,6 @@ from fepie.frontend.ast.save import FeatureExtract
 from fepie.frontend.ast.sparse import FepieHashType
 
 from features.item_features import create_item_features
-from features.item_neg_features import create_item_neg_features
 from features.query_features import create_query_features
 from features.user_features import create_user_features
 from schema.ItemEntity import ItemSchema as ISchema
