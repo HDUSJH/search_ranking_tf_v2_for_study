@@ -29,7 +29,7 @@ def recall_pair(fe_name) -> FeatureExtract:
     create_user_features(usr, urt, qp, fe)
     create_query_features(qp, qe, fe)
     create_item_features(item, item_ext, fe)
-    create_item_neg_features(item_neg, item_ext_neg, fe)
+    create_item_features(item_neg, item_ext_neg, fe, tag='_n')
 
     return fe
 
