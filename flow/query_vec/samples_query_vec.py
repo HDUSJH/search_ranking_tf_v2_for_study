@@ -102,5 +102,6 @@ if __name__ == "__main__":
     print('show some info')
     df.show(5)
     query_tower_samples = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_query_samples_for_hub/{dt}'.format(dt=dt)
+    print(f"The query path is : {query_tower_samples}")
     impression_df.repartition(100).write.format("orc").mode("overwrite").save(query_tower_samples)
     sc.stop()
