@@ -211,7 +211,7 @@ if __name__ == '__main__':
 
     dt = sys.argv[2]  # 外部传入的日期参数
     sample_name = 'recall_samples_for_hub'
-    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall_samples/impressions/recall_samples_for_hub/{dt}/".format(dt=dt)
+
 
     # 1. 构造正样本: 读取imp表, 取点击数据, 并过滤掉低频query数据;
     # 2. 构造负样本1: 取曝光未点击数据和点击无后续行为正样本, 在正样本mid+query内负采样;
@@ -259,6 +259,7 @@ if __name__ == '__main__':
     col_extra = gen_dummy_extra().alias("extra")
 
     df_res = df_res.select(col_logid, col_ent_lst, col_label, col_extra)
+    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_samples_for_hub/{dt}/".format(dt=dt)
     df_res.repartition(500).write.format("orc").mode("overwrite").save(save_path)
     try:
         sc.stop()

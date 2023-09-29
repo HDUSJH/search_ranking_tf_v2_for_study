@@ -5,7 +5,7 @@
             "desc_name": "Match",
             "deps": [],
             "params": {
-                "impression": "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall_samples/item_tower/recall_item_samples_for_hub/$dt",
+                "impression": "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_item_samples_for_hub/$dt",
                 "entity.8": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
                 "entity.9": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
 
