@@ -23,7 +23,7 @@
             ],
             "params": {
                 "so_name": "query_vec_base",
-                "fe_name": "qeury_vec_base",
+                "fe_name": "query_vec_base",
                 "out_type": "tf"
             }
         }
