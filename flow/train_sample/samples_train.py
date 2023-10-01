@@ -1,3 +1,4 @@
+import sys, os
 import warnings
 from itertools import chain
 
@@ -7,15 +8,6 @@ from pyspark.sql.types import StringType, FloatType, IntegerType, MapType, Struc
 from pyspark.sql.window import Window
 
 warnings.filterwarnings('ignore')
-import sys, os
-
-schema_ent = ArrayType(
-    StructType([
-        StructField("id", StringType(), True),
-        StructField("type_id", IntegerType(), True),
-        StructField("value", BinaryType(), True)
-    ])
-)
 
 
 @F.udf(StringType())
@@ -26,6 +18,16 @@ def join_logid(req, mid, qry, item, neg_item):
     item = str(item) if item is not None else "0"
     neg_item = str(neg_item) if neg_item is not None else "0"
     return "_".join([req, mid, qry, item, neg_item])
+
+
+schema_ent = ArrayType(
+    StructType([
+        StructField("id", StringType(), True),
+        StructField("type_id", IntegerType(), True),
+        StructField("value", BinaryType(), True)
+    ])
+)
+
 
 @F.udf(schema_ent)
 def gen_entity_list(req, uid, qry, item, neg_item):
@@ -77,7 +79,6 @@ def gen_entity_list(req, uid, qry, item, neg_item):
         x.append((neg_item, 13, None))
 
     return x
-
 
 
 @F.udf(MapType(StringType(), StringType()))
@@ -210,7 +211,7 @@ if __name__ == '__main__':
     sc = SparkSession.builder.appName("Search-Recall-UQI").enableHiveSupport().getOrCreate()
 
     dt = sys.argv[2]  # 外部传入的日期参数
-    sample_name = 'recall_samples_for_hub'
+    sample_name = 'recall_samples_leo_dev_20230913_version'
 
 
     # 1. 构造正样本: 读取imp表, 取点击数据, 并过滤掉低频query数据;
@@ -221,16 +222,27 @@ if __name__ == '__main__':
 
     # 样本构造
 
-    HIVE_TAB_IMP = "vipreco.ads_log_impression_search_ranking_req_cd_df"
     DROP_LOW_FREQ_QRY = 3
     sql_get_imp = \
         """
-            select request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order
-            from {tb_imp}
+            select
+                request_id,
+                user_mid as mid, 
+                user_id, 
+                goods_id  as item_id, 
+                search_query, 
+                is_clk, 
+                1 as is_like,
+                is_spu_addcart as is_addcart, 
+                is_spu_order as is_order
+            from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
             where dt = '{dt}'
+                and imp_shuffle_flag in (1,2)
                 and user_id is not null and user_id > 0
                 and search_query is not null and search_query <> ''
-        """.format(tb_imp=HIVE_TAB_IMP, dt=dt)
+                and request_id is not null
+                and length(search_query) <= 66
+        """.format(dt=dt)
 
     df_imp = sc.sql(sql_get_imp)
     df_imp.cache()
@@ -259,7 +271,7 @@ if __name__ == '__main__':
     col_extra = gen_dummy_extra().alias("extra")
 
     df_res = df_res.select(col_logid, col_ent_lst, col_label, col_extra)
-    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231001.0/{dt}/".format(dt=dt)
+    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231001.1/{dt}/".format(dt=dt)
     df_res.repartition(500).write.format("orc").mode("overwrite").save(save_path)
     try:
         sc.stop()
