@@ -25,7 +25,7 @@ def recall_pair(fe_name) -> FeatureExtract:
 
 
 if __name__ == '__main__':
-    task_name = 'query_vec_base'
+    task_name = 'query_vec_20231001'
     GenerateAgent(
         fe_nodes=[recall_pair(fe_name=task_name)],
         idl_base="./idls",

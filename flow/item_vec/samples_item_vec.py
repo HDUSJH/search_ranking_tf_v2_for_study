@@ -176,7 +176,7 @@ if __name__ == '__main__':
 
     df_res = df_imp.select(col_logid, col_ent_lst, "label", "extra")
 
-    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_item_samples_for_hub/{}".format(dt)
+    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_item_samples_v20231001.0/{}".format(dt)
     print(f"[DEBUG] cnt itemid imp : {df_res.count()} ")
     print(f"save path: {save_path}")
     df_res.repartition(500).write.format("orc").mode("overwrite").save(save_path)
