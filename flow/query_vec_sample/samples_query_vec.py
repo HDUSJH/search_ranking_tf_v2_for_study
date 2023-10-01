@@ -60,48 +60,55 @@ if __name__ == "__main__":
     DROP_LOW_FREQ_QRY = 3
     dt = sys.argv[2]
     get_sql = """
-        select request_id, a.search_query, item_id, user_id, is_clk, '1' as is_like, is_addcart, is_order from
+        select request_id, a.search_query, item_id, user_id, is_clk, is_addcart, is_order from
         (
-            select request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order
-            from {tb_imp}
-            where dt = '{dt}'  and is_clk=1 
-                and user_id is not null and user_id > 0 
-                and search_query is not null and  search_query <> ''
-                and item_id is not null
+            select
+                request_id,
+                user_mid as mid, 
+                user_id, 
+                goods_id  as item_id, 
+                search_query, 
+                is_clk, 
+                is_spu_addcart as is_addcart, 
+                is_spu_order as is_order
+            from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
+            where dt = '{dt}'
+                and is_clk = 1
+                and imp_shuffle_flag in (1,2)
+                and user_id is not null and user_id > 0
+                and search_query is not null and search_query <> ''
+                and request_id is not null
+            group by request_id, user_mid, user_id , goods_id, search_query, is_clk, is_spu_addcart , is_spu_order
         ) a
         join
         (
-            select search_query
-            from {tb_imp}
+            select 
+                search_query
+            from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
             where dt = '{dt}'
+                and imp_shuffle_flag in (1,2)
+                and user_id is not null and user_id > 0
+                and search_query is not null and search_query <> ''
+                and request_id is not null
             group by search_query
             having count(*) > {k}
         ) b on a.search_query = b.search_query
-        """.format(dt=dt, tb_imp=HIVE_TAB_IMP, k=DROP_LOW_FREQ_QRY, )
+        """.format(dt=dt, k=DROP_LOW_FREQ_QRY)
 
     impression_df = sc.sql(get_sql)
     impression_df = (((impression_df.withColumn("is_clk", impression_df["is_clk"].cast(FloatType()))
-                       .withColumn("is_addcart", impression_df["is_addcart"].cast(FloatType())))
-                      .withColumn("is_like", impression_df["is_like"].cast(FloatType())))
+                       .withColumn("is_addcart", impression_df["is_addcart"].cast(FloatType()))))
                      .withColumn("is_order", impression_df["is_order"].cast(FloatType())))
 
-    label = create_map(list(chain(*((lit(name), col(name)) for name in impression_df.columns if name in [
-        "is_clk", "is_like", "is_addcart", "is_order", "id"])))).alias("label")
+    label = create_map(list(chain(*((lit(name), col(name)) for name in impression_df.columns if name in ["is_clk", "is_addcart", "is_order", "id"])))).alias("label")
 
     extend = create_map().cast(MapType(StringType(), StringType())).alias("extra")
     impression_df = impression_df.select(
         test('request_id', 'item_id', 'search_query', 'user_id').alias('logid'),
         gen_entity_list('request_id', 'user_id', 'search_query').alias('entities'), label, extend)
 
-    # gen_entity_list(req, uid, qry, item):
-
-    impression_df = impression_df.sample(False, 0.1, seed=2022)
-
+    impression_df = impression_df.sample(False, 0.1, seed=42)
     impression_df.createOrReplaceTempView("recall_tmp")
-    df = impression_df.select('logid')
-    print('show some info')
-    df.show(5)
-    query_tower_samples = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_query_samples_v20231001.0/{dt}'.format(dt=dt)
-    print(f"The query path is : {query_tower_samples}")
-    impression_df.repartition(100).write.format("orc").mode("overwrite").save(query_tower_samples)
+    query_tower_samples = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_query_samples_v20231001.1/{dt}'.format(dt=dt)
+    impression_df.repartition(888).write.format("orc").mode("overwrite").save(query_tower_samples)
     sc.stop()
