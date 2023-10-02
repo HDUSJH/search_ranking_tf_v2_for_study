@@ -1,7 +1,3 @@
-# Copyright 2022 Vipshop Inc. All Rights Reserved.
-# Author: Xin Wen (xin08.wen@vipshop.com)
-#
-
 from fepie.frontend.api import *
 from fepie.frontend.ast.repeated import UI32List, UI64List
 from fepie.frontend.ast.save import FeatureExtract
