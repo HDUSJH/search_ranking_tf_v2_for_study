@@ -21,8 +21,8 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "item_vec_20231001",
-                "fe_name": "item_vec_20231001",
+                "so_name": "item_20231001",
+                "fe_name": "item_20231001",
                 "out_type": "tf"
             }
         }

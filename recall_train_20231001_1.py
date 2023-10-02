@@ -37,7 +37,7 @@ def recall_pair(fe_name) -> FeatureExtract:
 
 
 if __name__ == '__main__':
-    task_name = 'train_20231001.1'
+    task_name = 'train_20231001_1'
     GenerateAgent(
         fe_nodes=[recall_pair(fe_name=task_name)],
         idl_base="./idls",
