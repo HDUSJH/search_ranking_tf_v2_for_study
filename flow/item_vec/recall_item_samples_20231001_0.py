@@ -123,8 +123,6 @@ if __name__ == '__main__':
             a.search_query,
             '1' neg_item_id,
             map(
-                'is_clk', cast(a.is_clk as float),
-                'is_like', cast(a.is_like as float),
                 'is_addcart', cast(a.is_addcart as float),
                 'is_order', cast(a.is_order as float)
             ) as label,
@@ -137,8 +135,6 @@ if __name__ == '__main__':
                 '1' as search_query, 
                 '1' as user_id,
                 item_id,
-                '1' as is_clk,
-                '1' as is_like, 
                 '1' as is_addcart,
                 '1' as is_order, 
                 '1' as mid from
@@ -176,7 +172,7 @@ if __name__ == '__main__':
 
     df_res = df_imp.select(col_logid, col_ent_lst, "label", "extra")
 
-    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_item_samples_v20231001.0/{}".format(dt)
+    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_query_samples_v20231009/{}".format(dt)
     print(f"[DEBUG] cnt itemid imp : {df_res.count()} ")
     print(f"save path: {save_path}")
     df_res.repartition(500).write.format("orc").mode("overwrite").save(save_path)

@@ -1,3 +1,5 @@
+import os
+import sys
 import warnings
 from itertools import chain
 
@@ -7,15 +9,6 @@ from pyspark.sql.types import StringType, FloatType, IntegerType, MapType, Struc
 from pyspark.sql.window import Window
 
 warnings.filterwarnings('ignore')
-import sys, os
-
-schema_ent = ArrayType(
-    StructType([
-        StructField("id", StringType(), True),
-        StructField("type_id", IntegerType(), True),
-        StructField("value", BinaryType(), True)
-    ])
-)
 
 
 @F.udf(StringType())
@@ -26,6 +19,16 @@ def join_logid(req, mid, qry, item, neg_item):
     item = str(item) if item is not None else "0"
     neg_item = str(neg_item) if neg_item is not None else "0"
     return "_".join([req, mid, qry, item, neg_item])
+
+
+schema_ent = ArrayType(
+    StructType([
+        StructField("id", StringType(), True),
+        StructField("type_id", IntegerType(), True),
+        StructField("value", BinaryType(), True)
+    ])
+)
+
 
 @F.udf(schema_ent)
 def gen_entity_list(req, uid, qry, item, neg_item):
@@ -79,13 +82,12 @@ def gen_entity_list(req, uid, qry, item, neg_item):
     return x
 
 
-
 @F.udf(MapType(StringType(), StringType()))
 def gen_dummy_extra():
     return {"dummy": "1"}
 
 
-def get_pos_clk(df_imp, sc):
+def get_pos_sample(df_imp, sc):
     # 1.取点击数据并过滤低频query
     df_imp.registerTempTable("tmp_tab_df_imp")
     sql_1 = \
@@ -94,9 +96,9 @@ def get_pos_clk(df_imp, sc):
         from
         (
             select 
-                request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order 
+                request_id, mid, user_id, item_id, search_query, is_like, is_addcart, is_order 
             from tmp_tab_df_imp 
-            where is_clk > 0 and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
+            where is_spu_addcart > 0 and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
         ) a
         join
         (
@@ -110,18 +112,15 @@ def get_pos_clk(df_imp, sc):
         on a.search_query = b.search_query
         """.format(k=DROP_LOW_FREQ_QRY)
     df_res = sc.sql(sql_1)
-    print("[DEBUG] get_pos_clk, cnt df_res: {}".format(df_res.count()))
+    print("[DEBUG] get_pos_sample, cnt df_res: {}".format(df_res.count()))
 
     return df_res
 
 
-def get_neg_of_clk(df_clk, df_imp, sc, dt):
+def get_neg_sample(df_pos_sample, df_imp, sc):
     # 点击正样本, 从同mid+search_query下进行负采样 (当天用户同query所有曝光未点击商品)
 
-    df_pos = df_clk.withColumn("row_num",
-        F.row_number().over(Window.partitionBy("mid", "search_query").orderBy(F.lit(1)))
-    )
-    # print("[DEBUG] get_neg_of_clk_only, cnt#0 df_pos: {}".format(df_pos.count()))
+    df_pos = df_pos_sample.withColumn("row_num", F.row_number().over(Window.partitionBy("mid", "search_query").orderBy(F.lit(1))))
 
     sql_1 = \
         """
@@ -131,7 +130,7 @@ def get_neg_of_clk(df_clk, df_imp, sc, dt):
         (
             select mid, search_query, item_id 
             from tmp_tab_df_imp 
-            where is_clk = 0 
+            where is_spu_addcart = 0 
         ) a
         join
         (
@@ -143,7 +142,8 @@ def get_neg_of_clk(df_clk, df_imp, sc, dt):
         (
             select 
                 distinct mid, search_query, item_id 
-            from tmp_tab_df_imp where is_clk > 0
+            from tmp_tab_df_imp 
+            where is_spu_addcart > 0
         ) c on a.mid = c.mid and a.search_query = c.search_query and a.item_id = c.item_id
         where c.item_id is null
         """
@@ -151,7 +151,6 @@ def get_neg_of_clk(df_clk, df_imp, sc, dt):
     df_pos.registerTempTable("tmp_tab_df_pos")
     df_imp.registerTempTable("tmp_tab_df_imp")
     df_neg_cand = sc.sql(sql_1)
-    # print("[DEBUG] get_neg_of_clk_only, cnt#1 df_neg_cand: {}".format(df_neg_cand.count()))
 
     sql_2 = \
         """
@@ -176,12 +175,12 @@ def get_neg_of_clk(df_clk, df_imp, sc, dt):
     sql_3 = \
         """
         select
-            a.request_id, a.mid, a.user_id, a.item_id, a.search_query, a.is_clk, a.is_like, a.is_addcart, a.is_order,
+            a.request_id, a.mid, a.user_id, a.item_id, a.search_query, a.is_like, a.is_addcart, a.is_order,
             b.item_id as neg_item_id
         from
         (
             select
-                request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order, row_num
+                request_id, mid, user_id, item_id, search_query, is_like, is_addcart, is_order, row_num
             from tmp_tab_df_pos
         ) a
         join
@@ -198,7 +197,7 @@ def get_neg_of_clk(df_clk, df_imp, sc, dt):
     df_neg_cand.registerTempTable("tmp_tab_df_neg_cand")
 
     df_res = sc.sql(sql_3)
-    print("[DEBUG] get_neg_of_clk_only, cnt df_res: {}".format(df_res.count()))
+    print("[DEBUG] get_neg_sample, cnt df_res: {}".format(df_res.count()))
 
     return df_res
 
@@ -210,33 +209,32 @@ if __name__ == '__main__':
     sc = SparkSession.builder.appName("Search-Recall-UQI").enableHiveSupport().getOrCreate()
 
     dt = sys.argv[2]  # 外部传入的日期参数
-    sample_name = 'recall_samples_for_hub'
 
-
-    # 1. 构造正样本: 读取imp表, 取点击数据, 并过滤掉低频query数据;
-    # 2. 构造负样本1: 取曝光未点击数据和点击无后续行为正样本, 在正样本mid+query内负采样;
-    # 3. 构造负样本2: 取曝光未点击数据和点击以上正样本, 在正样本request_id+query内负采样;
-    # 4. toEntity并保存ORC数据;
-    # ----------------------------------------------------------------------
-
-    # 样本构造
-
-    HIVE_TAB_IMP = "vipreco.ads_log_impression_search_ranking_req_cd_df"
     DROP_LOW_FREQ_QRY = 3
     sql_get_imp = \
         """
-            select request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order
-            from {tb_imp}
+            select
+                request_id,
+                user_mid as mid, 
+                user_id, 
+                goods_id  as item_id, 
+                search_query, 
+                is_spu_addcart as is_addcart, 
+                is_spu_order as is_order
+            from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
             where dt = '{dt}'
+                and imp_shuffle_flag in (1,2)
                 and user_id is not null and user_id > 0
                 and search_query is not null and search_query <> ''
-        """.format(tb_imp=HIVE_TAB_IMP, dt=dt)
+                and request_id is not null
+                and length(search_query) <= 66
+        """.format(dt=dt)
 
     df_imp = sc.sql(sql_get_imp)
     df_imp.cache()
 
-    df_clk = get_pos_clk(df_imp, sc)
-    df_res = get_neg_of_clk(df_clk, df_imp, sc, dt)
+    df_pos_sample = get_pos_sample(df_imp, sc)
+    df_res = get_neg_sample(df_pos_sample, df_imp, sc)
 
     df_imp.unpersist()
 
@@ -248,19 +246,15 @@ if __name__ == '__main__':
     col_niid = df_res["neg_item_id"]
     col_qry = df_res["search_query"]
 
-    col_label = F.create_map(
-        list(
-            chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in df_res.columns if "is_" in name))
-        )
-    ).alias("label")
+    col_label = F.create_map(list(chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in df_res.columns if "is_" in name)))).alias("label")
 
     col_logid = join_logid(col_req, col_mid, col_qry, col_iid, col_niid).alias("logid")
     col_ent_lst = gen_entity_list(col_req, col_uid, col_qry, col_iid, col_niid).alias('entities')
     col_extra = gen_dummy_extra().alias("extra")
 
     df_res = df_res.select(col_logid, col_ent_lst, col_label, col_extra)
-    # v20231001.0 的版本使用了老的imp表
-    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231001.0/{dt}/".format(dt=dt)
+    # v20231001.0 的版本使用了心的imp表
+    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231009/{dt}/".format(dt=dt)
     df_res.repartition(500).write.format("orc").mode("overwrite").save(save_path)
     try:
         sc.stop()
