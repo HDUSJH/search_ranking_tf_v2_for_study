@@ -98,7 +98,7 @@ def get_pos_sample(df_imp, sc):
             select 
                 request_id, mid, user_id, item_id, search_query, is_like, is_addcart, is_order 
             from tmp_tab_df_imp 
-            where is_spu_addcart > 0 and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
+            where is_addcart > 0 and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
         ) a
         join
         (
@@ -130,7 +130,7 @@ def get_neg_sample(df_pos_sample, df_imp, sc):
         (
             select mid, search_query, item_id 
             from tmp_tab_df_imp 
-            where is_spu_addcart = 0 
+            where is_addcart = 0 
         ) a
         join
         (
@@ -143,7 +143,7 @@ def get_neg_sample(df_pos_sample, df_imp, sc):
             select 
                 distinct mid, search_query, item_id 
             from tmp_tab_df_imp 
-            where is_spu_addcart > 0
+            where is_addcart > 0
         ) c on a.mid = c.mid and a.search_query = c.search_query and a.item_id = c.item_id
         where c.item_id is null
         """
