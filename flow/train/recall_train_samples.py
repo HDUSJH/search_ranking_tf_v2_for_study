@@ -96,7 +96,7 @@ def get_pos_sample(df_imp, sc):
         from
         (
             select 
-                request_id, mid, user_id, item_id, search_query, is_like, is_addcart, is_order 
+                request_id, mid, user_id, item_id, search_query, is_addcart, is_order 
             from tmp_tab_df_imp 
             where is_addcart > 0 and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
         ) a
@@ -175,12 +175,12 @@ def get_neg_sample(df_pos_sample, df_imp, sc):
     sql_3 = \
         """
         select
-            a.request_id, a.mid, a.user_id, a.item_id, a.search_query, a.is_like, a.is_addcart, a.is_order,
+            a.request_id, a.mid, a.user_id, a.item_id, a.search_query, a.is_addcart, a.is_order,
             b.item_id as neg_item_id
         from
         (
             select
-                request_id, mid, user_id, item_id, search_query, is_like, is_addcart, is_order, row_num
+                request_id, mid, user_id, item_id, search_query, is_addcart, is_order, row_num
             from tmp_tab_df_pos
         ) a
         join
