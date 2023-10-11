@@ -291,7 +291,7 @@ if __name__ == '__main__':
 
     df_pos_sample = get_pos_sample(df_imp, sc)
     df_res = get_neg_sample(df_pos_sample, df_imp, sc)
-    def_res = get_global_neg_sample(df_res, sc, dt)
+    df_res = get_global_neg_sample(df_res, sc, dt)
 
     df_imp.unpersist()
 
