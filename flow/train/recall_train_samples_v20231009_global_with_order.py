@@ -85,9 +85,9 @@ def gen_entity_list(req, uid, qry, item, neg_item, global_neg_item, global_neg_i
         x.append((global_neg_item, 17, None))
 
     if global_neg_item_2 is not None and str(global_neg_item_2) != '':
-        x.append((global_neg_item_2, 15, None))
-        x.append((global_neg_item_2, 16, None))
-        x.append((global_neg_item_2, 17, None))
+        x.append((global_neg_item_2, 18, None))
+        x.append((global_neg_item_2, 19, None))
+        x.append((global_neg_item_2, 20, None))
 
     return x
 
