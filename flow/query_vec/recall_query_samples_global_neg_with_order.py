@@ -108,6 +108,6 @@ if __name__ == "__main__":
 
     impression_df = impression_df.sample(False, 1, seed=42)
     impression_df.createOrReplaceTempView("recall_tmp")
-    query_tower_samples = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_query_samples_v20231009/{dt}'.format(dt=dt)
+    query_tower_samples = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_query_samples_v20231009_with_order/{dt}'.format(dt=dt)
     impression_df.repartition(1500).write.format("orc").mode("overwrite").save(query_tower_samples)
     sc.stop()
