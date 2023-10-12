@@ -28,10 +28,20 @@ def recall_pair(fe_name) -> FeatureExtract:
     item_ext_neg = IESchema.entity_of(entity_type=12, level=1)
     item_statistic_neg = SearchItemStaSchema.entity_of(entity_type=13, level=1)
 
+    item_neg_1 = ISchema.entity_of(entity_type=15, level=1)
+    item_ext_neg_1 = IESchema.entity_of(entity_type=16, level=1)
+    item_statistic_neg_1 = SearchItemStaSchema.entity_of(entity_type=17, level=1)
+
+    item_neg_2 = ISchema.entity_of(entity_type=18, level=1)
+    item_ext_neg_2 = IESchema.entity_of(entity_type=19, level=1)
+    item_statistic_neg_2 = SearchItemStaSchema.entity_of(entity_type=20, level=1)
+
     create_user_features(usr, urt, qp, fe)
     create_query_features(qp, qe, fe)
     create_item_features(item, item_ext, item_statistic, fe)
     create_item_features(item_neg, item_ext_neg, item_statistic_neg, fe, tag='_n')
+    create_item_features(item_neg_1, item_ext_neg_1, item_statistic_neg_1, fe, tag='_n1')
+    create_item_features(item_neg_2, item_ext_neg_2, item_statistic_neg_2, fe, tag='_n2')
 
     return fe
 

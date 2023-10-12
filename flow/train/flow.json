@@ -20,7 +20,15 @@
                 "entity.12": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
                 "entity.13": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
 
-                "type_join_seq": "5,3,8,11,9,12,10,13,6,4,1",
+                "entity.15": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
+                "entity.16": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "entity.17": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
+
+                "entity.18": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
+                "entity.19": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "entity.20": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
+
+                "type_join_seq": "5,3,8,11,15,18,9,12,16,19,10,13,17,20,6,4,1",
                 "retain_days": "1"
             }
         },
