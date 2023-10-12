@@ -257,6 +257,7 @@ def get_global_neg_sample(df_res, sc, dt):
             from vip_searecap_sea.ads_search_item_statistic_smooth
             where dt = '{dt}' and order_pv_30d > 0 and cart_pv_30d > 0
         )as tb_info_2 on tb_base.rank_index = tb_info_2.rank_index
+        where tb_base.item_id <> global_neg_item and tb_base.item_id <> global_neg_item_2
     """.format(dt=dt)
     return sc.sql(sql_global_1)
 ########################################################################
