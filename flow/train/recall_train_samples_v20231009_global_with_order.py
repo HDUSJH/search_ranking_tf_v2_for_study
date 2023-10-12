@@ -314,7 +314,7 @@ if __name__ == '__main__':
 
     df_res = df_res.select(col_logid, col_ent_lst, col_label, col_extra)
     # v20231001.0 的版本使用了心的imp表
-    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231009_global/{dt}/".format(dt=dt)
+    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231009_global_with_order/{dt}/".format(dt=dt)
     df_res.repartition(1500).write.format("orc").mode("overwrite").save(save_path)
     try:
         sc.stop()
