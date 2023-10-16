@@ -106,7 +106,7 @@ if __name__ == "__main__":
         test('request_id', 'item_id', 'search_query', 'user_id').alias('logid'),
         gen_entity_list('request_id', 'user_id', 'search_query').alias('entities'), label, extend)
 
-    impression_df = impression_df.sample(False, 0.1, seed=42)
+    impression_df = impression_df.sample(False, 0.99999, seed=42)
     impression_df.createOrReplaceTempView("recall_tmp")
     query_tower_samples = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_query_samples_v20231009/{dt}'.format(dt=dt)
     impression_df.repartition(888).write.format("orc").mode("overwrite").save(query_tower_samples)

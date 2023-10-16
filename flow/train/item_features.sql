@@ -1,242 +1,161 @@
-create table if not exists temp_vip_searecap_sea.ads_search_recall_item_extra_${dt} as
+#***************************************************************************************************
+# ** name: ads_search_recall_cart_sample
+# ** description :  
+# ** author : leo04.zhang
+# ** create_date : 2023-10-11
+# ** related_documents : wiki
+# ** update log
+# ** 2023-10-11  leo04.zhang   新增作业
+# ** 
+# ** -----------------------------------------------------------------------------------------------
+# ** Copyright © 2021 vipdata.vip.vip.com, ALL Rights Reserved.
+#***************************************************************************************************
+
+-- 正样本  recall_positive_impression
+drop table if exists temp_vip_searecap_sea.ads_search_recall_cart_positive_${dt};
+create table if not exists temp_vip_searecap_sea.ads_search_recall_cart_positive_${dt} as
 select
-    tb_base.goods_id,
-    tb_info.spu_id ,
-    tb_info.cat3_id ,
-    tb_info.cat2_id ,
-    tb_info.brandsn ,
-    tb_info.brandsn_level ,
-    tb_info.arrival_price ,
-    tb_info.has_video ,
-    tb_info.pic_num ,
-    tb_info.color ,
-    tb_info.size ,
-    tb_info.comments_satisfied_ratio ,
-    tb_info.spu_age ,
-    tb_info.gender ,
-    tb_info.suit_season ,
-    tb_info.spu_item ,
-    tb_info.spu_sellpoint  ,
-    tb_info.is_new ,
-    tb_info.is_hot ,
-    tb_info.is_vip_special,
-    tb_info.property_id_lst ,
-    tb_info.main_prod_id_st ,
-    tb_info.ext_prod_id_lst ,
-    tb_info.cd_level ,
-    tb_info.bp_level ,
-    tb_info.spu_applicable_gender ,
-    tb_info.cat1_brand_label ,
-    tb_info.title_seg_list ,
-    tb_info.mining_tags ,
-    tb_info.image_feature_emb ,
-    tb_info.cat3_important_tag ,
-    tb_info.relate_cat3_list_v2 ,
-    tb_info.relate_brand_list,
-    bucket_pv_ctr_smooth,
-    bucket_pv_car_smooth,
-    bucket_pv_cvr_smooth,
-    bucket_pv_ctcvr_smooth,
-    bucket_uv_ctr_smooth,
-    bucket_uv_car_smooth,
-    bucket_uv_cvr_smooth,
-    bucket_uv_ctcvr_smooth,
-    bucket_pv_ctr_30d,
-    bucket_pv_car_30d,
-    bucket_pv_cvr_30d,
-    bucket_pv_ctcvr_30d,
-    bucket_pv_ctr_5d,
-    bucket_pv_car_5d,
-    bucket_pv_cvr_5d,
-    bucket_pv_ctcvr_5d,
-    bucket_pv_ctr_1d,
-    bucket_pv_car_1d,
-    bucket_pv_cvr_1d,
-    bucket_pv_ctcvr_1d,
-    title_segs,
-    title_main_prods,
-    title_vice_prods,
-    title_props,
-    add_main_prods,
-    add_vice_prods,
-    add_props,
-    spu_qry_terms,
-    w2v_word_mean,
-    w2v_char_mean,
-    bert_emb,
-    wear_tag_list
+    request_id,
+    mid,
+    user_id,
+    item_id,
+    a.search_query,
+    is_clk,
+    is_addcart,
+    is_order,
+    row_number() over(partition by mid, a.search_query order by rand()) as rank_index
 from
 (
-	select
-		goods_id
-	from vip_searecap_sea.ads_search_item_daily_statistic
-	where dt = '${dt}'
+    select
+        request_id,
+        mid,
+        user_id,
+        item_id,
+        search_query,
+        is_clk,
+        is_addcart,
+        is_order
+    from vip_searecap_sea.ads_search_recall_base_expose_log
+    where dt = '${dt}'
+        and is_addcart > 0
+        and user_id > 0
+        and search_query is not null and search_query <> '' and request_id is not null
+) a
+join
+(
+    select
+        search_query
+    from vip_searecap_sea.ads_search_recall_base_expose_log
+    where dt = '${dt}' and search_query is not null and search_query <> ''
+    group by search_query
+    having count(1) > 3
+) b on a.search_query = b.search_query;
+
+
+
+drop table if exists temp_vip_searecap_sea.ads_search_recall_cart_negative_step1_${dt};
+create table if not exists temp_vip_searecap_sea.ads_search_recall_cart_negative_step1_${dt} as
+select
+    a.mid,
+    a.search_query,
+    a.item_id,
+    b.pos_cnt
+from
+(
+    select
+        mid,
+        search_query,
+        item_id
+    from vip_searecap_sea.ads_search_recall_base_expose_log
+    where dt = '${dt}' and is_addcart = 0 and is_order = 0
+) a
+join
+(
+    select mid, search_query, count(1) as pos_cnt
+    from temp_vip_searecap_sea.ads_search_recall_cart_positive_${dt}
+    group by mid, search_query
+) b on a.mid = b.mid and a.search_query = b.search_query
+left join
+(
+    select
+        mid, search_query, item_id
+    from temp_vip_searecap_sea.ads_search_recall_cart_positive_${dt}
+    group by mid, search_query, item_id
+) c on a.mid = c.mid and a.search_query = c.search_query and a.item_id = c.item_id
+where c.item_id is null;
+
+drop table if exists temp_vip_searecap_sea.ads_search_recall_cart_negative_${dt};
+create table if not exists temp_vip_searecap_sea.ads_search_recall_cart_negative_${dt} as
+select
+    mid,
+    search_query,
+    item_id,
+    row_num
+from
+(
+    select
+        mid,
+        search_query,
+        item_id,
+        pos_cnt,
+        row_number() over(partition by mid, search_query order by rand()) as row_num
+    from temp_vip_searecap_sea.ads_search_recall_cart_negative_step1_${dt}
 )as tb_base
-left join
+where row_num <= pos_cnt;
+
+
+
+drop table if exists temp_vip_searecap_sea.ads_search_recall_cart_sample_${dt};
+create table if not exists temp_vip_searecap_sea.ads_search_recall_cart_sample_${dt} as
+select
+    tb_pos.request_id,
+    tb_pos.mid,
+    tb_pos.user_id,
+    tb_pos.item_id,
+    tb_pos.search_query,
+    tb_pos.is_clk,
+    tb_pos.is_addcart,
+    tb_pos.is_order,
+    tb_neg.item_id as neg_item_id,
+    tb_info.global_neg_item,
+    tb_info_2.global_neg_item_2
+from
 (
-	select
-		goods_id,
-		spu_id ,
-		cat3_id ,
-		cat2_id ,
-		brandsn ,
-		brandsn_level ,
-		arrival_price ,
-		has_video ,
-		pic_num ,
-		color ,
-		size ,
-		comments_satisfied_ratio ,
-		spu_age ,
-		gender ,
-		suit_season ,
-		spu_item ,
-		spu_sellpoint  ,
-		is_new ,
-		is_hot ,
-		is_vip_special,
-		property_id_lst ,
-		main_prod_id_st ,
-		ext_prod_id_lst ,
-		cd_level ,
-		bp_level ,
-		spu_applicable_gender ,
-		cat1_brand_label ,
-		title_seg_list ,
-		mining_tags ,
-		image_feature_emb ,
-		cat3_important_tag ,
-		relate_cat3_list_v2 ,
-		relate_brand_list
-	from vipreco.ads_item_entity
-	where dt = '${dt}'
-)as tb_info on tb_base.goods_id = tb_info.goods_id
-left join
+    select
+        request_id,
+        mid,
+        user_id,
+        item_id,
+        search_query,
+        is_clk,
+        is_addcart,
+        is_order,
+        rank_index,
+        cast(rand() * 5000000 as int) as global_rank_index
+    from temp_vip_searecap_sea.ads_search_recall_cart_positive_${dt}
+)as tb_pos
+inner join
 (
-	select
-        tb_a.goods_id,
-        bucket_pv_ctr_smooth,
-        bucket_pv_car_smooth,
-        bucket_pv_cvr_smooth,
-        bucket_pv_ctcvr_smooth,
-        bucket_uv_ctr_smooth,
-        bucket_uv_car_smooth,
-        bucket_uv_cvr_smooth,
-        bucket_uv_ctcvr_smooth,
-        bucket_pv_ctr_30d,
-        bucket_pv_car_30d,
-        bucket_pv_cvr_30d,
-        bucket_pv_ctcvr_30d,
-        bucket_pv_ctr_5d,
-        bucket_pv_car_5d,
-        bucket_pv_cvr_5d,
-        bucket_pv_ctcvr_5d,
-        bucket_pv_ctr_1d,
-        bucket_pv_car_1d,
-        bucket_pv_cvr_1d,
-        bucket_pv_ctcvr_1d
-    from
-    (
-        select
-            goods_id,
-            ntile(20) over(partition by 1 order by pv_ctr_smooth) as bucket_pv_ctr_smooth,
-            ntile(20) over(partition by 1 order by pv_car_smooth) as bucket_pv_car_smooth,
-            ntile(20) over(partition by 1 order by pv_cvr_smooth) as bucket_pv_cvr_smooth,
-            ntile(20) over(partition by 1 order by pv_ctcvr_smooth) as bucket_pv_ctcvr_smooth
-        from vip_searecap_sea.ads_search_item_statistic_smooth
-        where dt = '${dt}'
-    )as tb_a
-    left join
-    (
-        select
-            goods_id,
-            ntile(20) over(partition by 1 order by uv_ctr_smooth) as bucket_uv_ctr_smooth,
-            ntile(20) over(partition by 1 order by uv_car_smooth) as bucket_uv_car_smooth,
-            ntile(20) over(partition by 1 order by uv_cvr_smooth) as bucket_uv_cvr_smooth,
-            ntile(20) over(partition by 1 order by uv_ctcvr_smooth) as bucket_uv_ctcvr_smooth
-        from vip_searecap_sea.ads_search_item_statistic_smooth
-        where dt = '${dt}'
-    )as tb_b on tb_a.goods_id = tb_b.goods_id
-    left join
-    (
-        select
-            goods_id,
-            ntile(20) over(partition by 1 order by pv_ctr_30d) as bucket_pv_ctr_30d,
-            ntile(20) over(partition by 1 order by pv_car_30d) as bucket_pv_car_30d,
-            ntile(20) over(partition by 1 order by pv_cvr_30d) as bucket_pv_cvr_30d,
-            ntile(20) over(partition by 1 order by pv_ctcvr_30d) as bucket_pv_ctcvr_30d
-        from vip_searecap_sea.ads_search_item_statistic_smooth
-        where dt = '${dt}'
-    )as tb_c on tb_a.goods_id = tb_c.goods_id
-    left join
-    (
-        select
-            goods_id,
-            ntile(20) over(partition by 1 order by pv_ctr_5d) as bucket_pv_ctr_5d,
-            ntile(20) over(partition by 1 order by pv_car_5d) as bucket_pv_car_5d,
-            ntile(20) over(partition by 1 order by pv_cvr_5d) as bucket_pv_cvr_5d,
-            ntile(20) over(partition by 1 order by pv_ctcvr_5d) as bucket_pv_ctcvr_5d
-        from vip_searecap_sea.ads_search_item_statistic_smooth
-        where dt = '${dt}'
-    )as tb_d on tb_a.goods_id = tb_d.goods_id
-    left join
-    (
-        select
-            goods_id,
-            ntile(20) over(partition by 1 order by pv_ctr_1d) as bucket_pv_ctr_1d,
-            ntile(20) over(partition by 1 order by pv_car_1d) as bucket_pv_car_1d,
-            ntile(20) over(partition by 1 order by pv_cvr_1d) as bucket_pv_cvr_1d,
-            ntile(20) over(partition by 1 order by pv_ctcvr_1d) as bucket_pv_ctcvr_1d
-        from vip_searecap_sea.ads_search_item_statistic_smooth
-        where dt = '${dt}'
-    )as tb_e on tb_a.goods_id = tb_e.goods_id
-)as tb_stat on tb_base.goods_id = tb_stat.goods_id
+    select
+        mid,
+        search_query,
+        item_id,
+        row_num
+    from temp_vip_searecap_sea.ads_search_recall_cart_negative_${dt}
+)as tb_neg on tb_pos.mid = tb_neg.mid and tb_pos.search_query = tb_neg.search_query and tb_pos.rank_index = tb_neg.row_num
 left join
 (
     select
-        spu_id,
-        vector_2 as w2v_word_mean,
-        vector_4 as w2v_char_mean
-    from vipreco.ads_log_spu_embedding
+        goods_id as global_neg_item,
+        row_number() over(order by rand()) as rank_index
+    from vip_searecap_sea.ads_search_item_statistic_smooth
     where dt = '${dt}'
-)as tb_spu_emb on tb_info.spu_id = tb_spu_emb.spu_id
+)as tb_info on tb_pos.global_rank_index = tb_info.rank_index
 left join
 (
     select
-        cast(id as bigint) as goods_id,
-        first(embedding) as bert_emb
-    from temp_vip_intelliap_crec_nlp.crec_nlp_relevance_model_vec_item_4wx_train_v2_d300
-    where dt = '${dt}' and embedding is not null and length(embedding) > 100
-    group by id
-)as tb_bert on tb_base.goods_id = tb_bert.goods_id
-left join
-(
-    select
-        goods_id,
-        title_segs,
-        title_main_prods,
-        title_vice_prods,
-        title_props,
-        add_main_prods,
-        add_vice_prods,
-        add_props,
-        spu_qry_terms
-    from vipreco.ads_search_rel_item_main_tags_v3
-    where dt = '${dt}'
-)as tb_text on tb_base.goods_id = tb_text.goods_id
-left join
-(
-    select
-        goods_id,
-        collect_set(wear_tag) as wear_tag_list
-    from
-    (
-        select
-            goods_id,
-            concat_ws('_', cast(tag_group_id as string), cast(tag_id as string)) as wear_tag
-        from vipup.ads_udb_input_goods_tags
-        where dt = '${dt}'
-        and from_table in ('temp_science.goods_color_tag_udb_input', 'vipscience.ads_style_goods_1d', 'vipscience.ads_goods_id_banxing')
-    ) a
-    group by goods_id
-)as tb_tag on tb_base.goods_id = tb_tag.goods_id
+        goods_id as global_neg_item_2,
+        row_number() over(order by rand()) as rank_index
+    from vip_searecap_sea.ads_search_item_statistic_smooth
+    where dt = '${dt}' and order_pv_30d = 0 and cart_pv_30d = 0
+)as tb_info_2 on tb_pos.global_rank_index = tb_info_2.rank_index

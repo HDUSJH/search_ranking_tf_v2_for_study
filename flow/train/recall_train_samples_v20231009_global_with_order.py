@@ -255,7 +255,7 @@ def get_global_neg_sample(df_res, sc, dt):
                 goods_id as global_neg_item_2,
                 row_number() over(order by rand()) as rank_index
             from vip_searecap_sea.ads_search_item_statistic_smooth
-            where dt = '{dt}' and order_pv_30d = 0 and cart_pv_30d = 0
+            where dt = '{dt}' and order_pv_5d < 10 and cart_pv_5d < 10
         )as tb_info_2 on tb_base.rank_index = tb_info_2.rank_index
         where tb_base.item_id <> global_neg_item and tb_base.item_id <> global_neg_item_2
     """.format(dt=dt)
