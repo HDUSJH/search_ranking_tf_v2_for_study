@@ -59,7 +59,10 @@ def model_fn(features, mode, params):
 
     if params.args.feature_importance:
         # for auc shuffle - begin
-        total_fea = feature_conf.sparse_feat + feature_conf.sparse_seq_feat
+        feature_conf_sparse_feat = []
+        for i in list(feature_conf.sparse_feat.values()):
+            feature_conf_sparse_feat += i
+        total_fea = feature_conf_sparse_feat + feature_conf.sparse_seq_feat
         logging.info("total_fea before sort:{}".format(total_fea))
         total_fea.sort()
         logging.info("total_fea after sort:{}".format(total_fea))
