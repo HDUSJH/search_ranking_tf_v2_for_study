@@ -538,7 +538,10 @@ class BaseFramework:
     def features_importance(self):
         def loop_fn(tf_config, predictions):
             feature_conf = self.conf_parser.feature_conf
-            mask_cols = feature_conf.sparse_feat + feature_conf.sparse_seq_feat
+            feature_conf_sparse_feat = []
+            for i in list(feature_conf.sparse_feat.values()):
+                feature_conf_sparse_feat += i
+            mask_cols = feature_conf_sparse_feat + feature_conf.sparse_seq_feat
             logging.info("mask_cols before sort:{}".format(mask_cols))
             mask_cols.sort()
             logging.info("mask_cols after sort:{}".format(mask_cols))
