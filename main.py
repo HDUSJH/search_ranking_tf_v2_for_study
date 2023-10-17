@@ -56,6 +56,14 @@ def daily_predict_train_sample_eval_sample(running_config):
     frameworker = BaseFramework(running_config)
     frameworker.daily_predict_train_sample_eval_sample()
 
+'''
+函数功能：特征重要性
+'''
+def features_importance(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.features_importance()
+
 def get_conf_parser(args):
     running_config = ConfParser(args)
     return running_config
@@ -88,6 +96,9 @@ def main():
         elif step == "daily_predict_train_sample_eval_sample":
             logging.info("begin daily_predict_train_sample_eval_sample steps")
             daily_predict_train_sample_eval_sample(running_config)
+        elif step == "features_importance":
+            logging.info("begin features_importance steps")
+            features_importance(running_config)
         else:
             raise ValueError("not supported step types")
     end_time = time.time()

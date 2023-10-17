@@ -21,6 +21,7 @@ from layers.senet import build_senet
 from layers.creative_model import build_creative_task
 from utils.constants import Constants
 from utils.model_utils import get_optimizer, get_sample_logits, RestoreVariableHookFromVariable, SaveVariableHook
+from tensorps_tf.python.training import distributed_utils
 
 
 def model_fn(features, mode, params):
@@ -55,6 +56,36 @@ def model_fn(features, mode, params):
         sparse_feat_num, sparse_seq_num, dense_feat_num, dense_seq_feat_num, batch_size)
     )
     logging.info("debug>>> ------ build embeddings -------")
+
+    if params.args.feature_importance:
+        # for auc shuffle - begin
+        total_fea = feature_conf.sparse_feat + feature_conf.sparse_seq_feat
+        logging.info("total_fea before sort:{}".format(total_fea))
+        total_fea.sort()
+        logging.info("total_fea after sort:{}".format(total_fea))
+        tf_config = distributed_utils.TFClusterConfig()
+        task_number = len(tf_config.worker_cluster) + 1  # not include chief
+        epoch = int(len(total_fea) / (task_number + 1)) + 1
+
+        task_index = tf_config.task_index
+        if tf_config.task_type == 'worker':
+            task_index = task_index + 1
+        # t_index=0
+        feat_index = task_index + params.args.eval_index * 200  # + task_number * t_index
+        if feat_index >= len(total_fea):
+            mask_col = total_fea[0]
+        else:
+            mask_col = total_fea[feat_index]
+        single_auc_feat = mask_col
+        logging.info(
+            "task_number:{} type:{},index:{},epoch: {},mask fea:{}, feat_index:{}".format(task_number,
+                                                                                          tf_config.task_type,
+                                                                                          task_index,
+                                                                                          epoch, single_auc_feat,
+                                                                                          feat_index))
+        features[single_auc_feat] = tf.random.shuffle(features[single_auc_feat])
+        # for auc shuffle - end
+
     emb_variables = {}
     for embedding_size in task_yaml['afm_emb_size']:
         emb_variable = ts.srm_variable.get_variable(

@@ -46,6 +46,10 @@ def get_args():
                         help='thor service name, e.g. thor-search-xxx')
     parser.add_argument('--eval_days', type=str, default="5",
                         help='eval_days, like 5')
+    parser.add_argument('--eval_index', type=int, default="0",
+                        help='feature importance eval_index, default 0')
+    parser.add_argument('--feature_importance', type=bool, default=False,
+                        help='is feature importance assessment enabled, default False')
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''
