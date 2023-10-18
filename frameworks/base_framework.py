@@ -632,7 +632,7 @@ class BaseFramework:
         eval_files = [self.task_yaml["data.path.features_importance"].format(one_date) for one_date in dates_arr_list]
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
         estimator.predict(
-            input_fn=lambda: dataset_utils.input_fn(eval_files, self.conf_parser),
+            input_fn=lambda: dataset_utils.input_fn_share(eval_files, self.conf_parser),
             restore_dir=self.task_restore_dir,  # 模型恢复路径，如指定，训练前从该路径恢复参数
             params=self.conf_parser,  # 模型配置，作为 model_fn 的 params 参数传入
             loop_fn=loop_fn
