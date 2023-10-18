@@ -21,14 +21,6 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
     # QueryProcessInfo
     features_qp = {
         # sparse
-        "sparse_query": sparse(qp.query, col_id=201),  # 搜索词
-        "sparse_norm_query": sparse(qp.query_process_result.norm_query, col_id=202),  # 归一化搜索词
-        "sparse_encode": sparse(
-            truncate(qp.query_process_result.ner_main_product_words.size(), 0, 1),
-            truncate(qp.query_process_result.ner_property_words.size(), 0, 1),
-            truncate(qp.query_process_result.confident_brandsns.size(), 0, 1),
-            col_id=204
-        ),  # query类型编码
 
         # sparse_seq
         "sparse_seq_qry_segs": sparse_seq(qp.query_seg_lst, col_id=205, fixed_length=20),  # query分词列表
@@ -46,6 +38,15 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         "sparse_seq_qry_ner_segs": sparse_seq(qp.query_process_result.words, col_id=201, fixed_length=20),  # ner分词
         "sparse_seq_qry_res_vice_prod_words": sparse_seq(qp.query_process_result.ner_vice_product_words, col_id=218, fixed_length=20),  # ner副产品词
         "sparse_seq_qry_res_prop_words": sparse_seq(qp.query_process_result.ner_property_words, col_id=219, fixed_length=20),  # ner属性词
+        "sparse_query": sparse(qp.query, col_id=201),  # 搜索词
+        "sparse_norm_query": sparse(qp.query_process_result.norm_query, col_id=202),  # 归一化搜索词
+        "sparse_encode": sparse(
+            truncate(qp.query_process_result.ner_main_product_words.size(), 0, 1),
+            truncate(qp.query_process_result.ner_property_words.size(), 0, 1),
+            truncate(qp.query_process_result.confident_brandsns.size(), 0, 1),
+            col_id=204
+        ),  # query类型编码
+
     }
 
     # QueryExtra
