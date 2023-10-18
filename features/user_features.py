@@ -37,12 +37,9 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_register_days": sparse(segment(usr.register_days, [0, 7, 30, 60, 180, 360, 720, 1080, 1440, 1800, 2160], start=-1), col_id=110),
         "sparse_vmark": sparse(segment(usr.vmark, [0, 100, 150, 200, 250, 470, 690, 950, 1335, 1840, 2580, 3750, 5970, 11090, 16120, 31120], start=-1), col_id=111),
         "sparse_vmark_name": sparse(usr.vmark_name, col_id=112),
-        "sparse_visit_days": sparse(segment(usr.visit_days, [0, 1, 2, 5, 10, 20, 30, 60, 120], start=-1), col_id=115),
-        "sparse_buy_days": sparse(segment(usr.buy_days, [0, 7, 14, 30, 45, 90, 120, 180, 360], start=-1), col_id=116),
         "sparse_user_amt_90d": sparse(segment(usr.order_amt_90d, [0.000001, 27.1, 41.0, 59.2, 75.0, 89.4, 106.5, 128.6, 160.0, 196, 228.0, 500.0, 1000.0], start=-1), col_id=120),
         "sparse_user_ctcvr_90d": sparse(segment(usr.click2order_rate_90d, [0.000001, 0.0061, 0.0087, 0.014, 0.019, 0.026, 0.035, 0.046, 0.062, 0.086, 0.13, 0.25], start=-1), col_id=122),
         "sparse_user_cacvr_90d": sparse(segment(usr.cart2order_rate_90d, [0.000001, 0.05, 0.10, 0.15, 0.2, 0.25, 0.30, 0.35, 0.5, 0.75], start=-1), col_id=123),
-        "sparse_user_order_cnt_90": sparse(segment(usr.order_cnt_90d, [0, 1, 2, 3, 4, 5, 8, 10, 20, 30], start=-1), col_id=125),
         "sparse_app_platform": sparse(usr.app_platform, col_id=129),
         "sparse_manufacturer": sparse(usr.manufacturer, col_id=130),
 
@@ -58,16 +55,6 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
         "sparse_seq_qu_usr_cart_brand": sparse_seq(_fetch_seq_in_seq(usr.seq_cart, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.brand_id, len_search=100, res_type=UI32List), col_id=363, fixed_length=50),
 
         # 非hard search 的用户长期行为序
-        "sparse_seq_usr_clk_goods": sparse_seq(usr.seq_click, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
-        "sparse_seq_usr_clk_spu": sparse_seq(usr.seq_click, col_id=302, fixed_length=50, field_func=lambda x: x.spu_id),
-        "sparse_seq_usr_clk_cat3": sparse_seq(usr.seq_click, col_id=305, fixed_length=50, field_func=lambda x: x.ct3_id),
-        "sparse_seq_usr_clk_brand": sparse_seq(usr.seq_click, col_id=306, fixed_length=50, field_func=lambda x: x.brand_id),
-
-        "sparse_seq_usr_cart_goods": sparse_seq(usr.seq_cart, col_id=360, fixed_length=50, field_func=lambda x: x.goods_id),
-        "sparse_seq_usr_cart_spu": sparse_seq(usr.seq_cart, col_id=361, fixed_length=50, field_func=lambda x: x.spu_id),
-        "sparse_seq_usr_cart_cat3": sparse_seq(usr.seq_cart, col_id=362, fixed_length=50, field_func=lambda x: x.ct3_id),
-        "sparse_seq_usr_cart_brand": sparse_seq(usr.seq_cart, col_id=363, fixed_length=50, field_func=lambda x: x.brand_id),
-
         "sparse_seq_usr_order_goods": sparse_seq(usr.seq_order, col_id=364, fixed_length=50, field_func=lambda x: x.goods_id),
         "sparse_seq_usr_order_spu": sparse_seq(usr.seq_order, col_id=365, fixed_length=50, field_func=lambda x: x.spu_id),
         "sparse_seq_usr_order_cat3": sparse_seq(usr.seq_order, col_id=366, fixed_length=50, field_func=lambda x: x.ct3_id),
@@ -77,17 +64,6 @@ def create_user_features(usr: USchema, urt: URTSchema, qp: QPSchema, fe: Feature
 
     # UserRT
     features_urt = {
-
-        "sparse_seq_urt_clk_goods": sparse_seq(urt.user_click_item.item_info, col_id=301, fixed_length=50, field_func=lambda x: x.goods_id),
-        "sparse_seq_urt_clk_spu": sparse_seq(urt.user_click_item.item_info, col_id=302, fixed_length=50, field_func=lambda x: x.spu_id),
-        "sparse_seq_urt_clk_cat3": sparse_seq(urt.user_click_item.item_info, col_id=305, fixed_length=50, field_func=lambda x: x.ct3_id),
-        "sparse_seq_urt_clk_brand": sparse_seq(urt.user_click_item.item_info, col_id=306, fixed_length=50, field_func=lambda x: x.brand_id),
-
-        "sparse_seq_urt_car_goods": sparse_seq(urt.user_click_item.item_info, col_id=3301, fixed_length=50, field_func=lambda x: x.goods_id),
-        "sparse_seq_urt_cart_spu": sparse_seq(urt.user_add_cart_item.item_info, col_id=3302, fixed_length=50, field_func=lambda x: x.spu_id),
-        "sparse_seq_urt_cart_cat3": sparse_seq(urt.user_add_cart_item.item_info, col_id=3305, fixed_length=50, field_func=lambda x: x.ct3_id),
-        "sparse_seq_urt_cart_brand": sparse_seq(urt.user_add_cart_item.item_info, col_id=3306, fixed_length=50, field_func=lambda x: x.brand_id),
-
         "sparse_seq_qu_urt_click_goods": sparse_seq(_fetch_seq_in_seq(urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.goods_id, len_search=100, res_type=UI64List), col_id=302, fixed_length=50),
         "sparse_seq_qu_urt_clk_spu": sparse_seq(_fetch_seq_in_seq(urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.spu_id, len_search=100, res_type=UI64List), col_id=302, fixed_length=50),
         "sparse_seq_qu_urt_clk_cat3": sparse_seq(_fetch_seq_in_seq(urt.user_click_item.item_info, qp.query_process_result.cat3, lambda x: x.ct3_id, lambda x: x.ct3_id, len_search=100, res_type=UI32List), col_id=305, fixed_length=50),

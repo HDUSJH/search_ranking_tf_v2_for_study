@@ -23,7 +23,6 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         # sparse
         "sparse_query": sparse(qp.query, col_id=201),  # 搜索词
         "sparse_norm_query": sparse(qp.query_process_result.norm_query, col_id=202),  # 归一化搜索词
-        "sparse_word_size": sparse(qp.query_process_result.words.size(), col_id=203),  # NER分词长度
         "sparse_encode": sparse(
             truncate(qp.query_process_result.ner_main_product_words.size(), 0, 1),
             truncate(qp.query_process_result.ner_property_words.size(), 0, 1),
@@ -39,16 +38,12 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         "sparse_seq_qry_int_brand": sparse_seq(qp.query_proc_intent.brandsn, col_id=209, fixed_length=20),  # 品牌意图
 
         "sparse_seq_qry_res_crowd": sparse_seq(qp.query_process_result.crowd, col_id=210, fixed_length=20),  # 适用人群
-        "sparse_seq_qry_res_gender": sparse_seq(qp.query_process_result.gender, col_id=211, fixed_length=20),  # 适用性别
 
         "sparse_seq_qry_res_cat3": sparse_seq(qp.query_process_result.cat3, col_id=305, fixed_length=20),  # 全局反馈三级类目
         "sparse_seq_qry_res_cat3_fm": sparse_seq(qp.query_process_result.cat3_female, col_id=212, fixed_length=20),  # 女性反馈三级类目
         "sparse_seq_qry_res_cat3_m": sparse_seq(qp.query_process_result.cat3_male, col_id=213, fixed_length=20),  # 男性反馈三级类目
         "sparse_seq_qry_res_conf_brand": sparse_seq(qp.query_process_result.confident_brandsns, col_id=214, fixed_length=20),  # 置信品牌
-        "sparse_seq_qry_res_color": sparse_seq(qp.query_process_result.color_words, col_id=215, fixed_length=20),  # 颜色词
 
-        "sparse_seq_qry_res_negs": sparse_seq(qp.query_process_result.words, col_id=216, fixed_length=20),  # ner分词
-        "sparse_seq_qry_res_main_prod_words": sparse_seq(qp.query_process_result.ner_main_product_words, col_id=217, fixed_length=20),  # ner主产品词
         "sparse_seq_qry_res_vice_prod_words": sparse_seq(qp.query_process_result.ner_vice_product_words, col_id=218, fixed_length=20),  # ner副产品词
         "sparse_seq_qry_res_prop_words": sparse_seq(qp.query_process_result.ner_property_words, col_id=219, fixed_length=20),  # ner属性词
     }
@@ -61,9 +56,9 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         "sparse_seq_qry_3gram": sparse_seq(qe.query_ngram.trigram_list, col_id=222, fixed_length=20),  # query 3-gram
 
         # dense_list
-        "dense_seq_query_emb_bert": F32List.variable(size=300).assign(qe.query_emb.emb_bert_rel).padding(0.0),  # query BERT向量
-        "dense_seq_query_emb_w2v_word": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_word_mean).padding(0.0),  # query W2V向量 词粒度mean
-        "dense_seq_query_emb_w2v_char": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_char_mean).padding(0.0),  # query W2V向量 字粒度mean
+        "dense_seq_251": F32List.variable(size=300).assign(qe.query_emb.emb_bert_rel).padding(0.0),  # query BERT向量
+        "dense_seq_252": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_word_mean).padding(0.0),  # query W2V向量 词粒度mean
+        "dense_seq_254": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_char_mean).padding(0.0),  # query W2V向量 字粒度mean
 
         "dense_res_num_type": cast(qe.query_type.res_num_type, F32),
         "dense_pv_heat_type": cast(qe.query_type.pv_heat_type, F32)
