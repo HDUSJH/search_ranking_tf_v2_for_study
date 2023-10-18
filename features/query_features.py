@@ -43,7 +43,7 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         "sparse_seq_qry_res_cat3_fm": sparse_seq(qp.query_process_result.cat3_female, col_id=212, fixed_length=20),  # 女性反馈三级类目
         "sparse_seq_qry_res_cat3_m": sparse_seq(qp.query_process_result.cat3_male, col_id=213, fixed_length=20),  # 男性反馈三级类目
         "sparse_seq_qry_res_conf_brand": sparse_seq(qp.query_process_result.confident_brandsns, col_id=214, fixed_length=20),  # 置信品牌
-
+        "sparse_seq_qry_ner_segs": sparse_seq(qp.query_process_result.words, col_id=201, fixed_length=20),  # ner分词
         "sparse_seq_qry_res_vice_prod_words": sparse_seq(qp.query_process_result.ner_vice_product_words, col_id=218, fixed_length=20),  # ner副产品词
         "sparse_seq_qry_res_prop_words": sparse_seq(qp.query_process_result.ner_property_words, col_id=219, fixed_length=20),  # ner属性词
     }
