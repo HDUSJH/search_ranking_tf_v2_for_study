@@ -49,6 +49,31 @@ def input_fn(paths, conf_parser, old_version=False):
         return dataset
 
 
+def input_fn_share(paths, conf_parser, old_version=False, num_epochs=1):
+    # def _parse(example_proto):
+    #     features =  parse_fn(example_proto,params)
+    #     return features
+    batch_size = conf_parser.task_yaml['batch_size']
+    data = tf.data.Dataset.list_files(paths, shuffle=False)
+
+    prefetch_input_elements = None
+
+    data = data.apply(tf.data.experimental.parallel_interleave(
+        lambda filename: tf.data.TFRecordDataset(filename, compression_type='GZIP', buffer_size=batch_size * 10),
+        sloppy=True,
+        block_length=1, cycle_length=16, prefetch_input_elements=prefetch_input_elements))
+
+    data = data.prefetch(buffer_size=batch_size * 10)
+
+    data = data.repeat(num_epochs)
+    data = data.map(lambda serialized: parse_fn(serialized, conf_parser), num_parallel_calls=16)
+    data = data.batch(batch_size)
+
+    # features= tf.compat.v1.data.make_one_shot_iterator(data).get_next()
+    # features[single_auc_feat] = tf.random.shuffle(features[single_auc_feat])
+    return data
+
+
 def input_fn_serving(conf_parser):
     features = {}
     for feat in conf_parser.feature_conf.sparse_seq_feat:
