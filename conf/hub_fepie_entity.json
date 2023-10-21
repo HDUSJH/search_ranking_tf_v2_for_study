@@ -1,11 +1,52 @@
 {
   "fepie_entity": [
     {
-      "fepie_so_name": "lib_recall_pair_name.so",
+      "fepie_so_name": "lib_recall_query_vec_base.so",
       "items": [
         {
           "type": 3,
+          "pool_size": 10000,
+          "has_rocksdb": true,
+          "cache": {
+            "size": 200000,
+            "switch_interval_ms": 60000,
+            "replace_batch": 2000,
+            "enable_bf": true
+          },
+          "rocksdb": {
+            "resource_name": "0.80077.0"
+          }
+        },
+        {
+          "type": 4,
           "pool_size": 10000
+        },
+        {
+          "type": 5,
+          "pool_size": 10000
+        },
+        {
+          "type": 6,
+          "pool_size": 10000
+        }
+      ]
+    },
+    {
+      "fepie_so_name": "lib_recall_query_20231009.so",
+      "items": [
+        {
+          "type": 3,
+          "pool_size": 10000,
+          "has_rocksdb": true,
+          "cache": {
+            "size": 200000,
+            "switch_interval_ms": 60000,
+            "replace_batch": 2000,
+            "enable_bf": true
+          },
+          "rocksdb": {
+            "resource_name": "0.80077.0"
+          }
         },
         {
           "type": 4,

@@ -106,10 +106,12 @@ def get_pos_sample(df_imp, sc):
         from
         (
             select 
-                request_id, mid, user_id, item_id, search_query, is_addcart, is_order 
+                request_id, mid, user_id, item_id, search_query, 1 as is_addcart, is_order 
             from tmp_tab_df_imp 
             where (is_addcart > 0 or is_order > 0)
-                and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
+                and user_id > 0 
+                and search_query is not null and search_query <> '' 
+                and request_id is not null
         ) a
         join
         (
@@ -238,7 +240,7 @@ def get_global_neg_sample(df_res, sc, dt):
                 is_addcart, 
                 is_order,
                 neg_item_id,
-                cast(rand() * 5000000 as int) as rank_index
+                cast(rand() * 5100000 as int) as rank_index
             from current_neg
         )as tb_base
         left join
@@ -255,7 +257,7 @@ def get_global_neg_sample(df_res, sc, dt):
                 goods_id as global_neg_item_2,
                 row_number() over(order by rand()) as rank_index
             from vip_searecap_sea.ads_search_item_statistic_smooth
-            where dt = '{dt}' and order_pv_5d < 10 and cart_pv_5d < 10
+            where dt = '{dt}'
         )as tb_info_2 on tb_base.rank_index = tb_info_2.rank_index
         where tb_base.item_id <> global_neg_item and tb_base.item_id <> global_neg_item_2
     """.format(dt=dt)
