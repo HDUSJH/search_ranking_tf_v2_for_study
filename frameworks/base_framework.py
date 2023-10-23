@@ -240,7 +240,7 @@ class BaseFramework:
     def batch_train(self):
         train_files = []
         dates_arr = self.get_train_dates()
-        if(self.eval_days > 0):
+        if(int(self.eval_days) > 0):
             batch_dates = dates_arr[:-int(self.eval_days)]
             daily_dates = dates_arr[-int(self.eval_days):]
         else:
@@ -409,7 +409,7 @@ class BaseFramework:
         logging.info('eval_out: %s' % eval_out)
         logging.info('train_out: %s' % train_out)
         dates_arr_list = self.get_train_dates()
-        if (self.eval_days > 0):
+        if (int(self.eval_days) > 0):
             batch_dates = dates_arr_list[:-int(self.eval_days)]
             daily_dates = dates_arr_list[-int(self.eval_days):]
         else:
