@@ -115,16 +115,31 @@ def model_fn(features, mode, params):
     ############################################################################
     logging.info("Debug >>>>>>>>>>>> the feature map is ")
 
+    logging.info("Debug >>>>>>>>>>>> sparse_max_emb_size_map begin")
+    num = 0
     for feat_name, feat_split in sparse_max_emb_size_map.items():
-        logging.info("{} : {}".format(feat_name, feat_split))
+        num += 1
+        if num > len(sparse_max_emb_size_map) * 0.9:
+            logging.info("{} : {}".format(feat_name, feat_split))
+    logging.info("Debug >>>>>>>>>>>> sparse_max_emb_size_map end")
 
+    logging.info("Debug >>>>>>>>>>>> sparse_min_emb_size_map begin")
+    num = 0
     for feat_name, feat_split in sparse_min_emb_size_map.items():
-        logging.info("{} : {}".format(feat_name, feat_split))
+        num += 1
+        if num > len(sparse_min_emb_size_map) * 0.9:
+            logging.info("{} : {}".format(feat_name, feat_split))
+    logging.info("Debug >>>>>>>>>>>> sparse_min_emb_size_map end")
 
+    logging.info("Debug >>>>>>>>>>>> sparse_seq_map begin")
+    num = 0
     for feat_name, feat_split in sparse_seq_map.items():
-        logging.info("{} : {}".format(feat_name, feat_split))
+        num += 1
+        if num > len(sparse_seq_map) * 0.9:
+            logging.info("{} : {}".format(feat_name, feat_split))
+    logging.info("Debug >>>>>>>>>>>> sparse_seq_map end")
 
-        ############################################################################
+    ############################################################################
 
     logging.info("debug>>> ------ build labels -------")
     has_label = True if 'is_clk' in features else False
