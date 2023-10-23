@@ -202,6 +202,7 @@ class BaseFramework:
         return dates_arr
 
     def daily_train(self, date_arr=None):
+        self.warmup_path = None
         if date_arr is None:
             date_arr = self.date_arr
         logging.info("the daily train data : {}".format(date_arr))
@@ -239,8 +240,12 @@ class BaseFramework:
     def batch_train(self):
         train_files = []
         dates_arr = self.get_train_dates()
-        batch_dates = dates_arr[:-int(self.eval_days)]
-        daily_dates = dates_arr[-int(self.eval_days):]
+        if(self.eval_days > 0):
+            batch_dates = dates_arr[:-int(self.eval_days)]
+            daily_dates = dates_arr[-int(self.eval_days):]
+        else:
+            batch_dates = dates_arr
+            daily_dates = []
         end = max(batch_dates)
         self.get_save_dir(end)
         for one_date in batch_dates:
@@ -404,8 +409,12 @@ class BaseFramework:
         logging.info('eval_out: %s' % eval_out)
         logging.info('train_out: %s' % train_out)
         dates_arr_list = self.get_train_dates()
-        batch_dates = dates_arr_list[:-int(self.eval_days)]
-        daily_dates = dates_arr_list[-int(self.eval_days):]
+        if (self.eval_days > 0):
+            batch_dates = dates_arr_list[:-int(self.eval_days)]
+            daily_dates = dates_arr_list[-int(self.eval_days):]
+        else:
+            batch_dates = dates_arr_list
+            daily_dates = []
         logging.info(
             'dates_arr_list={}, batch_dates={}, daily_dates={}'.format(dates_arr_list, batch_dates, daily_dates))
         dthm = dates_arr_list[0] + "_" + batch_dates[-1]
