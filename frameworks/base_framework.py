@@ -258,7 +258,8 @@ class BaseFramework:
         if not train_files:
             exit(-1)
         self.train(train_files)
-        self.daily_train(date_arr=daily_dates)
+        # self.daily_train(date_arr=daily_dates)
+        self.daily_train_pure(date_arr=daily_dates)
 
     def train(self, train_files, is_load_save_dir=False):
         if ts.is_chief() and not is_load_save_dir and hdfs_exist(self.save_dir):
@@ -648,3 +649,32 @@ class BaseFramework:
         )
         logging.info('end')
         logging.info("worker output Finished!")
+
+    def daily_train_pure(self, date_arr=None):
+        if date_arr is None:
+            date_arr = self.date_arr
+        logging.info("the daily train data : {}".format(date_arr))
+        for one_date in date_arr:
+            if self.save_dir is not None:
+                self.task_restore_dir = self.save_dir
+            self.get_save_dir(one_date)
+            logging.info("save_dir: {}".format(self.save_dir))
+            logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
+            train_path = self.task_yaml["data.path.train"].format(one_date)
+            logging.info("train_files: {}".format(train_path))
+            all_train_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
+
+            #             assert len(all_train_files) > 10
+            #             train_size = int(len(all_train_files) * 0.95)
+
+            #             train_files = all_train_files[0:train_size]
+            #             test_files = all_train_files[train_size:]
+            #             logging.info("train_files nums: {}".format(len(train_files)))
+            #             logging.info("test_files nums: {}".format(len(test_files)))
+            #             predict_out = self.task_yaml["predict_out"]
+            #             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            #             if self.task_restore_dir is not None:
+            #                 self.predict(all_train_files, remote_save_dir)
+            self.train(all_train_files)
+            self.task_restore_dir = self.save_dir
+            logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
