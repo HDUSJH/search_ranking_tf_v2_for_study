@@ -246,19 +246,18 @@ class BaseFramework:
         else:
             batch_dates = dates_arr
             daily_dates = []
-        end = max(batch_dates)
-        self.get_save_dir(end)
-        for one_date in batch_dates:
-            logging.info("append train_files: {}".format(self.task_yaml["data.path.train"].format(one_date)))
-            train_files.append(self.task_yaml["data.path.train"].format(one_date))
-
-       # logging.info("train_files before: {}".format(train_files))
-        train_files = remove_invalid_dir(train_files)
-        logging.info("train_files : {}".format(train_files))
-        if not train_files:
-            exit(-1)
-        self.train(train_files)
-        # self.daily_train(date_arr=daily_dates)
+       #  end = max(batch_dates)
+       #  self.get_save_dir(end)
+       #  for one_date in batch_dates:
+       #      logging.info("append train_files: {}".format(self.task_yaml["data.path.train"].format(one_date)))
+       #      train_files.append(self.task_yaml["data.path.train"].format(one_date))
+       #
+       # # logging.info("train_files before: {}".format(train_files))
+       #  train_files = remove_invalid_dir(train_files)
+       #  logging.info("train_files : {}".format(train_files))
+       #  if not train_files:
+       #      exit(-1)
+       #  self.train(train_files)
         self.daily_train_pure(date_arr=daily_dates)
 
     def train(self, train_files, is_load_save_dir=False):
@@ -651,6 +650,7 @@ class BaseFramework:
         logging.info("worker output Finished!")
 
     def daily_train_pure(self, date_arr=None):
+        self.warmup_path = None
         if date_arr is None:
             date_arr = self.date_arr
         logging.info("the daily train data : {}".format(date_arr))
