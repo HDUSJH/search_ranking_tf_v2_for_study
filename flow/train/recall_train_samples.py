@@ -333,7 +333,9 @@ def gen_sampled_positive_sample(date, spark_context, base_data_view):
             tb_base.is_clk, 
             tb_base.is_like,
             tb_base.is_addcart, 
-            tb_base.is_order
+            tb_base.is_order,
+            tb_base.rand_data,
+            tb_info.sample_rate
         from
         (
             select 
@@ -381,8 +383,9 @@ def gen_sampled_positive_sample(date, spark_context, base_data_view):
                 )as tb_base
             )as tb_base
         )as tb_info on tb_base.item_id = tb_info.goods_id
-        where tb_base.rand_data <= tb_info.sample_rate
+        
         """.format(dt=date, base_data_view=base_data_view)
+    # where tb_base.rand_data <= tb_info.sample_rate
     print(f'The sql is {sample_rate_sql}')
     return spark_context.sql(sample_rate_sql)
 
@@ -539,7 +542,7 @@ if __name__ == '__main__':
     # 生成正样本
     positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
     positive_sample.createOrReplaceTempView("positive_sample_view")
-    positive_sample.write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
+    positive_sample.repartition(1000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
 
     # 开始拼接 hard negative
     bc_item_hard_neg, bc_props_hard_neg = gen_hard_neg_props(expose_sample_view='expose_data_view', spark_context=sc)
