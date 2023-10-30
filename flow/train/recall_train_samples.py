@@ -1,12 +1,12 @@
-import os
-import sys
+import sys, os
 import warnings
 from itertools import chain
-
+import numpy as np
 import pyspark.sql.functions as F
 from pyspark.sql import SparkSession
 from pyspark.sql.types import StringType, FloatType, IntegerType, MapType, StructField, StructType, ArrayType, BinaryType
 from pyspark.sql.window import Window
+from pyspark.sql.dataframe import DataFrame
 
 warnings.filterwarnings('ignore')
 
@@ -31,7 +31,7 @@ schema_ent = ArrayType(
 
 
 @F.udf(schema_ent)
-def gen_entity_list(req, uid, qry, item, neg_item):
+def gen_entity_list(req, uid, qry, item, neg_item, global_neg_item, global_neg_item_2):
     """
 
     召回侧工程的映射关系见：http://gitlab.tools.vipshop.com/tesseract/merger/-/blob/master/merger/comm/internal_define.h#L278
@@ -79,6 +79,16 @@ def gen_entity_list(req, uid, qry, item, neg_item):
         x.append((neg_item, 12, None))
         x.append((neg_item, 13, None))
 
+    if global_neg_item is not None and str(global_neg_item) != '':
+        x.append((global_neg_item, 15, None))
+        x.append((global_neg_item, 16, None))
+        x.append((global_neg_item, 17, None))
+
+    if global_neg_item_2 is not None and str(global_neg_item_2) != '':
+        x.append((global_neg_item_2, 15, None))
+        x.append((global_neg_item_2, 16, None))
+        x.append((global_neg_item_2, 17, None))
+
     return x
 
 
@@ -87,7 +97,7 @@ def gen_dummy_extra():
     return {"dummy": "1"}
 
 
-def get_pos_sample(df_imp, sc):
+def get_pos_clk(df_imp, sc):
     # 1.取点击数据并过滤低频query
     df_imp.registerTempTable("tmp_tab_df_imp")
     sql_1 = \
@@ -96,9 +106,9 @@ def get_pos_sample(df_imp, sc):
         from
         (
             select 
-                request_id, mid, user_id, item_id, search_query, is_addcart, is_order 
+                request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order 
             from tmp_tab_df_imp 
-            where is_addcart > 0 and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
+            where is_clk > 0 and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
         ) a
         join
         (
@@ -112,15 +122,18 @@ def get_pos_sample(df_imp, sc):
         on a.search_query = b.search_query
         """.format(k=DROP_LOW_FREQ_QRY)
     df_res = sc.sql(sql_1)
-    print("[DEBUG] get_pos_sample, cnt df_res: {}".format(df_res.count()))
+    print("[DEBUG] get_pos_clk, cnt df_res: {}".format(df_res.count()))
 
     return df_res
 
 
-def get_neg_sample(df_pos_sample, df_imp, sc):
+def get_neg_of_clk(df_clk, df_imp, sc, dt):
     # 点击正样本, 从同mid+search_query下进行负采样 (当天用户同query所有曝光未点击商品)
 
-    df_pos = df_pos_sample.withColumn("row_num", F.row_number().over(Window.partitionBy("mid", "search_query").orderBy(F.lit(1))))
+    df_pos = df_clk.withColumn("row_num",
+                               F.row_number().over(Window.partitionBy("mid", "search_query").orderBy(F.lit(1)))
+                               )
+    # print("[DEBUG] get_neg_of_clk_only, cnt#0 df_pos: {}".format(df_pos.count()))
 
     sql_1 = \
         """
@@ -130,7 +143,7 @@ def get_neg_sample(df_pos_sample, df_imp, sc):
         (
             select mid, search_query, item_id 
             from tmp_tab_df_imp 
-            where is_addcart = 0 
+            where is_clk = 0 
         ) a
         join
         (
@@ -142,8 +155,7 @@ def get_neg_sample(df_pos_sample, df_imp, sc):
         (
             select 
                 distinct mid, search_query, item_id 
-            from tmp_tab_df_imp 
-            where is_addcart > 0
+            from tmp_tab_df_imp where is_clk > 0
         ) c on a.mid = c.mid and a.search_query = c.search_query and a.item_id = c.item_id
         where c.item_id is null
         """
@@ -151,6 +163,7 @@ def get_neg_sample(df_pos_sample, df_imp, sc):
     df_pos.registerTempTable("tmp_tab_df_pos")
     df_imp.registerTempTable("tmp_tab_df_imp")
     df_neg_cand = sc.sql(sql_1)
+    # print("[DEBUG] get_neg_of_clk_only, cnt#1 df_neg_cand: {}".format(df_neg_cand.count()))
 
     sql_2 = \
         """
@@ -175,12 +188,12 @@ def get_neg_sample(df_pos_sample, df_imp, sc):
     sql_3 = \
         """
         select
-            a.request_id, a.mid, a.user_id, a.item_id, a.search_query, a.is_addcart, a.is_order,
+            a.request_id, a.mid, a.user_id, a.item_id, a.search_query, a.is_clk, a.is_like, a.is_addcart, a.is_order,
             b.item_id as neg_item_id
         from
         (
             select
-                request_id, mid, user_id, item_id, search_query, is_addcart, is_order, row_num
+                request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order, row_num
             from tmp_tab_df_pos
         ) a
         join
@@ -197,28 +210,103 @@ def get_neg_sample(df_pos_sample, df_imp, sc):
     df_neg_cand.registerTempTable("tmp_tab_df_neg_cand")
 
     df_res = sc.sql(sql_3)
-    print("[DEBUG] get_neg_sample, cnt df_res: {}".format(df_res.count()))
+    print("[DEBUG] get_neg_of_clk_only, cnt df_res: {}".format(df_res.count()))
 
     return df_res
 
 
-########################################################################
-if __name__ == '__main__':
+def get_global_neg_sample(df_res, sc, dt):
+    # 取出现有的数据
+    df_res.createOrReplaceTempView("current_neg")
+    sql_global_1 = """
+        select 
+            request_id, 
+            mid, 
+            user_id, 
+            item_id, 
+            search_query, 
+            is_addcart, 
+            is_order,
+            neg_item_id,
+            global_neg_item,
+            global_neg_item_2
+        from
+        (
+            select 
+                request_id, 
+                mid, 
+                user_id, 
+                item_id, 
+                search_query, 
+                is_addcart, 
+                is_order,
+                neg_item_id,
+                cast(rand() * 5000000 as int) as rank_index
+            from current_neg
+        )as tb_base
+        left join
+        (  
+            select 
+                goods_id as global_neg_item,
+                row_number() over(order by rand()) as rank_index
+            from vip_searecap_sea.ads_search_item_statistic_smooth
+            where dt = '{dt}'
+        )as tb_info on tb_base.rank_index = tb_info.rank_index
+        left join
+        (
+            select 
+                goods_id as global_neg_item_2,
+                row_number() over(order by rand()) as rank_index
+            from vip_searecap_sea.ads_search_item_statistic_smooth
+            where dt = '{dt}' and order_pv_30d > 0 and cart_pv_30d > 0
+        )as tb_info_2 on tb_base.rank_index = tb_info_2.rank_index
+    """.format(dt=dt)
+    return sc.sql(sql_global_1)
 
-    os.environ['HADOOP_USER_NAME'] = 'hdfs'
-    sc = SparkSession.builder.appName("Search-Recall-UQI").enableHiveSupport().getOrCreate()
 
-    dt = sys.argv[2]  # 外部传入的日期参数
+def gen_negtive_sample_rate(date, spark_context: SparkSession):
+    sample_rate_sql = """        
+        select 
+            goods_id,
+            click_uv_rate
+        from
+        (
+            select 
+                goods_id,
+                power(click_uv, 0.75)/(sum(power(click_uv, 0.75)) over() + 0.0) as click_uv_rate
+            from 
+            (
+                select 
+                    goods_id,
+                    if(sum(click_uv) = 0, 1, sum(click_uv)) as click_uv
+                from vip_searecap_sea.ads_search_item_daily_statistic
+                where dt = '{dt}'
+                group by goods_id
+            )as tb_base
+        )as tb_base
+        """.format(dt=date)
+    sample_rate_data = spark_context.sql(sample_rate_sql)
+    sample_map = sample_rate_data.rdd.map(lambda x: (x[0], x[1])).collectAsMap()
 
-    DROP_LOW_FREQ_QRY = 3
-    sql_get_imp = \
-        """
+    items = np.array(list(sample_map.keys()))
+    props = np.array([sample_map[item] for item in items])
+
+    bc_items = spark_context.sparkContext.broadcast(items)
+    bc_props = spark_context.sparkContext.broadcast(props)
+    return bc_items, bc_props
+
+
+def gen_expose_data(date, spark_context):
+    print("[LOG] Start generate base expose data...")
+    expose_data = """
             select
                 request_id,
                 user_mid as mid, 
                 user_id, 
                 goods_id  as item_id, 
                 search_query, 
+                is_clk, 
+                1 as is_like,
                 is_spu_addcart as is_addcart, 
                 is_spu_order as is_order
             from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
@@ -228,34 +316,280 @@ if __name__ == '__main__':
                 and search_query is not null and search_query <> ''
                 and request_id is not null
                 and length(search_query) <= 66
-        """.format(dt=dt)
+        """.format(dt=date)
+    print(f"[LOG] The sql is {expose_data}")
+    return spark_context.sql(expose_data)
 
-    df_imp = sc.sql(sql_get_imp)
-    df_imp.cache()
 
-    df_pos_sample = get_pos_sample(df_imp, sc)
-    df_res = get_neg_sample(df_pos_sample, df_imp, sc)
+def gen_sampled_positive_sample(date, spark_context, base_data_view):
+    print(f'Start gen_sampled_positive_sample...')
+    sample_rate_sql = """
+        select 
+            tb_base.request_id,
+            tb_base.mid, 
+            tb_base.user_id, 
+            tb_base.item_id, 
+            tb_base.search_query, 
+            tb_base.is_clk, 
+            tb_base.is_like,
+            tb_base.is_addcart, 
+            tb_base.is_order
+        from
+        (
+            select 
+                request_id,
+                mid, 
+                user_id, 
+                item_id, 
+                search_query, 
+                is_clk, 
+                is_like,
+                is_addcart, 
+                is_order,
+                rand() as rand_data
+            from {base_data_view}
+            where is_clk = 1
+        )as tb_base
+        inner join
+        (
+            select 
+                search_query 
+            from {base_data_view} 
+            where search_query is not null and search_query <> ''
+            group by search_query 
+            having count(*) > 3
+        ) as tb_filter on tb_base.search_query = tb_filter.search_query
+        left join
+        (
+            select 
+                goods_id,
+                (sqrt(click_pv_rate/0.00001) + 1) * 0.00001/click_pv_rate as sample_rate
+            from
+            (
+                select 
+                    goods_id,
+                    click_pv,
+                    click_pv/(sum(click_pv) over() + 0.0) as click_pv_rate
+                from 
+                (
+                    select 
+                        goods_id,
+                        if(sum(click_pv) = 0, 1, sum(click_pv)) as click_pv
+                    from vip_searecap_sea.ads_search_item_daily_statistic
+                    where dt = '{dt}'
+                    group by goods_id
+                )as tb_base
+            )as tb_base
+        )as tb_info on tb_base.item_id = tb_info.goods_id
+        where tb_base.rand_data <= tb_info.sample_rate
+        """.format(dt=date, base_data_view=base_data_view)
+    print(f'The sql is {sample_rate_sql}')
+    return spark_context.sql(sample_rate_sql)
 
-    df_imp.unpersist()
 
-    # entity orc
-    col_req = df_res["request_id"]
-    col_mid = df_res["mid"]
-    col_uid = df_res["user_id"]
-    col_iid = df_res["item_id"]
-    col_niid = df_res["neg_item_id"]
-    col_qry = df_res["search_query"]
+def gen_hard_neg_props(expose_sample_view, spark_context: SparkSession):
+    print(f'Start gen_hard_neg_props...')
+    hard_neg_prop_sql = """
+        select 
+            item_id,
+            power(uv, 0.75)/(sum(power(uv, 0.75)) over() + 0.0) as rate
+        from 
+        (
+            select 
+                item_id, 
+                count(distinct mid) as uv
+            from {expose_sample_view}
+            where is_clk = 1
+            group by item_id
+        )as tb_base
+    """.format(expose_sample_view=expose_sample_view)
+    hard_neg_props_data = spark_context.sql(hard_neg_prop_sql)
+    hard_neg_props_map = hard_neg_props_data.rdd.map(lambda x: (x[0], x[1])).collectAsMap()
 
-    col_label = F.create_map(list(chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in df_res.columns if "is_" in name)))).alias("label")
+    items = np.array(list(hard_neg_props_map.keys()))
+    props = np.array([hard_neg_props_map[item] for item in items])
 
-    col_logid = join_logid(col_req, col_mid, col_qry, col_iid, col_niid).alias("logid")
-    col_ent_lst = gen_entity_list(col_req, col_uid, col_qry, col_iid, col_niid).alias('entities')
-    col_extra = gen_dummy_extra().alias("extra")
+    bc_items = spark_context.sparkContext.broadcast(items)
+    bc_props = spark_context.sparkContext.broadcast(props)
+    return bc_items, bc_props
 
-    df_res = df_res.select(col_logid, col_ent_lst, col_label, col_extra)
-    # v20231001.0 的版本使用了心的imp表
-    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231009/{dt}/".format(dt=dt)
-    df_res.repartition(500).write.format("orc").mode("overwrite").save(save_path)
+
+
+def add_neg_sample(bc_items, bc_props, current):
+    print(f'Start add_neg_sample...')
+    items = bc_items.value
+    props = bc_props.value
+    ans = set()
+    max_try = 10000
+    try_time = 0
+    while True:
+        try_time += 1
+        rand_items = int(np.random.choice(a=items, size=1, p=props)[0])
+        if rand_items == current or rand_items in ans:
+            continue
+        else:
+            ans.add(rand_items)
+
+        # 如果找不到不同的商品，就随机选择两个
+        if try_time == max_try:
+            if len(ans) == 0:
+                a = int(np.random.choice(a=items, size=1, p=props)[0])
+                b = int(np.random.choice(a=items, size=1, p=props)[0])
+                return [a, b]
+            elif len(ans) == 1:
+                ans.add(int(np.random.choice(a=items, size=1, p=props)[0]))
+                return list(ans)
+            else:
+                return list(ans)
+
+        if len(ans) == 2:
+            return list(ans)
+
+
+def add_hard_neg(positive_sample_view, bc_item, bc_props, spark_context: SparkSession):
+    print(f'Start add_hard_neg...')
+    positive_sql = """
+        select 
+            request_id,
+            mid, 
+            user_id, 
+            item_id, 
+            search_query, 
+            is_clk, 
+            is_like,
+            is_addcart, 
+            is_order
+        from {positive_sample_view}
+    """.format(positive_sample_view=positive_sample_view)
+    positive_data = spark_context.sql(positive_sql)
+    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query', 'is_clk', 'is_like', 'is_addcart', 'is_order', 'hard_neg_1', 'hard_neg_2']
+    positive_data = positive_data.rdd.map(
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], add_neg_sample(bc_item, bc_props, x.item_id))
+    ).map(
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9][0], x[9][1])
+    ).toDF(cols)
+    return positive_data
+
+
+def gen_easy_neg_prop(date, spark_context: SparkSession):
+    print(f'Start gen_easy_neg_prop...')
+    sample_rate_sql = """        
+        select 
+            goods_id,
+            power(click_uv, 0.75)/(sum(power(click_uv, 0.75)) over() + 0.0) as rate
+        from 
+        (
+            select 
+                goods_id,
+                if(sum(click_uv) = 0, 1, sum(click_uv)) as click_uv
+            from vip_searecap_sea.ads_search_item_daily_statistic
+            where dt = '{dt}'
+            group by goods_id
+        )as tb_base
+        """.format(dt=date)
+    sample_rate_data = spark_context.sql(sample_rate_sql)
+    sample_map = sample_rate_data.rdd.map(lambda x: (x[0], x[1])).collectAsMap()
+
+    items = np.array(list(sample_map.keys()))
+    props = np.array([sample_map[item] for item in items])
+
+    bc_items = spark_context.sparkContext.broadcast(items)
+    bc_props = spark_context.sparkContext.broadcast(props)
+    return bc_items, bc_props
+
+def add_easy_neg(base_data_view, bc_item, bc_props, spark_context:SparkSession):
+    print(f'Start add_easy_neg...')
+    base_data_sql = """
+        select 
+            request_id,
+            mid, 
+            user_id, 
+            item_id, 
+            search_query, 
+            is_clk, 
+            is_like,
+            is_addcart, 
+            is_order,
+            hard_neg_1,
+            hard_neg_2
+        from {base_data_view}
+    """.format(base_data_view=base_data_view)
+    base_data = spark_context.sql(base_data_sql)
+    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query', 'is_clk', 'is_like', 'is_addcart', 'is_order', 'hard_neg_1', 'hard_neg_2', 'easy_neg_1', 'easy_neg_2']
+    base_data = base_data.rdd.map(
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], add_neg_sample(bc_item, bc_props, x.item_id))
+    ).map(
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11][0], x[11][1])
+    ).toDF(cols)
+    return base_data
+
+
+
+
+if __name__ == '__main__':
+
+    os.environ['HADOOP_USER_NAME'] = 'hdfs'
+    sc = SparkSession.builder.appName("Search-Recall-UQI-Heat-Beat").enableHiveSupport().getOrCreate()
+
+    dt = sys.argv[2]  # 外部传入的日期参数
+
+    expose_data = gen_expose_data(date=dt, spark_context=sc)  # 产出基本的数据集合
+    expose_data.createOrReplaceTempView("expose_data_view")
+
+    # 生成正样本
+    positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
+    positive_sample.createOrReplaceTempView("positive_sample_view")
+    positive_sample.write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
+
+    # 开始拼接 hard negative
+    bc_item_hard_neg, bc_props_hard_neg = gen_hard_neg_props(expose_sample_view='expose_data_view', spark_context=sc)
+    sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view', bc_item=bc_item_hard_neg, bc_props=bc_props_hard_neg, spark_context=sc)
+    sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
+    sample_with_hard_neg.write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample_with_hard_neg")
+
+    # 开始生成热门打压的负样本并进行 全局负采样
+    bc_item_easy_neg, bc_props_easy_neg = gen_easy_neg_prop(date=dt, spark_context=sc)
+    sample = add_easy_neg(base_data_view='sample_with_hard_neg_view', bc_item=bc_item_easy_neg, bc_props=bc_props_easy_neg, spark_context=sc)
+    sample.write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample")
+
+
+
+
+
+
+
+    # # 计算商品的采样概率
+    # bc_items, bc_props = gen_negtive_sample_rate(date=dt, spark_context=sc)
+    #
+    # # 正样本进行热门商品打压
+    # item_positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data=expose_data, bc_items=bc_items, bc_props=bc_props)
+    #
+    # expose_data.unpersist()
+    #
+    # # entity orc
+    # col_req = item_positive_sample["request_id"]
+    # col_mid = item_positive_sample["mid"]
+    # col_uid = item_positive_sample["user_id"]
+    # col_iid = item_positive_sample["item_id"]
+    # col_niid = item_positive_sample["neg_item_id"]
+    # col_qry = item_positive_sample["search_query"]
+    # col_global_neg_item = item_positive_sample["global_neg_item"]
+    # col_global_neg_item_2 = item_positive_sample["global_neg_item_2"]
+    #
+    # col_label = F.create_map(
+    #     list(
+    #         chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in df_res.columns if "is_" in name))
+    #     )
+    # ).alias("label")
+    #
+    # col_logid = join_logid(col_req, col_mid, col_qry, col_iid, col_niid).alias("logid")
+    # col_ent_lst = gen_entity_list(col_req, col_uid, col_qry, col_iid, col_niid, col_global_neg_item, col_global_neg_item_2).alias('entities')
+    # col_extra = gen_dummy_extra().alias("extra")
+    #
+    # df_res = df_res.select(col_logid, col_ent_lst, col_label, col_extra)
+    # # v20231001.0 的版本使用了心的imp表
+    # save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231001_1_global/{dt}/".format(dt=dt)
+    # df_res.repartition(500).write.format("orc").mode("overwrite").save(save_path)
     try:
         sc.stop()
     except:
