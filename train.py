@@ -45,7 +45,6 @@ def recall_pair(fe_name) -> FeatureExtract:
     easy_ext_neg_2 = IESchema.entity_of(entity_type=28, level=1)
     easy_statistic_neg_2 = SearchItemStaSchema.entity_of(entity_type=29, level=1)
 
-
     create_user_features(usr, urt, qp, fe)
     create_query_features(qp, qe, fe)
     create_item_features(item, item_ext, item_statistic, fe)
