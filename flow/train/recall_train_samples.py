@@ -371,6 +371,7 @@ if __name__ == '__main__':
     # 开始生成热门打压的负样本，并进行全局负样本拼接
     easy_neg_list, easy_neg_size = gen_easy_neg(date=dt, spark_context=sc)
     sample = add_easy_neg(base_data_view='sample_with_hard_neg_view', neg_list=easy_neg_list, neg_size=easy_neg_size, spark_context=sc)
+    sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_recall_sample_{dt}")
 
     # 开始生成ORC
     col_req = sample["request_id"]
