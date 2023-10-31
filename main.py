@@ -64,6 +64,14 @@ def features_importance(running_config):
     frameworker = BaseFramework(running_config)
     frameworker.features_importance()
 
+'''
+函数功能：快速生产每一天的train文件
+'''
+def daily_train_pure(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.daily_train_pure()
+
 def get_conf_parser(args):
     running_config = ConfParser(args)
     return running_config
@@ -99,6 +107,9 @@ def main():
         elif step == "features_importance":
             logging.info("begin features_importance steps")
             features_importance(running_config)
+        elif step == "daily_train_pure":
+            logging.info("begin daily_train_pure steps")
+            daily_train_pure(running_config)
         else:
             raise ValueError("not supported step types")
     end_time = time.time()
