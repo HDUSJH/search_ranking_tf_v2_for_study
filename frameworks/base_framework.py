@@ -440,8 +440,11 @@ class BaseFramework:
 
     def export_model(self):
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
-        export_dir = self.saved_model_path.format(task=self.args.task_name, dthm=self.save_dthm,
-                                                  version=str(int(time.time())))
+
+        if self.args.dt != '':
+            self.get_save_dir(self.args.dt)
+            export_dir = self.saved_model_path.format(serving_name=self.args.ps_name, dthm=self.args.dt)
+
         logging.info("export: self.save_dir=" + str(self.save_dir))
         estimator.export_saved_model(
             lambda: dataset_utils.input_fn_serving(self.conf_parser),
@@ -451,10 +454,15 @@ class BaseFramework:
             use_local_ps=False
         )
         if ts.is_chief():
-            if self.args.ps_name != "":
-                self.deploy2reshard_speed(export_dir)
+            # if self.args.ps_name != "":
+            #     logging.info("begin deploy reshard.")
+            #     deploy_dthm = self.start_date.strftime("%Y%m%d")+'_'+self.end_date.strftime("%Y%m%d")
+            #     self.deploy2reshard_speed(export_dir=export_dir, deploy_dthm=deploy_dthm)
+
             if self.args.thor_name != "":
+                logging.info("begin deploy thor.")
                 self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+
 
     def clean_ckp(self, reserve_days=20, reserve_months=3):
         model_path = self.checkpoint_path.format(task=self.args.task_name, dthm="")
