@@ -308,13 +308,14 @@ def model_fn(features, mode, params):
                 logging.info(f"{tower} task use esmm")
 
     ##################################################### 创意的逻辑 #####################################################
-    labels_ctr = tf.reshape(features["is_clk"], shape=[-1], name="labels_ctr")
-    labels_spu_car = tf.reshape(features["is_spu_addcart"], shape=[-1], name="labels_spu_car")
-    labels_spu_cvr = tf.reshape(features["is_spu_order"], shape=[-1], name="labels_spu_cvr")
+    if mode != "serving":
+        labels_ctr = tf.reshape(features["is_clk"], shape=[-1], name="labels_ctr")
+        labels_spu_car = tf.reshape(features["is_spu_addcart"], shape=[-1], name="labels_spu_car")
+        labels_spu_cvr = tf.reshape(features["is_spu_order"], shape=[-1], name="labels_spu_cvr")
 
-    tower2label["img_ctr"] = labels_ctr
-    tower2label["img_car"] = labels_spu_car
-    tower2label["img_cvr"] = labels_spu_cvr
+        tower2label["img_ctr"] = labels_ctr
+        tower2label["img_car"] = labels_spu_car
+        tower2label["img_cvr"] = labels_spu_cvr
 
     logging.info("############## tower2sample_pred_esmm is {}".format(tower2sample_pred_esmm))
 
