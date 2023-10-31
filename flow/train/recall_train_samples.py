@@ -7,6 +7,7 @@ from pyspark.sql import SparkSession
 from pyspark.sql.types import StringType, FloatType, IntegerType, MapType, StructField, StructType, ArrayType, BinaryType
 from pyspark.sql.window import Window
 from pyspark.sql.dataframe import DataFrame
+import random
 
 warnings.filterwarnings('ignore')
 
@@ -390,7 +391,7 @@ def gen_sampled_positive_sample(date, spark_context, base_data_view):
     return spark_context.sql(sample_rate_sql)
 
 
-def gen_hard_neg_props(expose_sample_view, spark_context: SparkSession):
+def gen_hard_neg(expose_sample_view, spark_context: SparkSession):
     print(f'Start gen_hard_neg_props...')
     hard_neg_prop_sql = """
         select 
@@ -412,44 +413,47 @@ def gen_hard_neg_props(expose_sample_view, spark_context: SparkSession):
     items = np.array(list(hard_neg_props_map.keys()))
     props = np.array([hard_neg_props_map[item] for item in items])
 
-    bc_items = spark_context.sparkContext.broadcast(items)
-    bc_props = spark_context.sparkContext.broadcast(props)
-    return bc_items, bc_props
+    positive_count = gen_positive_count(expose_sample_view='expose_sample_view', sc=sc)
+    bc_neg_list = sc.sparkContext.broadcast(np.random.choice(a=items, size=positive_count * 5, p=props))
+    bc_neg_size = sc.sparkContext.broadcast(positive_count * 5)
+    return bc_neg_list, bc_neg_size
 
 
+def gen_positive_count(expose_sample_view, sc: SparkSession):
+    sample_count_sql = """
+        select 
+            item_id
+        from {expose_sample_view}
+        where is_clk = 1
+    """.format(expose_sample_view=expose_sample_view)
+    return sc.sql(sample_count_sql).count()
 
-def add_neg_sample(bc_items, bc_props, current):
-    print(f'Start add_neg_sample...')
-    items = bc_items.value
-    props = bc_props.value
-    ans = set()
-    max_try = 10000
+
+def add_neg_sample(sampled_list, sampled_size, current):
+    _sampled_list = sampled_list.value
+    _sampled_size = sampled_size.value
+    max_try = 1000
     try_time = 0
+    ans = set()
     while True:
         try_time += 1
-        rand_items = int(np.random.choice(a=items, size=1, p=props)[0])
-        if rand_items == current or rand_items in ans:
-            continue
-        else:
-            ans.add(rand_items)
+        # 不能陷入死循环，给出一个跳出的保护逻辑
+        if try_time >= max_try:
+            for _ in range(3 - len(ans)):
+                ans.add(_sampled_list[random.randint(0, _sampled_size)])
+            return list(ans)
 
-        # 如果找不到不同的商品，就随机选择两个
-        if try_time == max_try:
-            if len(ans) == 0:
-                a = int(np.random.choice(a=items, size=1, p=props)[0])
-                b = int(np.random.choice(a=items, size=1, p=props)[0])
-                return [a, b]
-            elif len(ans) == 1:
-                ans.add(int(np.random.choice(a=items, size=1, p=props)[0]))
-                return list(ans)
+        sampled_item = _sampled_list[random.randint(0, _sampled_size)]
+        if len(ans) < 3:
+            if sampled_item == current or sampled_item in ans:
+                continue
             else:
-                return list(ans)
-
-        if len(ans) == 2:
+                ans.add(sampled_item)
+        else:
             return list(ans)
 
 
-def add_hard_neg(positive_sample_view, bc_item, bc_props, spark_context: SparkSession):
+def add_hard_neg(positive_sample_view, neg_list, neg_size, sc: SparkSession):
     print(f'Start add_hard_neg...')
     positive_sql = """
         select 
@@ -464,17 +468,19 @@ def add_hard_neg(positive_sample_view, bc_item, bc_props, spark_context: SparkSe
             is_order
         from {positive_sample_view}
     """.format(positive_sample_view=positive_sample_view)
-    positive_data = spark_context.sql(positive_sql)
-    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query', 'is_clk', 'is_like', 'is_addcart', 'is_order', 'hard_neg_1', 'hard_neg_2']
-    positive_data = positive_data.rdd.map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], add_neg_sample(bc_item, bc_props, x.item_id))
+    positive_data = sc.sql(positive_sql)
+    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query',
+            'is_clk', 'is_like', 'is_addcart', 'is_order',
+            'hard_neg_1', 'hard_neg_2', 'hard_neg_3']
+    positive_data = positive_data.repartition(2500).rdd.map(
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], add_neg_sample(neg_list, neg_size, x.item_id))
     ).map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9][0], x[9][1])
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9][0], x[9][1], x[9][2])
     ).toDF(cols)
     return positive_data
 
 
-def gen_easy_neg_prop(date, spark_context: SparkSession):
+def gen_easy_neg(date, spark_context: SparkSession):
     print(f'Start gen_easy_neg_prop...')
     sample_rate_sql = """        
         select 
@@ -492,15 +498,17 @@ def gen_easy_neg_prop(date, spark_context: SparkSession):
         """.format(dt=date)
     sample_rate_data = spark_context.sql(sample_rate_sql)
     sample_map = sample_rate_data.rdd.map(lambda x: (x[0], x[1])).collectAsMap()
+    neg_item_count = sample_rate_data.count()
 
     items = np.array(list(sample_map.keys()))
     props = np.array([sample_map[item] for item in items])
 
-    bc_items = spark_context.sparkContext.broadcast(items)
-    bc_props = spark_context.sparkContext.broadcast(props)
-    return bc_items, bc_props
+    bc_list = sc.sparkContext.broadcast(np.random.choice(a=items, size=neg_item_count * 5, p=props))
+    bc_size = sc.sparkContext.broadcast(neg_item_count * 5)
+    return bc_list, bc_size
 
-def add_easy_neg(base_data_view, bc_item, bc_props, spark_context:SparkSession):
+
+def add_easy_neg(base_data_view, neg_list, neg_size, spark_context: SparkSession):
     print(f'Start add_easy_neg...')
     base_data_sql = """
         select 
@@ -518,15 +526,15 @@ def add_easy_neg(base_data_view, bc_item, bc_props, spark_context:SparkSession):
         from {base_data_view}
     """.format(base_data_view=base_data_view)
     base_data = spark_context.sql(base_data_sql)
-    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query', 'is_clk', 'is_like', 'is_addcart', 'is_order', 'hard_neg_1', 'hard_neg_2', 'easy_neg_1', 'easy_neg_2']
-    base_data = base_data.rdd.map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], add_neg_sample(bc_item, bc_props, x.item_id))
+    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query',
+            'is_clk', 'is_like', 'is_addcart', 'is_order',
+            'hard_neg_1', 'hard_neg_2', 'hard_neg_3','easy_neg_1', 'easy_neg_2', 'easy_neg_3']
+    base_data = base_data.repartition(2500).rdd.map(
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], add_neg_sample(neg_list, neg_size, x.item_id))
     ).map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11][0], x[11][1])
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12][0], x[12][1], x[12][2])
     ).toDF(cols)
     return base_data
-
-
 
 
 if __name__ == '__main__':
@@ -542,26 +550,20 @@ if __name__ == '__main__':
     # 生成正样本
     positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
     positive_sample.createOrReplaceTempView("positive_sample_view")
-    positive_sample.repartition(1000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
+    positive_sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
 
     # 开始拼接 hard negative
-    bc_item_hard_neg, bc_props_hard_neg = gen_hard_neg_props(expose_sample_view='expose_data_view', spark_context=sc)
-    sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view', bc_item=bc_item_hard_neg, bc_props=bc_props_hard_neg, spark_context=sc)
+    hard_neg_list, hard_neg_size = gen_hard_neg(expose_sample_view='expose_data_view', spark_context=sc)
+    sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view',neg_list=hard_neg_list,neg_size=hard_neg_size,sc=sc)
     sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
     sample_with_hard_neg.write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample_with_hard_neg")
 
     # 开始生成热门打压的负样本并进行 全局负采样
-    bc_item_easy_neg, bc_props_easy_neg = gen_easy_neg_prop(date=dt, spark_context=sc)
-    sample = add_easy_neg(base_data_view='sample_with_hard_neg_view', bc_item=bc_item_easy_neg, bc_props=bc_props_easy_neg, spark_context=sc)
+    easy_neg_list, easy_neg_size = gen_easy_neg(date=dt, spark_context=sc)
+    sample = add_easy_neg(base_data_view='sample_with_hard_neg_view', neg_list=easy_neg_list, neg_size=easy_neg_size, spark_context=sc)
     sample.write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample")
 
-
-
-
-
-
-
-    # # 计算商品的采样概率
+    # # 计算商品的采样概率  easy_neg_list, easy_neg_size
     # bc_items, bc_props = gen_negtive_sample_rate(date=dt, spark_context=sc)
     #
     # # 正样本进行热门商品打压
