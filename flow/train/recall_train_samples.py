@@ -356,26 +356,20 @@ if __name__ == '__main__':
 
     dt = sys.argv[2]  # 外部传入的日期参数
 
-    # expose_data = gen_expose_data(date=dt, spark_context=sc)  # 产出基本的数据集合
-    # expose_data.createOrReplaceTempView("expose_data_view")
-    #
-    # # 生成正样本
-    # positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
-    # positive_sample.createOrReplaceTempView("positive_sample_view")
-    # positive_sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
-    #
-    # # 开始生成有热门打压的hard负样本，并拼接 hard negative的拼接
-    # hard_neg_list, hard_neg_size = gen_hard_neg(expose_sample_view='expose_data_view', spark_context=sc)
-    # sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view', neg_list=hard_neg_list, neg_size=hard_neg_size, sc=sc)
-    # sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
-    # sample_with_hard_neg.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample_with_hard_neg")
+    expose_data = gen_expose_data(date=dt, spark_context=sc)  # 产出基本的数据集合
+    expose_data.createOrReplaceTempView("expose_data_view")
 
-    sql = """
-        select *
-        from temp_vip_searecap_sea.leo_check_sample_with_hard_neg
-    """
-    df = sc.sql(sql)
-    df.createOrReplaceTempView("sample_with_hard_neg_view")
+    # 生成正样本
+    positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
+    positive_sample.createOrReplaceTempView("positive_sample_view")
+    positive_sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
+
+    # 开始生成有热门打压的hard负样本，并拼接 hard negative的拼接
+    hard_neg_list, hard_neg_size = gen_hard_neg(expose_sample_view='expose_data_view', spark_context=sc)
+    sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view', neg_list=hard_neg_list, neg_size=hard_neg_size, sc=sc)
+    sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
+    sample_with_hard_neg.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample_with_hard_neg")
+
     # 开始生成热门打压的负样本，并进行全局负样本拼接
     easy_neg_list, easy_neg_size = gen_easy_neg(date=dt, spark_context=sc)
     sample = add_easy_neg(base_data_view='sample_with_hard_neg_view', neg_list=easy_neg_list, neg_size=easy_neg_size, spark_context=sc)
