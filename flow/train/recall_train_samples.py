@@ -1,26 +1,15 @@
-import sys, os
+import os
+import random
+import sys
 import warnings
 from itertools import chain
+
 import numpy as np
 import pyspark.sql.functions as F
 from pyspark.sql import SparkSession
-from pyspark.sql.types import StringType, FloatType, IntegerType, MapType, StructField, StructType, ArrayType, BinaryType
-from pyspark.sql.window import Window
-from pyspark.sql.dataframe import DataFrame
-import random
+from pyspark.sql.types import StringType, FloatType, IntegerType, StructField, StructType, ArrayType, BinaryType
 
 warnings.filterwarnings('ignore')
-
-
-@F.udf(StringType())
-def join_logid(req, mid, qry, item, neg_item):
-    req = str(req) if req is not None else "0"
-    mid = str(mid) if mid is not None else "0"
-    qry = str(qry) if qry is not None else "0"
-    item = str(item) if item is not None else "0"
-    neg_item = str(neg_item) if neg_item is not None else "0"
-    return "_".join([req, mid, qry, item, neg_item])
-
 
 schema_ent = ArrayType(
     StructType([
@@ -29,272 +18,6 @@ schema_ent = ArrayType(
         StructField("value", BinaryType(), True)
     ])
 )
-
-
-@F.udf(schema_ent)
-def gen_entity_list(req, uid, qry, item, neg_item, global_neg_item, global_neg_item_2):
-    """
-
-    召回侧工程的映射关系见：http://gitlab.tools.vipshop.com/tesseract/merger/-/blob/master/merger/comm/internal_define.h#L278
-    具体的枚举值如下
-    enum SearchRecallEntityType {      // 描述|id类型|是否有value|level|字段填充
-      kSearchRecallEntityContext = 1,  // 上下文 | requestid| 有|0|other    //////////暂时不用
-      kSearchRecallEntityQuery = 3,    // 搜索词 | query | 无| 0| memory
-      kSearchRecallEntityUser = 4,     // 用户   |uid   |无 |0  |redis    /////////暂时不用
-      kSearchRecallEntityQp = 5,       // 搜索词分词| log_id(request_id)| 无|0| memory
-      kSearchRecallEntityUserRT = 6,   // 搜索词分词| query| 无|0| memory
-    };
-    注意：由于召回双塔建模的特殊性，商品侧线上的typeid没有定义，因此，商品侧特征的typeId可以自由定义
-
-    :param req: 请求ID
-    :param uid: 用户ID(注意不是mid)
-    :param qry: 搜索词query
-    :param item: 商品ID
-    :param neg_item: 负样本商品ID
-    :return: 返回一个数组，保存了特征和ID的映射关系
-    """
-
-    x = []
-
-    if req is not None and req != '':
-        x.append((req, 1, None))  # context
-        x.append((req, 5, None))  # QP
-        x.append((req, 6, None))  # userRT
-
-    if qry is not None and qry != "":
-        x.append((qry, 3, None))  # QueryExtra
-        x.append((qry, 7, None))  # QueryFeedbackV2
-
-    if uid is not None and int(uid) > 0:
-        x.append((uid, 4, None))  # user
-
-    # 上面的id均按照merger的定义来配置，接下来的item特征，可以自定义
-    if item is not None and str(item) != '':
-        x.append((item, 8, None))  # Item(pos)
-        x.append((item, 9, None))  # ItemExtra(pos)
-        x.append((item, 10, None))  # 新增的item特征 by leo04.zhang
-
-    # 负样本的特征同上述的正样本特征
-    if neg_item is not None and str(neg_item) != '':
-        x.append((neg_item, 11, None))
-        x.append((neg_item, 12, None))
-        x.append((neg_item, 13, None))
-
-    if global_neg_item is not None and str(global_neg_item) != '':
-        x.append((global_neg_item, 15, None))
-        x.append((global_neg_item, 16, None))
-        x.append((global_neg_item, 17, None))
-
-    if global_neg_item_2 is not None and str(global_neg_item_2) != '':
-        x.append((global_neg_item_2, 15, None))
-        x.append((global_neg_item_2, 16, None))
-        x.append((global_neg_item_2, 17, None))
-
-    return x
-
-
-@F.udf(MapType(StringType(), StringType()))
-def gen_dummy_extra():
-    return {"dummy": "1"}
-
-
-def get_pos_clk(df_imp, sc):
-    # 1.取点击数据并过滤低频query
-    df_imp.registerTempTable("tmp_tab_df_imp")
-    sql_1 = \
-        """
-        select a.*
-        from
-        (
-            select 
-                request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order 
-            from tmp_tab_df_imp 
-            where is_clk > 0 and user_id > 0 and search_query is not null and search_query <> '' and request_id is not null
-        ) a
-        join
-        (
-            select 
-                search_query 
-            from tmp_tab_df_imp 
-            where search_query is not null and search_query <> ''
-            group by search_query 
-            having count(*) > {k}
-        ) b
-        on a.search_query = b.search_query
-        """.format(k=DROP_LOW_FREQ_QRY)
-    df_res = sc.sql(sql_1)
-    print("[DEBUG] get_pos_clk, cnt df_res: {}".format(df_res.count()))
-
-    return df_res
-
-
-def get_neg_of_clk(df_clk, df_imp, sc, dt):
-    # 点击正样本, 从同mid+search_query下进行负采样 (当天用户同query所有曝光未点击商品)
-
-    df_pos = df_clk.withColumn("row_num",
-                               F.row_number().over(Window.partitionBy("mid", "search_query").orderBy(F.lit(1)))
-                               )
-    # print("[DEBUG] get_neg_of_clk_only, cnt#0 df_pos: {}".format(df_pos.count()))
-
-    sql_1 = \
-        """
-        select
-            a.mid, a.search_query, a.item_id, b.pos_cnt
-        from
-        (
-            select mid, search_query, item_id 
-            from tmp_tab_df_imp 
-            where is_clk = 0 
-        ) a
-        join
-        (
-            select mid, search_query, max(row_num) as pos_cnt 
-            from tmp_tab_df_pos 
-            group by mid, search_query
-        ) b on a.mid = b.mid and a.search_query = b.search_query
-        left join
-        (
-            select 
-                distinct mid, search_query, item_id 
-            from tmp_tab_df_imp where is_clk > 0
-        ) c on a.mid = c.mid and a.search_query = c.search_query and a.item_id = c.item_id
-        where c.item_id is null
-        """
-
-    df_pos.registerTempTable("tmp_tab_df_pos")
-    df_imp.registerTempTable("tmp_tab_df_imp")
-    df_neg_cand = sc.sql(sql_1)
-    # print("[DEBUG] get_neg_of_clk_only, cnt#1 df_neg_cand: {}".format(df_neg_cand.count()))
-
-    sql_2 = \
-        """
-        select
-            mid, search_query, item_id, row_num
-        from
-        (
-            select
-                mid, 
-                search_query, 
-                item_id, 
-                pos_cnt,
-                row_number() over(partition by mid, search_query order by rand()) as row_num
-            from tmp_tab_df_neg_cand
-        ) a
-        where row_num <= pos_cnt
-        """
-
-    df_neg_cand.registerTempTable("tmp_tab_df_neg_cand")
-    df_neg_cand = sc.sql(sql_2)
-
-    sql_3 = \
-        """
-        select
-            a.request_id, a.mid, a.user_id, a.item_id, a.search_query, a.is_clk, a.is_like, a.is_addcart, a.is_order,
-            b.item_id as neg_item_id
-        from
-        (
-            select
-                request_id, mid, user_id, item_id, search_query, is_clk, is_like, is_addcart, is_order, row_num
-            from tmp_tab_df_pos
-        ) a
-        join
-        (
-            select
-                mid, search_query, item_id, row_num
-            from tmp_tab_df_neg_cand
-        ) b
-        on a.mid = b.mid and a.search_query = b.search_query and a.row_num = b.row_num
-        where a.item_id != b.item_id
-        """
-
-    df_pos.registerTempTable("tmp_tab_df_pos")
-    df_neg_cand.registerTempTable("tmp_tab_df_neg_cand")
-
-    df_res = sc.sql(sql_3)
-    print("[DEBUG] get_neg_of_clk_only, cnt df_res: {}".format(df_res.count()))
-
-    return df_res
-
-
-def get_global_neg_sample(df_res, sc, dt):
-    # 取出现有的数据
-    df_res.createOrReplaceTempView("current_neg")
-    sql_global_1 = """
-        select 
-            request_id, 
-            mid, 
-            user_id, 
-            item_id, 
-            search_query, 
-            is_addcart, 
-            is_order,
-            neg_item_id,
-            global_neg_item,
-            global_neg_item_2
-        from
-        (
-            select 
-                request_id, 
-                mid, 
-                user_id, 
-                item_id, 
-                search_query, 
-                is_addcart, 
-                is_order,
-                neg_item_id,
-                cast(rand() * 5000000 as int) as rank_index
-            from current_neg
-        )as tb_base
-        left join
-        (  
-            select 
-                goods_id as global_neg_item,
-                row_number() over(order by rand()) as rank_index
-            from vip_searecap_sea.ads_search_item_statistic_smooth
-            where dt = '{dt}'
-        )as tb_info on tb_base.rank_index = tb_info.rank_index
-        left join
-        (
-            select 
-                goods_id as global_neg_item_2,
-                row_number() over(order by rand()) as rank_index
-            from vip_searecap_sea.ads_search_item_statistic_smooth
-            where dt = '{dt}' and order_pv_30d > 0 and cart_pv_30d > 0
-        )as tb_info_2 on tb_base.rank_index = tb_info_2.rank_index
-    """.format(dt=dt)
-    return sc.sql(sql_global_1)
-
-
-def gen_negtive_sample_rate(date, spark_context: SparkSession):
-    sample_rate_sql = """        
-        select 
-            goods_id,
-            click_uv_rate
-        from
-        (
-            select 
-                goods_id,
-                power(click_uv, 0.75)/(sum(power(click_uv, 0.75)) over() + 0.0) as click_uv_rate
-            from 
-            (
-                select 
-                    goods_id,
-                    if(sum(click_uv) = 0, 1, sum(click_uv)) as click_uv
-                from vip_searecap_sea.ads_search_item_daily_statistic
-                where dt = '{dt}'
-                group by goods_id
-            )as tb_base
-        )as tb_base
-        """.format(dt=date)
-    sample_rate_data = spark_context.sql(sample_rate_sql)
-    sample_map = sample_rate_data.rdd.map(lambda x: (x[0], x[1])).collectAsMap()
-
-    items = np.array(list(sample_map.keys()))
-    props = np.array([sample_map[item] for item in items])
-
-    bc_items = spark_context.sparkContext.broadcast(items)
-    bc_props = spark_context.sparkContext.broadcast(props)
-    return bc_items, bc_props
 
 
 def gen_expose_data(date, spark_context):
@@ -413,7 +136,7 @@ def gen_hard_neg(expose_sample_view, spark_context: SparkSession):
     items = np.array(list(hard_neg_props_map.keys()))
     props = np.array([hard_neg_props_map[item] for item in items])
 
-    positive_count = gen_positive_count(expose_sample_view='expose_sample_view', sc=sc)
+    positive_count = gen_positive_count(expose_sample_view=expose_sample_view, sc=sc)
     bc_neg_list = sc.sparkContext.broadcast(np.random.choice(a=items, size=positive_count * 5, p=props))
     bc_neg_size = sc.sparkContext.broadcast(positive_count * 5)
     return bc_neg_list, bc_neg_size
@@ -528,13 +251,102 @@ def add_easy_neg(base_data_view, neg_list, neg_size, spark_context: SparkSession
     base_data = spark_context.sql(base_data_sql)
     cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query',
             'is_clk', 'is_like', 'is_addcart', 'is_order',
-            'hard_neg_1', 'hard_neg_2', 'hard_neg_3','easy_neg_1', 'easy_neg_2', 'easy_neg_3']
+            'hard_neg_1', 'hard_neg_2', 'hard_neg_3', 'easy_neg_1', 'easy_neg_2', 'easy_neg_3']
     base_data = base_data.repartition(2500).rdd.map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], add_neg_sample(neg_list, neg_size, x.item_id))
     ).map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12][0], x[12][1], x[12][2])
     ).toDF(cols)
     return base_data
+
+
+@F.udf(StringType())
+def gen_logid(req, mid, qry, item, neg_item):
+    req = str(req) if req is not None else "0"
+    mid = str(mid) if mid is not None else "0"
+    qry = str(qry) if qry is not None else "0"
+    item = str(item) if item is not None else "0"
+    neg_item = str(neg_item) if neg_item is not None else "0"
+    return "_".join([req, mid, qry, item, neg_item])
+
+
+@F.udf(schema_ent)
+def gen_entity_list(req, uid, qry, item, hard_neg_1, hard_neg_2, hard_neg_3, easy_neg_1, easy_neg_2, easy_neg_3):
+    """
+
+    召回侧工程的映射关系见：http://gitlab.tools.vipshop.com/tesseract/merger/-/blob/master/merger/comm/internal_define.h#L278
+    具体的枚举值如下
+    enum SearchRecallEntityType {      // 描述|id类型|是否有value|level|字段填充
+      kSearchRecallEntityContext = 1,  // 上下文 | requestid| 有|0|other    //////////暂时不用
+      kSearchRecallEntityQuery = 3,    // 搜索词 | query | 无| 0| memory
+      kSearchRecallEntityUser = 4,     // 用户   |uid   |无 |0  |redis    /////////暂时不用
+      kSearchRecallEntityQp = 5,       // 搜索词分词| log_id(request_id)| 无|0| memory
+      kSearchRecallEntityUserRT = 6,   // 搜索词分词| query| 无|0| memory
+    };
+    注意：由于召回双塔建模的特殊性，商品侧线上的typeid没有定义，因此，商品侧特征的typeId可以自由定义
+
+    :param req: 请求ID
+    :param uid: 用户ID(注意不是mid)
+    :param qry: 搜索词query
+    :param item: 商品ID
+    :param neg_item: 负样本商品ID
+    :return: 返回一个数组，保存了特征和ID的映射关系
+    """
+
+    x = []
+
+    if req is not None and req != '':
+        x.append((req, 1, None))  # context
+        x.append((req, 5, None))  # QP
+        x.append((req, 6, None))  # userRT
+
+    if qry is not None and qry != "":
+        x.append((qry, 3, None))  # QueryExtra
+        x.append((qry, 7, None))  # QueryFeedbackV2
+
+    if uid is not None and int(uid) > 0:
+        x.append((uid, 4, None))  # user
+
+    # 上面的id均按照merger的定义来配置，接下来的item特征，可以自定义
+    if item is not None and str(item) != '':
+        x.append((item, 8, None))  # Item(pos)
+        x.append((item, 9, None))  # ItemExtra(pos)
+        x.append((item, 10, None))  # 新增的item特征 by leo04.zhang
+
+    # Hard 负样本
+    if hard_neg_1 is not None and str(hard_neg_1) != '':
+        x.append((hard_neg_1, 11, None))
+        x.append((hard_neg_1, 12, None))
+        x.append((hard_neg_1, 13, None))
+
+    if hard_neg_2 is not None and str(hard_neg_2) != '':
+        x.append((hard_neg_2, 15, None))
+        x.append((hard_neg_2, 16, None))
+        x.append((hard_neg_2, 17, None))
+
+    if hard_neg_3 is not None and str(hard_neg_3) != '':
+        x.append((hard_neg_3, 15, None))
+        x.append((hard_neg_3, 16, None))
+        x.append((hard_neg_3, 17, None))
+
+    # easy 正样本
+
+    if easy_neg_1 is not None and str(easy_neg_1) != '':
+        x.append((easy_neg_1, 11, None))
+        x.append((easy_neg_1, 12, None))
+        x.append((easy_neg_1, 13, None))
+
+    if easy_neg_2 is not None and str(easy_neg_2) != '':
+        x.append((easy_neg_2, 15, None))
+        x.append((easy_neg_2, 16, None))
+        x.append((easy_neg_2, 17, None))
+
+    if easy_neg_3 is not None and str(easy_neg_3) != '':
+        x.append((easy_neg_3, 15, None))
+        x.append((easy_neg_3, 16, None))
+        x.append((easy_neg_3, 17, None))
+
+    return x
 
 
 if __name__ == '__main__':
@@ -552,49 +364,39 @@ if __name__ == '__main__':
     positive_sample.createOrReplaceTempView("positive_sample_view")
     positive_sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
 
-    # 开始拼接 hard negative
+    # 开始生成有热门打压的hard负样本，并拼接 hard negative的拼接
     hard_neg_list, hard_neg_size = gen_hard_neg(expose_sample_view='expose_data_view', spark_context=sc)
-    sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view',neg_list=hard_neg_list,neg_size=hard_neg_size,sc=sc)
+    sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view', neg_list=hard_neg_list, neg_size=hard_neg_size, sc=sc)
     sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
-    sample_with_hard_neg.write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample_with_hard_neg")
+    sample_with_hard_neg.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample_with_hard_neg")
 
-    # 开始生成热门打压的负样本并进行 全局负采样
+    # 开始生成热门打压的负样本，并进行全局负样本拼接
     easy_neg_list, easy_neg_size = gen_easy_neg(date=dt, spark_context=sc)
     sample = add_easy_neg(base_data_view='sample_with_hard_neg_view', neg_list=easy_neg_list, neg_size=easy_neg_size, spark_context=sc)
-    sample.write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample")
+    sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample")
 
-    # # 计算商品的采样概率  easy_neg_list, easy_neg_size
-    # bc_items, bc_props = gen_negtive_sample_rate(date=dt, spark_context=sc)
-    #
-    # # 正样本进行热门商品打压
-    # item_positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data=expose_data, bc_items=bc_items, bc_props=bc_props)
-    #
-    # expose_data.unpersist()
-    #
-    # # entity orc
-    # col_req = item_positive_sample["request_id"]
-    # col_mid = item_positive_sample["mid"]
-    # col_uid = item_positive_sample["user_id"]
-    # col_iid = item_positive_sample["item_id"]
-    # col_niid = item_positive_sample["neg_item_id"]
-    # col_qry = item_positive_sample["search_query"]
-    # col_global_neg_item = item_positive_sample["global_neg_item"]
-    # col_global_neg_item_2 = item_positive_sample["global_neg_item_2"]
-    #
-    # col_label = F.create_map(
-    #     list(
-    #         chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in df_res.columns if "is_" in name))
-    #     )
-    # ).alias("label")
-    #
-    # col_logid = join_logid(col_req, col_mid, col_qry, col_iid, col_niid).alias("logid")
-    # col_ent_lst = gen_entity_list(col_req, col_uid, col_qry, col_iid, col_niid, col_global_neg_item, col_global_neg_item_2).alias('entities')
-    # col_extra = gen_dummy_extra().alias("extra")
-    #
-    # df_res = df_res.select(col_logid, col_ent_lst, col_label, col_extra)
-    # # v20231001.0 的版本使用了心的imp表
-    # save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231001_1_global/{dt}/".format(dt=dt)
-    # df_res.repartition(500).write.format("orc").mode("overwrite").save(save_path)
+    # 开始生成ORC
+    col_req = sample["request_id"]
+    col_mid = sample["mid"]
+    col_uid = sample["user_id"]
+    col_iid = sample["item_id"]
+    col_qry = sample["search_query"]
+    col_hniid_1 = sample["hard_neg_1"]
+    col_hniid_2 = sample['hard_neg_2']
+    col_hniid_3 = sample['hard_neg_3']
+    col_eniid_1 = sample["easy_neg_1"]
+    col_eniid_2 = sample["easy_neg_2"]
+    col_eniid_3 = sample["easy_neg_3"]
+
+    col_logid = gen_logid(col_req, col_mid, col_qry, col_iid, col_hniid_1).alias("logid")
+    col_ent_lst = gen_entity_list(col_req, col_uid, col_qry,
+                                  col_iid, col_hniid_1, col_hniid_2, col_hniid_3,
+                                  col_eniid_1, col_eniid_2, col_eniid_3).alias('entities')
+    col_label = F.create_map(list(chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in sample.columns if "is_" in name)))).alias("label")
+    sample = sample.select(col_logid, col_ent_lst, col_label)
+    # v20231001.0 的版本使用了心的imp表
+    save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231030_heat/{dt}/".format(dt=dt)
+    sample.repartition(1000).write.format("orc").mode("overwrite").save(save_path)
     try:
         sc.stop()
     except:
