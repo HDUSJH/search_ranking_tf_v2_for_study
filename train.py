@@ -41,9 +41,9 @@ def recall_pair(fe_name) -> FeatureExtract:
     easy_ext_neg_1 = IESchema.entity_of(entity_type=24, level=1)
     easy_statistic_neg_1 = SearchItemStaSchema.entity_of(entity_type=25, level=1)
 
-    # easy_neg_2 = ISchema.entity_of(entity_type=27, level=1)
-    # easy_ext_neg_2 = IESchema.entity_of(entity_type=28, level=1)
-    # easy_statistic_neg_2 = SearchItemStaSchema.entity_of(entity_type=29, level=1)
+    easy_neg_2 = ISchema.entity_of(entity_type=27, level=1)
+    easy_ext_neg_2 = IESchema.entity_of(entity_type=28, level=1)
+    easy_statistic_neg_2 = SearchItemStaSchema.entity_of(entity_type=29, level=1)
     #
     # easy_neg_3 = ISchema.entity_of(entity_type=31, level=1)
     # easy_ext_neg_3 = IESchema.entity_of(entity_type=32, level=1)
@@ -57,7 +57,7 @@ def recall_pair(fe_name) -> FeatureExtract:
     create_item_features(hard_neg_3, hard_ext_neg_3, hard_statistic_neg_3, fe, tag='_hard3')
 
     create_item_features(easy_neg_1, easy_ext_neg_1, easy_statistic_neg_1, fe, tag='_easy1')
-    # create_item_features(easy_neg_2, easy_ext_neg_2, easy_statistic_neg_2, fe, tag='_easy2')
+    create_item_features(easy_neg_2, easy_ext_neg_2, easy_statistic_neg_2, fe, tag='_easy2')
     # create_item_features(easy_neg_3, easy_ext_neg_3, easy_statistic_neg_3, fe, tag='_easy3')
 
     return fe
