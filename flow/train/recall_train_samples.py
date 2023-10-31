@@ -89,7 +89,7 @@ def gen_sampled_positive_sample(date, spark_context, base_data_view):
         (
             select 
                 goods_id,
-                (sqrt(click_pv_rate/0.00001) + 1) * 0.00001/click_pv_rate as sample_rate
+                (sqrt(click_pv_rate/0.000009) + 1) * 0.000009/click_pv_rate as sample_rate
             from
             (
                 select 
@@ -107,7 +107,6 @@ def gen_sampled_positive_sample(date, spark_context, base_data_view):
                 )as tb_base
             )as tb_base
         )as tb_info on tb_base.item_id = tb_info.goods_id
-        
         """.format(dt=date, base_data_view=base_data_view)
     # where tb_base.rand_data <= tb_info.sample_rate
     print(f'The sql is {sample_rate_sql}')
@@ -163,10 +162,10 @@ def add_neg_sample(sampled_list, sampled_size, current):
         # 不能陷入死循环，给出一个跳出的保护逻辑
         if try_time >= max_try:
             for _ in range(3 - len(ans)):
-                ans.add(_sampled_list[random.randint(0, _sampled_size)])
+                ans.add(int(_sampled_list[random.randint(0, _sampled_size)]))
             return list(ans)
 
-        sampled_item = _sampled_list[random.randint(0, _sampled_size)]
+        sampled_item = int(_sampled_list[random.randint(0, _sampled_size)])
         if len(ans) < 3:
             if sampled_item == current or sampled_item in ans:
                 continue
@@ -195,7 +194,7 @@ def add_hard_neg(positive_sample_view, neg_list, neg_size, sc: SparkSession):
     cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query',
             'is_clk', 'is_like', 'is_addcart', 'is_order',
             'hard_neg_1', 'hard_neg_2', 'hard_neg_3']
-    positive_data = positive_data.repartition(2500).rdd.map(
+    positive_data = positive_data.repartition(2000).rdd.map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], add_neg_sample(neg_list, neg_size, x.item_id))
     ).map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9][0], x[9][1], x[9][2])
@@ -252,8 +251,8 @@ def add_easy_neg(base_data_view, neg_list, neg_size, spark_context: SparkSession
     cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query',
             'is_clk', 'is_like', 'is_addcart', 'is_order',
             'hard_neg_1', 'hard_neg_2', 'hard_neg_3', 'easy_neg_1', 'easy_neg_2', 'easy_neg_3']
-    base_data = base_data.repartition(2500).rdd.map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], add_neg_sample(neg_list, neg_size, x.item_id))
+    base_data = base_data.repartition(2000).rdd.map(
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], add_neg_sample(neg_list, neg_size, x.item_id))
     ).map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12][0], x[12][1], x[12][2])
     ).toDF(cols)
@@ -325,26 +324,26 @@ def gen_entity_list(req, uid, qry, item, hard_neg_1, hard_neg_2, hard_neg_3, eas
         x.append((hard_neg_2, 17, None))
 
     if hard_neg_3 is not None and str(hard_neg_3) != '':
-        x.append((hard_neg_3, 15, None))
-        x.append((hard_neg_3, 16, None))
-        x.append((hard_neg_3, 17, None))
+        x.append((hard_neg_3, 19, None))
+        x.append((hard_neg_3, 20, None))
+        x.append((hard_neg_3, 21, None))
 
     # easy 正样本
 
     if easy_neg_1 is not None and str(easy_neg_1) != '':
-        x.append((easy_neg_1, 11, None))
-        x.append((easy_neg_1, 12, None))
-        x.append((easy_neg_1, 13, None))
+        x.append((easy_neg_1, 23, None))
+        x.append((easy_neg_1, 24, None))
+        x.append((easy_neg_1, 25, None))
 
     if easy_neg_2 is not None and str(easy_neg_2) != '':
-        x.append((easy_neg_2, 15, None))
-        x.append((easy_neg_2, 16, None))
-        x.append((easy_neg_2, 17, None))
+        x.append((easy_neg_2, 27, None))
+        x.append((easy_neg_2, 28, None))
+        x.append((easy_neg_2, 29, None))
 
     if easy_neg_3 is not None and str(easy_neg_3) != '':
-        x.append((easy_neg_3, 15, None))
-        x.append((easy_neg_3, 16, None))
-        x.append((easy_neg_3, 17, None))
+        x.append((easy_neg_3, 31, None))
+        x.append((easy_neg_3, 32, None))
+        x.append((easy_neg_3, 33, None))
 
     return x
 
