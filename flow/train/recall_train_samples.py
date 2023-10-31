@@ -107,8 +107,8 @@ def gen_sampled_positive_sample(date, spark_context, base_data_view):
                 )as tb_base
             )as tb_base
         )as tb_info on tb_base.item_id = tb_info.goods_id
+        where tb_base.rand_data <= tb_info.sample_rate
         """.format(dt=date, base_data_view=base_data_view)
-    # where tb_base.rand_data <= tb_info.sample_rate
     print(f'The sql is {sample_rate_sql}')
     return spark_context.sql(sample_rate_sql)
 
@@ -244,14 +244,15 @@ def add_easy_neg(base_data_view, neg_list, neg_size, spark_context: SparkSession
             is_addcart, 
             is_order,
             hard_neg_1,
-            hard_neg_2
+            hard_neg_2,
+            hard_neg_3
         from {base_data_view}
     """.format(base_data_view=base_data_view)
     base_data = spark_context.sql(base_data_sql)
     cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query',
             'is_clk', 'is_like', 'is_addcart', 'is_order',
             'hard_neg_1', 'hard_neg_2', 'hard_neg_3', 'easy_neg_1', 'easy_neg_2', 'easy_neg_3']
-    base_data = base_data.repartition(2000).rdd.map(
+    base_data = base_data.repartition(6000).rdd.map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], add_neg_sample(neg_list, neg_size, x.item_id))
     ).map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12][0], x[12][1], x[12][2])
@@ -355,24 +356,30 @@ if __name__ == '__main__':
 
     dt = sys.argv[2]  # 外部传入的日期参数
 
-    expose_data = gen_expose_data(date=dt, spark_context=sc)  # 产出基本的数据集合
-    expose_data.createOrReplaceTempView("expose_data_view")
+    # expose_data = gen_expose_data(date=dt, spark_context=sc)  # 产出基本的数据集合
+    # expose_data.createOrReplaceTempView("expose_data_view")
+    #
+    # # 生成正样本
+    # positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
+    # positive_sample.createOrReplaceTempView("positive_sample_view")
+    # positive_sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
+    #
+    # # 开始生成有热门打压的hard负样本，并拼接 hard negative的拼接
+    # hard_neg_list, hard_neg_size = gen_hard_neg(expose_sample_view='expose_data_view', spark_context=sc)
+    # sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view', neg_list=hard_neg_list, neg_size=hard_neg_size, sc=sc)
+    # sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
+    # sample_with_hard_neg.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample_with_hard_neg")
 
-    # 生成正样本
-    positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
-    positive_sample.createOrReplaceTempView("positive_sample_view")
-    positive_sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_positive_sample")
-
-    # 开始生成有热门打压的hard负样本，并拼接 hard negative的拼接
-    hard_neg_list, hard_neg_size = gen_hard_neg(expose_sample_view='expose_data_view', spark_context=sc)
-    sample_with_hard_neg = add_hard_neg(positive_sample_view='positive_sample_view', neg_list=hard_neg_list, neg_size=hard_neg_size, sc=sc)
-    sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
-    sample_with_hard_neg.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample_with_hard_neg")
-
+    sql = """
+        select *
+        from temp_vip_searecap_sea.leo_check_sample_with_hard_neg
+    """
+    df = sc.sql(sql)
+    df.createOrReplaceTempView("sample_with_hard_neg_view")
     # 开始生成热门打压的负样本，并进行全局负样本拼接
     easy_neg_list, easy_neg_size = gen_easy_neg(date=dt, spark_context=sc)
     sample = add_easy_neg(base_data_view='sample_with_hard_neg_view', neg_list=easy_neg_list, neg_size=easy_neg_size, spark_context=sc)
-    sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample")
+    sample.repartition(3000).write.mode("overwrite").format('ORC').saveAsTable("temp_vip_searecap_sea.leo_check_sample")
 
     # 开始生成ORC
     col_req = sample["request_id"]
@@ -395,7 +402,7 @@ if __name__ == '__main__':
     sample = sample.select(col_logid, col_ent_lst, col_label)
     # v20231001.0 的版本使用了心的imp表
     save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231030_heat/{dt}/".format(dt=dt)
-    sample.repartition(1000).write.format("orc").mode("overwrite").save(save_path)
+    sample.repartition(3000).write.format("orc").mode("overwrite").save(save_path)
     try:
         sc.stop()
     except:
