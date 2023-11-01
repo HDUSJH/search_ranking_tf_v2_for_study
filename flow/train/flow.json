@@ -27,7 +27,7 @@
                 "entity.28": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
                 "entity.29": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
 
-                "type_join_seq": "5,3,8,11,9,12,10,13,23,24,25,27,28,29,6,4",
+                "type_join_seq": "5,3,8,11,23,27,9,12,24,28,10,13,25,29,6,4",
                 "retain_days": "1"
             }
         },
