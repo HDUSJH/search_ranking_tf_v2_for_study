@@ -7,7 +7,7 @@ from itertools import chain
 import numpy as np
 import pyspark.sql.functions as F
 from pyspark.sql import SparkSession
-from pyspark.sql.types import StringType, FloatType, IntegerType, StructField, StructType, ArrayType, BinaryType
+from pyspark.sql.types import StringType, FloatType, IntegerType, StructField, StructType, ArrayType, BinaryType, MapType
 
 warnings.filterwarnings('ignore')
 
@@ -30,7 +30,6 @@ def gen_expose_data(date, spark_context):
                 goods_id  as item_id, 
                 search_query, 
                 is_clk, 
-                1 as is_like,
                 is_spu_addcart as is_addcart, 
                 is_spu_order as is_order
             from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
@@ -55,7 +54,6 @@ def gen_sampled_positive_sample(date, spark_context, base_data_view):
             tb_base.item_id, 
             tb_base.search_query, 
             tb_base.is_clk, 
-            tb_base.is_like,
             tb_base.is_addcart, 
             tb_base.is_order,
             tb_base.rand_data,
@@ -69,7 +67,6 @@ def gen_sampled_positive_sample(date, spark_context, base_data_view):
                 item_id, 
                 search_query, 
                 is_clk, 
-                is_like,
                 is_addcart, 
                 is_order,
                 rand() as rand_data
@@ -151,7 +148,7 @@ def gen_positive_count(expose_sample_view, sc: SparkSession):
     return sc.sql(sample_count_sql).count()
 
 
-def add_neg_sample(sampled_list, sampled_size, current):
+def add_neg_sample(sampled_list, sampled_size, current, size):
     _sampled_list = sampled_list.value
     _sampled_size = sampled_size.value
     max_try = 1000
@@ -166,7 +163,7 @@ def add_neg_sample(sampled_list, sampled_size, current):
             return list(ans)
 
         sampled_item = int(_sampled_list[random.randint(0, _sampled_size)])
-        if len(ans) < 3:
+        if len(ans) < size:
             if sampled_item == current or sampled_item in ans:
                 continue
             else:
@@ -185,19 +182,16 @@ def add_hard_neg(positive_sample_view, neg_list, neg_size, sc: SparkSession):
             item_id, 
             search_query, 
             is_clk, 
-            is_like,
             is_addcart, 
             is_order
         from {positive_sample_view}
     """.format(positive_sample_view=positive_sample_view)
     positive_data = sc.sql(positive_sql)
-    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query',
-            'is_clk', 'is_like', 'is_addcart', 'is_order',
-            'hard_neg_1', 'hard_neg_2', 'hard_neg_3']
+    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query', 'is_clk', 'is_addcart', 'is_order','hard_neg_1']
     positive_data = positive_data.repartition(2000).rdd.map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], add_neg_sample(neg_list, neg_size, x.item_id))
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], add_neg_sample(neg_list, neg_size, x.item_id, 1))
     ).map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9][0], x[9][1], x[9][2])
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8][0])
     ).toDF(cols)
     return positive_data
 
@@ -240,22 +234,18 @@ def add_easy_neg(base_data_view, neg_list, neg_size, spark_context: SparkSession
             item_id, 
             search_query, 
             is_clk, 
-            is_like,
             is_addcart, 
             is_order,
-            hard_neg_1,
-            hard_neg_2,
-            hard_neg_3
+            hard_neg_1
         from {base_data_view}
     """.format(base_data_view=base_data_view)
     base_data = spark_context.sql(base_data_sql)
-    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query',
-            'is_clk', 'is_like', 'is_addcart', 'is_order',
-            'hard_neg_1', 'hard_neg_2', 'hard_neg_3', 'easy_neg_1', 'easy_neg_2', 'easy_neg_3']
+    cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query', 'is_clk', 'is_addcart', 'is_order','hard_neg_1',
+            'easy_neg_1', 'easy_neg_2']
     base_data = base_data.repartition(2000).rdd.map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], add_neg_sample(neg_list, neg_size, x.item_id))
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], add_neg_sample(neg_list, neg_size, x.item_id, 2))
     ).map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12][0], x[12][1], x[12][2])
+        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9][0], x[9][1])
     ).toDF(cols)
     return base_data
 
@@ -271,7 +261,7 @@ def gen_logid(req, mid, qry, item, neg_item):
 
 
 @F.udf(schema_ent)
-def gen_entity_list(req, uid, qry, item, hard_neg_1, hard_neg_2, hard_neg_3, easy_neg_1, easy_neg_2, easy_neg_3):
+def gen_entity_list(req, uid, qry, item, hard_neg_1, easy_neg_1, easy_neg_2):
     """
 
     召回侧工程的映射关系见：http://gitlab.tools.vipshop.com/tesseract/merger/-/blob/master/merger/comm/internal_define.h#L278
@@ -319,18 +309,7 @@ def gen_entity_list(req, uid, qry, item, hard_neg_1, hard_neg_2, hard_neg_3, eas
         x.append((hard_neg_1, 12, None))
         x.append((hard_neg_1, 13, None))
 
-    if hard_neg_2 is not None and str(hard_neg_2) != '':
-        x.append((hard_neg_2, 15, None))
-        x.append((hard_neg_2, 16, None))
-        x.append((hard_neg_2, 17, None))
-
-    if hard_neg_3 is not None and str(hard_neg_3) != '':
-        x.append((hard_neg_3, 19, None))
-        x.append((hard_neg_3, 20, None))
-        x.append((hard_neg_3, 21, None))
-
     # easy 正样本
-
     if easy_neg_1 is not None and str(easy_neg_1) != '':
         x.append((easy_neg_1, 23, None))
         x.append((easy_neg_1, 24, None))
@@ -341,12 +320,12 @@ def gen_entity_list(req, uid, qry, item, hard_neg_1, hard_neg_2, hard_neg_3, eas
         x.append((easy_neg_2, 28, None))
         x.append((easy_neg_2, 29, None))
 
-    if easy_neg_3 is not None and str(easy_neg_3) != '':
-        x.append((easy_neg_3, 31, None))
-        x.append((easy_neg_3, 32, None))
-        x.append((easy_neg_3, 33, None))
-
     return x
+
+
+@F.udf(MapType(StringType(), StringType()))
+def gen_dummy_extra():
+    return {"dummy": "1"}
 
 
 if __name__ == '__main__':
@@ -380,21 +359,19 @@ if __name__ == '__main__':
     col_iid = sample["item_id"]
     col_qry = sample["search_query"]
     col_hniid_1 = sample["hard_neg_1"]
-    col_hniid_2 = sample['hard_neg_2']
-    col_hniid_3 = sample['hard_neg_3']
     col_eniid_1 = sample["easy_neg_1"]
     col_eniid_2 = sample["easy_neg_2"]
-    col_eniid_3 = sample["easy_neg_3"]
 
     col_logid = gen_logid(col_req, col_mid, col_qry, col_iid, col_hniid_1).alias("logid")
-    col_ent_lst = gen_entity_list(col_req, col_uid, col_qry,
-                                  col_iid, col_hniid_1, col_hniid_2, col_hniid_3,
-                                  col_eniid_1, col_eniid_2, col_eniid_3).alias('entities')
+    col_ent_lst = gen_entity_list(col_req, col_uid, col_qry, col_iid, col_hniid_1,col_eniid_1, col_eniid_2).alias('entities')
     col_label = F.create_map(list(chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in sample.columns if "is_" in name)))).alias("label")
-    sample = sample.select(col_logid, col_ent_lst, col_label)
+    col_extra = gen_dummy_extra().alias("extra")
+    sample = sample.select(col_logid, col_ent_lst, col_label, col_extra)
     # v20231001.0 的版本使用了心的imp表
     save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231030_heat/{dt}/".format(dt=dt)
     sample.repartition(2000).write.format("orc").mode("overwrite").save(save_path)
+    sample.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_entity_sample_{dt}")
+
     try:
         sc.stop()
     except:
