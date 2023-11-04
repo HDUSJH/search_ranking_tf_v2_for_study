@@ -85,8 +85,7 @@ class BaseFramework:
                 self.restore_dthm = self.args.restore_dthm
             self.task_restore_dir = self.get_restore_dir(self.restore_dthm)
 
-        self.skip_days = [datetime.strptime(x.strip(), "%Y%m%d") for x in
-                          conf_parser.args.skip_dt.split('|')] if conf_parser.args.skip_dt else []
+        self.skip_days = [x for x in conf_parser.args.skip_dt.split('|')] if conf_parser.args.skip_dt else []
         logging.info("skip_days:")
         logging.info(self.skip_days)
         self.date_arr = self.get_train_dates()
