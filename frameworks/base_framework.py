@@ -83,7 +83,11 @@ class BaseFramework:
                 
             else:
                 self.restore_dthm = self.args.restore_dthm
-            self.task_restore_dir = self.get_restore_dir(self.restore_dthm) 
+            self.task_restore_dir = self.get_restore_dir(self.restore_dthm)
+
+        self.skip_days = [datetime.strptime(x.strip(), "%Y%m%d") for x in
+                          conf_parser.args.skip_dt.split('|')] if conf_parser.args.skip_dt else []
+        logging.info("skip_days:" + self.skip_days)
         self.date_arr = self.get_train_dates()
         self.eval_days = self.args.eval_days
 
@@ -196,7 +200,7 @@ class BaseFramework:
         cur_day = self.start_date
         end_date = self.end_date
         while cur_day <= end_date:
-            if cur_day.strftime("%Y%m%d") not in self.task_yaml['skip_days']:
+            if cur_day.strftime("%Y%m%d") not in self.skip_days:
                 dates_arr.append(cur_day.strftime("%Y%m%d"))
             cur_day += timedelta(days=1)
         return dates_arr
