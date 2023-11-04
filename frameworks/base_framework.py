@@ -87,7 +87,8 @@ class BaseFramework:
 
         self.skip_days = [datetime.strptime(x.strip(), "%Y%m%d") for x in
                           conf_parser.args.skip_dt.split('|')] if conf_parser.args.skip_dt else []
-        logging.info("skip_days:" + self.skip_days)
+        logging.info("skip_days:")
+        logging.info(self.skip_days)
         self.date_arr = self.get_train_dates()
         self.eval_days = self.args.eval_days
 
