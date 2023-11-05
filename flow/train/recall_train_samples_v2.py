@@ -432,6 +432,7 @@ if __name__ == '__main__':
 
     expose_data = gen_expose_data(date=dt, spark_context=sc)  # 产出基本的数据集合
     expose_data.createOrReplaceTempView("expose_data_view")
+    expose_data.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_expose_data_v2_{dt}")
 
     # 生成正样本
     positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
@@ -461,3 +462,4 @@ if __name__ == '__main__':
 
     sample_with_hard_neg = add_neg(positive_sample_view='positive_sample_view', sc=sc, neg=negative)
     sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
+    sample_with_hard_neg.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_sample_with_hard_neg_v2_{dt}")
