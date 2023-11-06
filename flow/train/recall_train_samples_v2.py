@@ -35,55 +35,8 @@ def gen_expose_data(date, spark_context):
                 is_order,
                 cat2_set,
                 cat3_set
-            from
-            (
-                select
-                    request_id,
-                    user_mid as mid, 
-                    user_id, 
-                    goods_id  as item_id, 
-                    search_query, 
-                    is_clk, 
-                    is_spu_addcart as is_addcart, 
-                    is_spu_order as is_order
-                from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
-                where dt = '{dt}'
-                    and imp_shuffle_flag in (1,2)
-                    and user_id is not null and user_id > 0
-                    and search_query is not null and search_query <> ''
-                    and request_id is not null
-                    and length(search_query) <= 66
-            )as tb_base
-            left join
-            (
-                select 
-                    search_query,
-                    collect_set(cat2_id) as cat2_set,
-                    collect_set(cat3_id) as cat3_set
-                from 
-                (
-                    select
-                        goods_id  as item_id, 
-                        search_query
-                    from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
-                    where dt = '{dt}'
-                        and imp_shuffle_flag in (1,2)
-                        and user_id is not null and user_id > 0
-                        and search_query is not null and search_query <> ''
-                        and request_id is not null
-                        and length(search_query) <= 66
-                )as tb_base
-                inner join
-                (
-                    select
-                        goods_id,
-                        cat2_id,
-                        cat3_id
-                    from vip_searecap.v_ads_common_item_entity
-                    where dt = '{dt}'
-                )as tb_info on tb_base.item_id = tb_info.goods_id
-                group by search_query
-            )as aaa
+            from vip_searecap_sea.ads_recall_base_sample
+            where dt = '{dt}'
         """.format(dt=date)
     print(f"[LOG] The sql is {expose_data}")
     return spark_context.sql(expose_data)
@@ -233,30 +186,8 @@ def gen_entity_list(req, uid, qry, item, hard_neg_1, easy_neg_1, easy_neg_2):
 
 
 ####################
-class Negative:
-    def __init__(self, bc_neg_size: Broadcast, bc_rel_non_expose_list: Broadcast,
-                 bc_rel_expose_neg_list: Broadcast, bc_rel_click_neg_list: Broadcast,
-                 bc_rel_cart_neg_list: Broadcast, bc_rel_order_neg_list: Broadcast):
-        self.bc_neg_size = bc_neg_size
-        self.bc_rel_non_expose_list = bc_rel_non_expose_list
-        self.bc_rel_expose_neg_list = bc_rel_expose_neg_list
-        self.bc_rel_click_neg_list = bc_rel_click_neg_list
-        self.bc_rel_cart_neg_list = bc_rel_cart_neg_list
-        self.bc_rel_order_neg_list = bc_rel_order_neg_list
 
-
-class ItemInfo:
-    def __init__(self, goods_id, cat2, cat3, prop=0):
-        self.goods_id = int(goods_id)
-        self.cat2_id = int(cat2)
-        self.cat3_id = int(cat3)
-        self.prop = int(prop)
-
-    def __repr__(self):
-        return f"<goods_id->{self.goods_id}, cat2_id->{self.cat2_id}, cat3_id->{self.cat3_id}, prop->{self.prop}>"
-
-
-def add_neg(positive_sample_view: str, neg: Negative, sc: SparkSession):
+def add_neg(positive_sample_view: str, neg, sc: SparkSession):
     print(f'Start add_hard_neg...')
     positive_sql = """
         select 
@@ -276,23 +207,26 @@ def add_neg(positive_sample_view: str, neg: Negative, sc: SparkSession):
     cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query', 'is_clk', 'is_addcart', 'is_order', 'cat2_set', 'cat3_set',
             'rel_non_expose_neg', 'rel_expose_neg', 'rel_click_neg', 'rel_cart_neg', 'rel_order_neg',
             'rel_non_expose_easy_neg', 'rel_expose_easy_neg',
-            'non_expose_neg', 'expose_neg', 'click_neg', 'cart_neg', 'order_neg',]
+            'non_expose_neg', 'expose_neg', 'click_neg', 'cart_neg', 'order_neg']
+
+    # bc_neg_size(0), bc_rel_non_expose_list(1),
+    # bc_rel_expose_neg_list(2), bc_rel_click_neg_list(3), bc_rel_cart_neg_list(4), bc_rel_order_neg_list(5)
     positive_data = positive_data.repartition(2000).rdd.map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9],
-                   add_rel_hard_neg(neg.bc_rel_non_expose_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_rel_hard_neg(neg.bc_rel_expose_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_rel_hard_neg(neg.bc_rel_click_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_rel_hard_neg(neg.bc_rel_cart_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_rel_hard_neg(neg.bc_rel_order_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_rel_hard_neg(neg[1].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_rel_hard_neg(neg[2].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_rel_hard_neg(neg[3].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_rel_hard_neg(neg[4].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_rel_hard_neg(neg[5].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
 
-                   add_rel_easy_neg(neg.bc_rel_non_expose_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_rel_easy_neg(neg.bc_rel_expose_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_rel_easy_neg(neg[1].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_rel_easy_neg(neg[2].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
 
-                   add_non_rel_neg(neg.bc_rel_non_expose_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_non_rel_neg(neg.bc_rel_expose_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_non_rel_neg(neg.bc_rel_click_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_non_rel_neg(neg.bc_rel_cart_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set),
-                   add_non_rel_neg(neg.bc_rel_order_neg_list.value, neg.bc_neg_size.value, x.item_id, x.cat2_set, x.cat3_set)
+                   add_non_rel_neg(neg[1].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_non_rel_neg(neg[2].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_non_rel_neg(neg[3].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_non_rel_neg(neg[4].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
+                   add_non_rel_neg(neg[5].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set)
 
                    )
     ).map(
@@ -301,48 +235,49 @@ def add_neg(positive_sample_view: str, neg: Negative, sc: SparkSession):
     return positive_data
 
 
-def add_rel_hard_neg(sampled_neg_list: list[ItemInfo], sample_size: int, target_item: int, cat2_set: set, cat3_set: set):
+def add_rel_hard_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_set: set, cat3_set: set):
     max_try = 100000
     try_time = 0
     while True:
         try_time += 1
         # 不能陷入死循环，给出一个跳出的保护逻辑
         if try_time >= max_try:
-            return int(sampled_neg_list[random.randint(0, sample_size)].goods_id)
+            return int(sampled_neg_list[random.randint(0, sample_size)]['goods_id'])
         temp_info = sampled_neg_list[random.randint(0, sample_size)]
-        temp_id = temp_info.goods_id
-        temp_cat2 = temp_info.cat2_id
-        temp_cat3 = temp_info.cat3_id
+        temp_id = int(temp_info['goods_id'])
+        temp_cat2 = int(temp_info['cat2_id'])
+        temp_cat3 = int(temp_info['cat3_id'])
         if temp_cat2 in cat2_set and temp_cat3 in cat3_set and temp_id != target_item:
             return temp_id
 
 
-def add_rel_easy_neg(sampled_neg_list: list[ItemInfo], sample_size: int, target_item: int, cat2_set: set, cat3_set: set):
+def add_rel_easy_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_set: set, cat3_set: set):
     max_try = 100000
     try_time = 0
     while True:
         try_time += 1
         # 不能陷入死循环，给出一个跳出的保护逻辑
         if try_time >= max_try:
-            return int(sampled_neg_list[random.randint(0, sample_size)].goods_id)
+            return int(sampled_neg_list[random.randint(0, sample_size)]['goods_id'])
         temp_info = sampled_neg_list[random.randint(0, sample_size)]
-        temp_cat2 = temp_info.cat2_id
-        temp_cat3 = temp_info.cat3_id
-        if temp_cat2 not in cat2_set and temp_cat3 not in cat3_set:
-            return temp_info.goods_id
+        temp_id = int(temp_info['goods_id'])
+        temp_cat2 = int(temp_info['cat2_id'])
+        temp_cat3 = int(temp_info['cat3_id'])
+        if temp_cat2 not in cat2_set and temp_cat3 not in cat3_set and temp_id != target_item:
+            return temp_id
 
 
-def add_non_rel_neg(sampled_neg_list: list[ItemInfo], sample_size: int, target_item: int, cat2_set: set, cat3_set: set):
+def add_non_rel_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_set: set, cat3_set: set):
     max_try = 100000
     try_time = 0
     while True:
         try_time += 1
         # 不能陷入死循环，给出一个跳出的保护逻辑
         if try_time >= max_try:
-            return int(sampled_neg_list[random.randint(0, sample_size)].goods_id)
+            return int(sampled_neg_list[random.randint(0, sample_size)]['goods_id'])
         temp_info = sampled_neg_list[random.randint(0, sample_size)]
-        if temp_info.goods_id != target_item:
-            return temp_info.goods_id
+        if int(temp_info['goods_id']) != target_item:
+            return int(temp_info['goods_id'])
 
 
 @F.udf(MapType(StringType(), StringType()))
@@ -350,13 +285,18 @@ def gen_dummy_extra():
     return {"dummy": "1"}
 
 
-def bc_sampled_list(datas: list[ItemInfo], sample_count: int = None):
-    prop = np.array([item_info.prop for item_info in datas])
-    sampled_list = sc.sparkContext.broadcast(np.random.choice(a=datas, size=sample_count, p=prop))
+def bc_sampled_list(datas, sample_count: int = None):
+    prop = np.array([float(item_info['rate']) for item_info in datas])
+    arr = np.array(datas)
+    print(f'the datas: {datas[:5]}')
+    print(f'the prop: {prop[:5]}')
+    rank_list = np.random.choice(a=arr, size=sample_count, p=prop)
+    sampled_list = sc.sparkContext.broadcast(rank_list)
     return sampled_list
 
 
 def gen_relevance_neg_info(dt: str, positive_count: int, sc: SparkSession):
+    print("Start run gen_relevance_neg_info...")
     neg_sql = """
         select 
             goods_id,
@@ -400,28 +340,42 @@ def gen_relevance_neg_info(dt: str, positive_count: int, sc: SparkSession):
     """.format(dt=dt)
     relevance_data = sc.sql(neg_sql)
     relevance_data.cache()
-    non_expose_data = relevance_data.filter("expose_rate = 0").rdd.map(lambda x: (ItemInfo(x.goods_id, x.cat2_id, x.cat3_id))).collect()
+    non_expose_data = relevance_data.filter(relevance_data.expose_rate == 0).rdd.map(lambda x: ((x.goods_id, x.cat2_id, x.cat3_id))).collect()
     bc_rel_non_expose_list = sc.sparkContext.broadcast(non_expose_data)
 
     bc_neg_size = sc.sparkContext.broadcast(positive_count)
 
     # rel(relevance) 相关性-曝光
-    rel_expose_data = relevance_data.filter('expose_rate > 0').rdd.map(lambda x: (ItemInfo(x.goods_id, x.cat2_id, x.cat3_id, x.expose_rate))).collect()
+    rel_expose_data = relevance_data.filter(relevance_data.expose_rate > 0).rdd.map(
+        lambda x: ({'goods_id': x.goods_id, 'cat2_id': x.cat2_id, 'cat3_id': x.cat3_id, 'rate': x.expose_rate})
+    ).collect()
+    print(f'the length of rel expose data : {len(rel_expose_data)}')
+    print(f'the content of rel_expose_data is {rel_expose_data[:10]}')
+    print(f'the type of rel_expose_data is {type(rel_expose_data)}')
     bc_rel_expose_neg_list = bc_sampled_list(datas=rel_expose_data, sample_count=positive_count)
 
     # rel(relevance) 相关性-点击
-    rel_click_data = relevance_data.filter('click_rate > 0').rdd.map(lambda x: (ItemInfo(x.goods_id, x.cat2_id, x.cat3_id, x.click_rate))).collect()
+    rel_click_data = relevance_data.filter(relevance_data.click_rate > 0).rdd.map(
+        lambda x: ({'goods_id': x.goods_id, 'cat2_id': x.cat2_id, 'cat3_id': x.cat3_id, 'rate': x.click_rate})
+    ).collect()
+    print(f'the length of rel_click_data : {len(rel_click_data)}')
     bc_rel_click_neg_list = bc_sampled_list(datas=rel_click_data, sample_count=positive_count)
 
     # rel(relevance) 相关性-加购
-    rel_cart_data = relevance_data.filter('cart_rate > 0').rdd.map(lambda x: (ItemInfo(x.goods_id, x.cat2_id, x.cat3_id, x.cart_rate))).collect()
+    rel_cart_data = relevance_data.filter(relevance_data.cart_rate > 0).rdd.map(
+        lambda x: ({'goods_id': x.goods_id, 'cat2_id': x.cat2_id, 'cat3_id': x.cat3_id, 'rate': x.cart_rate})
+    ).collect()
+    print(f'the length of rel_cart_data : {len(rel_cart_data)}')
     bc_rel_cart_neg_list = bc_sampled_list(datas=rel_cart_data, sample_count=positive_count)
 
     # rel(relevance) 相关性-成交
-    rel_order_data = relevance_data.filter('order_rate > 0').rdd.map(lambda x: (ItemInfo(x.goods_id, x.cat2_id, x.cat3_id, x.order_rate))).collect()
+    rel_order_data = relevance_data.filter(relevance_data.order_rate > 0).rdd.map(
+        lambda x: ({'goods_id': x.goods_id, 'cat2_id': x.cat2_id, 'cat3_id': x.cat3_id, 'rate': x.order_rate})
+    ).collect()
+    print(f'the length of rel_order_data : {len(rel_order_data)}')
     bc_rel_order_neg_list = bc_sampled_list(datas=rel_order_data, sample_count=positive_count)
 
-    return Negative(bc_neg_size, bc_rel_non_expose_list, bc_rel_expose_neg_list, bc_rel_click_neg_list, bc_rel_cart_neg_list, bc_rel_order_neg_list)
+    return bc_neg_size, bc_rel_non_expose_list, bc_rel_expose_neg_list, bc_rel_click_neg_list, bc_rel_cart_neg_list, bc_rel_order_neg_list
 
 
 if __name__ == '__main__':
@@ -438,26 +392,27 @@ if __name__ == '__main__':
     positive_sample = gen_sampled_positive_sample(date=dt, spark_context=sc, base_data_view='expose_data_view')
     positive_sample.createOrReplaceTempView("positive_sample_view")
     positive_sample_count = positive_sample.count() * 2
+    print(f'positive_sample_count is {positive_sample_count}')
 
     # 生成相关性的负样本。
     # 相关性负样本定义。
     # 困难负样本
-    # 第1中困难负样本：1)全局随机；且2)且是同类目预测的；且3)不同于当前交互商品✅ bc_non_expose
-    # 第2中困难负样本：1)曝光随机；且2)且是同类目预测的；且3)不同于当前交互商品✅ bc_expose_neg
-    # 第3种困难负样本：1)点击随机；且2)是同类目预测的；且3)不同于当前交互商品✅ bc_click_neg
-    # 第4种困难负样本：1)加购随机；且2)是同类目预测的；且3)不同于当前交互商品✅ bc_cart_neg
-    # 第5种困难负样本：1)成交随机；且2)是同类目预测的；且3)不同于当前交互商品✅ bc_order_neg
+    # 第1中困难负样本：1)全局随机；且2)且是同类目预测的；且3)不同于当前交互商品 bc_non_expose
+    # 第2中困难负样本：1)曝光随机；且2)且是同类目预测的；且3)不同于当前交互商品 bc_expose_neg
+    # 第3种困难负样本：1)点击随机；且2)是同类目预测的；且3)不同于当前交互商品 bc_click_neg
+    # 第4种困难负样本：1)加购随机；且2)是同类目预测的；且3)不同于当前交互商品 bc_cart_neg
+    # 第5种困难负样本：1)成交随机；且2)是同类目预测的；且3)不同于当前交互商品 bc_order_neg
     # 简单负样本
-    # 第1中困难负样本：1)全局随机；且2)且是不同类目预测的；且3)不同于当前交互商品✅
+    # 第1中困难负样本：1)全局随机；且2)且是不同类目预测的；且3)不同于当前交互商品
 
     # 简单负样本
-    # 第1中困难负样本：1)全局随机；且2)且是不同类目预测的；且3)不同于当前交互商品✅
-    # 第2中困难负样本：1)曝光随机；且2)且是不同类目预测的；且3)不同于当前交互商品✅
-    # 第3种困难负样本：1)点击随机；且2)是不同类目预测的；且3)不同于当前交互商品✅
-    # 第4种困难负样本：1)加购随机；且2)是不同类目预测的；且3)不同于当前交互商品✅
-    # 第5种困难负样本：1)成交随机；且2)是不同类目预测的；且3)不同于当前交互商品✅
+    # 第1中困难负样本：1)全局随机；且2)且是不同类目预测的；且3)不同于当前交互商品
+    # 第2中困难负样本：1)曝光随机；且2)且是不同类目预测的；且3)不同于当前交互商品
+    # 第3种困难负样本：1)点击随机；且2)是不同类目预测的；且3)不同于当前交互商品
+    # 第4种困难负样本：1)加购随机；且2)是不同类目预测的；且3)不同于当前交互商品
+    # 第5种困难负样本：1)成交随机；且2)是不同类目预测的；且3)不同于当前交互商品
 
-    # 生成 第1种困难负样本：1)点击样本；且2)是同类目预测的；且3)不同于当前交互商品✅
+    # 生成 第1种困难负样本：1)点击样本；且2)是同类目预测的；且3)不同于当前交互商品
     negative = gen_relevance_neg_info(dt=dt, positive_count=positive_sample_count, sc=sc)
 
     sample_with_hard_neg = add_neg(positive_sample_view='positive_sample_view', sc=sc, neg=negative)
