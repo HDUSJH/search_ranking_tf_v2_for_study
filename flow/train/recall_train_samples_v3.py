@@ -121,28 +121,7 @@ def gen_entity_list(req, uid, qry, item, hard_neg_1, easy_neg_1, easy_neg_2):
 
 ####################
 
-def add_neg(positive_sample, neg, sc: SparkSession):
-    '''
-    request_id,
-                mid,
-                user_id,
-                item_id,
-                search_query,
-                is_clk,
-                is_addcart,
-                is_order,
-                cat2_set,
-                cat3_set,
-                rand_data,
-                click_pv,
-                click_pv_rate,
-                sample_rate
-
-    :param positive_sample_view:
-    :param neg:
-    :param sc:
-    :return:
-    '''
+def add_neg(positive_sample, neg):
     print(f'Start add_hard_neg...')
     cols = ['request_id', 'mid', 'user_id', 'item_id', 'search_query', 'is_clk', 'is_addcart', 'is_order', 'cat2_set', 'cat3_set',
             'rel_non_expose_neg', 'rel_expose_neg', 'rel_click_neg', 'rel_cart_neg', 'rel_order_neg',
@@ -150,7 +129,7 @@ def add_neg(positive_sample, neg, sc: SparkSession):
             'non_expose_neg', 'expose_neg', 'click_neg', 'cart_neg', 'order_neg']
 
     positive_data = positive_sample.repartition(2000).rdd.map(
-        lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9],
+        lambda x: (x.request_id, x.mid, x.user_id, x.item_id, x.search_query, x.is_clk, x.is_addcart, x.is_order, x.cat2_set, x.cat3_set,
                    add_rel_hard_neg(neg[1].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
                    add_rel_hard_neg(neg[2].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
                    add_rel_hard_neg(neg[3].value, neg[0].value, x.item_id, x.cat2_set, x.cat3_set),
@@ -324,6 +303,6 @@ if __name__ == '__main__':
 
     # 生成 第1种困难负样本：1)点击样本；且2)是同类目预测的；且3)不同于当前交互商品
     negative = gen_relevance_neg_info(dt=dt, positive_count=positive_sample_count, sc=sc)
-    sample_with_hard_neg = add_neg(positive_sample=positive_sample, sc=sc, neg=negative)
+    sample_with_hard_neg = add_neg(positive_sample=positive_sample, neg=negative)
     sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
-    sample_with_hard_neg.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_sample_with_hard_neg_v2_{dt}")
+    sample_with_hard_neg.repartition(2000).write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_sample_with_hard_neg_v3_{dt}")
