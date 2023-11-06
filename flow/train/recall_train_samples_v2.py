@@ -35,8 +35,55 @@ def gen_expose_data(date, spark_context):
                 is_order,
                 cat2_set,
                 cat3_set
-            from vip_searecap_sea.ads_recall_base_sample
-            where dt = '{dt}'
+            from
+            (
+                select
+                    request_id,
+                    user_mid as mid, 
+                    user_id, 
+                    goods_id  as item_id, 
+                    search_query, 
+                    is_clk, 
+                    is_spu_addcart as is_addcart, 
+                    is_spu_order as is_order
+                from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
+                where dt = '{dt}'
+                    and imp_shuffle_flag in (1,2)
+                    and user_id is not null and user_id > 0
+                    and search_query is not null and search_query <> ''
+                    and request_id is not null
+                    and length(search_query) <= 66
+            )as tb_base
+            left join
+            (
+                select 
+                    search_query,
+                    collect_set(cat2_id) as cat2_set,
+                    collect_set(cat3_id) as cat3_set
+                from 
+                (
+                    select
+                        goods_id  as item_id, 
+                        search_query
+                    from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
+                    where dt = '{dt}'
+                        and imp_shuffle_flag in (1,2)
+                        and user_id is not null and user_id > 0
+                        and search_query is not null and search_query <> ''
+                        and request_id is not null
+                        and length(search_query) <= 66
+                )as tb_base
+                inner join
+                (
+                    select
+                        goods_id,
+                        cat2_id,
+                        cat3_id
+                    from vip_searecap.v_ads_common_item_entity
+                    where dt = '{dt}'
+                )as tb_info on tb_base.item_id = tb_info.goods_id
+                group by search_query
+            )as aaa
         """.format(dt=date)
     print(f"[LOG] The sql is {expose_data}")
     return spark_context.sql(expose_data)
@@ -248,6 +295,7 @@ def add_rel_hard_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_
         temp_cat2 = int(temp_info['cat2_id'])
         temp_cat3 = int(temp_info['cat3_id'])
         if temp_cat2 in cat2_set and temp_cat3 in cat3_set and temp_id != target_item:
+            print(f'the {temp_id} is added')
             return temp_id
 
 
@@ -264,6 +312,7 @@ def add_rel_easy_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_
         temp_cat2 = int(temp_info['cat2_id'])
         temp_cat3 = int(temp_info['cat3_id'])
         if temp_cat2 not in cat2_set and temp_cat3 not in cat3_set and temp_id != target_item:
+            print(f'the {temp_id} is added')
             return temp_id
 
 
@@ -276,8 +325,10 @@ def add_non_rel_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_s
         if try_time >= max_try:
             return int(sampled_neg_list[random.randint(0, sample_size)]['goods_id'])
         temp_info = sampled_neg_list[random.randint(0, sample_size)]
+        temp_id = int(temp_info['goods_id'])
         if int(temp_info['goods_id']) != target_item:
-            return int(temp_info['goods_id'])
+            print(f'the {temp_id} is added')
+            return temp_id
 
 
 @F.udf(MapType(StringType(), StringType()))
