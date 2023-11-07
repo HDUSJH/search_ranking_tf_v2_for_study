@@ -34,8 +34,8 @@ def gen_clicked_data(date, spark_context, alpha=0.00001):
                 is_clk, 
                 is_addcart, 
                 is_order,
-                nvl(cat2_set, collect_set(-1)) as cat2_set,
-                nvl(cat3_set, collect_set(-1)) as cat3_set,
+                nvl(cat2_set, array(-1)) as cat2_set,
+                nvl(cat3_set, array(-1)) as cat3_set,
                 rand_data,
                 nvl(click_pv, 0) as click_pv,
                 click_pv_rate,
@@ -403,11 +403,11 @@ def gen_entity(req, uid, qry, item, rel_non_expose_neg, rel_expose_neg, rel_clic
 if __name__ == '__main__':
     os.environ['HADOOP_USER_NAME'] = 'hdfs'
     sc = SparkSession.builder.appName("Search-Recall-UQI-Heat-Beat").enableHiveSupport().getOrCreate()
-
     dt = sys.argv[2]  # 外部传入的日期参数
-
+    alpha = float(sys.argv[3])
+    print(f'the sys is {sys}, dt is {dt}, alpha is {alpha}')
     # 产出基础的数据正样本
-    click_data = gen_clicked_data(date=dt, spark_context=sc)
+    click_data = gen_clicked_data(date=dt, spark_context=sc, alpha=alpha)
     click_data.cache()
     print(f'Before filtered, the click_data count is {click_data.count()}')
 
@@ -430,6 +430,7 @@ if __name__ == '__main__':
     '''
     request_id = sample_with_hard_neg['request_id']
     mid = sample_with_hard_neg['mid']
+    uid = sample_with_hard_neg['user_id']
     query = sample_with_hard_neg['search_query']
     item_id = sample_with_hard_neg['item_id']
 
@@ -447,13 +448,18 @@ if __name__ == '__main__':
     order_neg = sample_with_hard_neg['order_neg']
 
     col_log_id = gen_logid(request_id, mid, query, item_id)
-    col_entities = gen_entity(request_id, mid, query, item_id, rel_non_expose_neg, rel_expose_neg, rel_click_neg,
+    '''
+    req, uid, qry, item, rel_non_expose_neg, rel_expose_neg, rel_click_neg,
+               rel_cart_neg, rel_order_neg, rel_non_expose_easy_neg, rel_expose_easy_neg,
+               non_expose_neg, expose_neg, click_neg, cart_neg, order_neg
+    '''
+    col_entities = gen_entity(request_id, uid, query, item_id, rel_non_expose_neg, rel_expose_neg, rel_click_neg,
                               rel_cart_neg, rel_order_neg, rel_non_expose_easy_neg, rel_expose_easy_neg,
-                              expose_neg, click_neg, cart_neg, order_neg)
+                              non_expose_neg, expose_neg, click_neg, cart_neg, order_neg)
     col_label = F.create_map(list(chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in sample_with_hard_neg.columns if "is_" in name)))).alias("label")
     col_extra = gen_dummy_extra().alias("extra")
 
     final = sample_with_hard_neg.select(col_log_id, col_entities, col_label, col_extra)
     save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231030_heat_v3/{dt}/".format(dt=dt)
-    final.repar.write.format("orc").mode("overwrite").save(save_path)
-    final.write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_entity_sample_{dt}")
+    final.write.format("orc").mode("overwrite").save(save_path)
+    final.write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_entity_sample_v3_{dt}")
