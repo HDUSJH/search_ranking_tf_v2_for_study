@@ -1,11 +1,11 @@
-from pyspark.sql import SparkSession
-from pyspark.sql.types import StringType, FloatType, IntegerType, MapType, StructField, StructType, ArrayType, BinaryType, ByteType, LongType
-import pyspark.sql.functions as F
-
 import warnings
 
+import pyspark.sql.functions as F
+from pyspark.sql import SparkSession
+from pyspark.sql.types import StringType, StructField, StructType, ArrayType, BinaryType
+
 warnings.filterwarnings('ignore')
-import math, sys, time, os, random, subprocess, datetime, json, re
+import sys, os
 
 os.environ['HADOOP_USER_NAME'] = 'hdfs'
 
