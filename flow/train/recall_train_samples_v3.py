@@ -400,6 +400,11 @@ def gen_entity(req, uid, qry, item, rel_non_expose_neg, rel_expose_neg, rel_clic
     return ans
 
 
+def drop_and_create_table(data, table_name, sc: SparkSession):
+    sc.sql(f'drop table if exists {table_name}')
+    data.write.mode("overwrite").format('ORC').saveAsTable(table_name)
+
+
 if __name__ == '__main__':
     os.environ['HADOOP_USER_NAME'] = 'hdfs'
     sc = SparkSession.builder.appName("Search-Recall-UQI-Heat-Beat").enableHiveSupport().getOrCreate()
@@ -419,7 +424,7 @@ if __name__ == '__main__':
     negative = gen_relevance_neg_info(dt=dt, positive_count=positive_sample_count, sc=sc)
     sample_with_hard_neg = add_neg(positive_sample=positive_sample, neg=negative)
     sample_with_hard_neg.createOrReplaceTempView("sample_with_hard_neg_view")
-    sample_with_hard_neg.write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_sample_with_hard_neg_v3_{dt}")
+    drop_and_create_table(data=sample_with_hard_neg, table_name=f"temp_vip_searecap_sea.leo_check_sample_with_hard_neg_v3_{dt}", sc=sc)
 
     # 开始生成orc的逻辑
     '''
@@ -447,7 +452,7 @@ if __name__ == '__main__':
     cart_neg = sample_with_hard_neg['cart_neg']
     order_neg = sample_with_hard_neg['order_neg']
 
-    col_log_id = gen_logid(request_id, mid, query, item_id)
+    col_log_id = gen_logid(request_id, mid, query, item_id).alias("logid")
     '''
     req, uid, qry, item, rel_non_expose_neg, rel_expose_neg, rel_click_neg,
                rel_cart_neg, rel_order_neg, rel_non_expose_easy_neg, rel_expose_easy_neg,
@@ -455,11 +460,11 @@ if __name__ == '__main__':
     '''
     col_entities = gen_entity(request_id, uid, query, item_id, rel_non_expose_neg, rel_expose_neg, rel_click_neg,
                               rel_cart_neg, rel_order_neg, rel_non_expose_easy_neg, rel_expose_easy_neg,
-                              non_expose_neg, expose_neg, click_neg, cart_neg, order_neg)
+                              non_expose_neg, expose_neg, click_neg, cart_neg, order_neg).alias('entities')
     col_label = F.create_map(list(chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in sample_with_hard_neg.columns if "is_" in name)))).alias("label")
     col_extra = gen_dummy_extra().alias("extra")
 
-    final = sample_with_hard_neg.select(col_log_id, col_entities, col_label, col_extra)
+    final = sample_with_hard_neg.select(col_log_id, col_entities, col_label, col_extra).alias("logid")
     save_path = "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_samples_v20231030_heat_v3/{dt}/".format(dt=dt)
     final.write.format("orc").mode("overwrite").save(save_path)
-    final.write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_entity_sample_v3_{dt}")
+    drop_and_create_table(data=final, table_name=f"temp_vip_searecap_sea.leo_check_entity_sample_v3_{dt}", sc=sc)

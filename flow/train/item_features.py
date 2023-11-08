@@ -105,8 +105,185 @@ def pb_serialize(row):
 ########################################################################
 
 
-for i, arg in enumerate(sys.argv):
-     print("ARG#{}: {}".format(i, arg))
+if __name__ == '__main__':
+    base_sql = """
+        select 
+            tb_sample.goods_id,
+            tb_base.spu_id ,
+            tb_base.cat3_id,
+            tb_base.brandsn,
+            tb_base.brandsn_level,
+            tb_base.is_new,
+            tb_base.is_hot,
+            tb_base.is_vip_special, 
+            tb_base.spu_age,
+            tb_base.gender,
+            tb_base.suit_season,
+            tb_base.spu_item,
+            tb_base.spu_sellpoint,
+            tb_base.main_prod_id_st,
+            tb_base.ext_prod_id_lst,
+            tb_base.property_id_lst,
+            tb_base.color ,
+            tb_base.size,
+            tb_base.has_video,
+            tb_base.pic_num,
+            tb_base.cd_level,
+            tb_base.bp_level,
+            tb_base.arrival_price,
+            bucket_pv_ctr_smooth,
+            bucket_pv_car_smooth,
+            bucket_pv_cvr_smooth,
+            bucket_pv_ctcvr_smooth,
+            bucket_pv_ctr_30d,
+            bucket_pv_car_30d,
+            bucket_pv_cvr_30d,
+            bucket_pv_ctcvr_30d,
+            bucket_pv_ctr_5d,
+            bucket_pv_car_5d,
+            bucket_pv_cvr_5d,
+            bucket_pv_ctcvr_5d,
+            w2v_word_mean,
+            w2v_char_mean,
+            bert_emb,
+            wear_tag_list
+            title_segs ,
+            title_main_prods ,
+            title_vice_prods ,
+            title_props 
+        from
+        (
+            select
+                goods_id
+            from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
+            where dt = '${dt}'
+                    and imp_shuffle_flag in (1,2)
+                    and user_id is not null and user_id > 0
+                    and search_query is not null and search_query <> ''
+                    and request_id is not null
+            group by goods_id
+        )as tb_sample
+        left join
+        (
+            select 
+                goods_id,
+                spu_info['spu_id'] as spu_id ,
+                cat3_id,
+                brandsn,
+                brandsn_level,
+                spu_info['is_new'] as is_new,
+                spu_info['is_hot'] as is_hot,
+                spu_info['is_vip_special'] as is_vip_special, 
+                spu_info['spu_age'] as spu_age,
+                spu_info['gender'] as gender,
+                spu_info['suit_season'] as suit_season,
+                spu_info['spu_item'] as spu_item,
+                spu_info['spu_sellpoint'] as spu_sellpoint,
+                spu_info['main_prod_id_st'] as main_prod_id_st,
+                spu_info['ext_prod_id_lst'] as ext_prod_id_lst,
+                spu_info['property_id_lst'] as property_id_lst,
+                pic_info['color'] as color ,
+                pic_info['size'] as size,
+                pic_info['has_video'] as has_video,
+                pic_info['pic_num'] as pic_num,
+                cd_level,
+                bp_level,
+                goods_price_info['arrival_price'] as arrival_price
+            from vip_searecap.v_ads_common_item_entity
+            where dt = '${dt}'
+        )as tb_base on tb_sample.goods_id = tb_base.goods_id
+        left join
+        (
+            select
+                goods_id,
+                ntile(20) over(partition by 1 order by pv_ctr_smooth) as bucket_pv_ctr_smooth,
+                ntile(20) over(partition by 1 order by pv_car_smooth) as bucket_pv_car_smooth,
+                ntile(20) over(partition by 1 order by pv_cvr_smooth) as bucket_pv_cvr_smooth,
+                ntile(20) over(partition by 1 order by pv_ctcvr_smooth) as bucket_pv_ctcvr_smooth
+            from vip_searecap_sea.ads_search_item_statistic_smooth
+            where dt = '${dt}'
+        )as tb_smooth_pv on tb_sample.goods_id = tb_smooth_pv.goods_id
+        left join
+        (
+            select
+                goods_id,
+                ntile(20) over(partition by 1 order by pv_ctr_30d) as bucket_pv_ctr_30d,
+                ntile(20) over(partition by 1 order by pv_car_30d) as bucket_pv_car_30d,
+                ntile(20) over(partition by 1 order by pv_cvr_30d) as bucket_pv_cvr_30d,
+                ntile(20) over(partition by 1 order by pv_ctcvr_30d) as bucket_pv_ctcvr_30d
+            from vip_searecap_sea.ads_search_item_statistic_smooth
+            where dt = '${dt}'
+        )as tb_30d_pv on tb_sample.goods_id = tb_30d_pv.goods_id
+        left join
+        (
+            select
+                goods_id,
+                ntile(20) over(partition by 1 order by pv_ctr_5d) as bucket_pv_ctr_5d,
+                ntile(20) over(partition by 1 order by pv_car_5d) as bucket_pv_car_5d,
+                ntile(20) over(partition by 1 order by pv_cvr_5d) as bucket_pv_cvr_5d,
+                ntile(20) over(partition by 1 order by pv_ctcvr_5d) as bucket_pv_ctcvr_5d
+            from vip_searecap_sea.ads_search_item_statistic_smooth
+            where dt = '${dt}'
+        )as tb_5d_pv on tb_sample.goods_id = tb_5d_pv.goods_id
+        left join
+        (
+            select 
+                spu_id,
+                vector_2 as w2v_word_mean,
+                vector_4 as w2v_char_mean
+            from vipreco.ads_log_spu_embedding
+            where dt = '${dt}'
+        )as tb_w2v on tb_base.spu_id = tb_w2v.spu_id
+        left join
+        (
+            select
+                cast(id as bigint) as goods_id,
+                first(embedding) as bert_emb
+            from temp_vip_intelliap_crec_nlp.crec_nlp_relevance_model_vec_item_4wx_train_v2_d300
+            where dt = '${dt}'
+                and embedding is not null
+                and length(embedding) > 100
+            group by id
+        )as tb_bert on tb_sample.goods_id = tb_bert.goods_id
+        left join
+        (
+            select
+                goods_id,
+                collect_set(wear_tag) as wear_tag_list
+            from
+            (
+                select
+                    goods_id,
+                    concat_ws('_', cast(tag_group_id as string), cast(tag_id as string)) as wear_tag
+                from vipup.ads_udb_input_goods_tags
+                where dt = '${dt}'
+                and from_table in ('temp_science.goods_color_tag_udb_input', 'vipscience.ads_style_goods_1d', 'vipscience.ads_goods_id_banxing')
+            ) a
+            group by goods_id
+        )as tb_tag on tb_sample.goods_id = tb_tag.goods_id
+        left join
+        (
+            select 
+                goods_id,
+                title_segs ,
+                title_main_prods ,
+                title_vice_prods ,
+                title_props 
+            from
+            (
+                select 
+                    goods_id,
+                    row_number() over(partition by goods_id order by rand()) as rank_index,
+                    title_segs ,
+                    title_main_prods ,
+                    title_vice_prods ,
+                    title_props 
+                from vipreco.ads_search_rel_item_main_tags_v3
+                where dt = '${dt}'
+            )as tb_base
+            where rank_index = 1
+        )as tb_title on tb_sample.goods_id = tb_tag.goods_id
+    """
 
 dt = sys.argv[2]
 
@@ -116,183 +293,3 @@ sc.sparkContext.setLogLevel('WARN')
 sc.sparkContext.addPyFile("hdfs://bipcluster/user/xin08.wen/spark/ser_item_extra_pb2.py")
 
 import ser_item_extra_pb2 as ser_item_ent_pb2
-
-# 1.读item向量数据: w2v(from甘超, spu粒度), bert(from匡宇, goods_id粒度)
-# 2.读item标签数据: 包括商品标签聚合V3(item侧NER结果等), 穿戴精选标签(from迦吟)
-# 3.构造n-gram特征: 从item entity的spu标题里构造
-# 4.序列化并保存ORC
-# ------------------------------------------------------------------------------------
-
-# step1
-sql_1_1 = \
-    """
-    select
-        spu_id,
-        vector_2 as w2v_word_mean,
-        vector_3 as w2v_word_max,
-        vector_4 as w2v_char_mean,
-        vector_5 as w2v_char_max
-    from vipreco.ads_log_spu_embedding
-    where dt = '{dt}'
-    """.format(dt=dt)
-
-sql_1_2 = \
-    """
-    select
-        cast(id as bigint) as goods_id,
-        first(embedding) as bert_emb
-    from temp_vip_intelliap_crec_nlp.crec_nlp_relevance_model_vec_item_4wx_train_v2_d300
-    where dt = '{dt}'
-        and embedding is not null
-        and length(embedding) > 100
-    group by id
-    """.format(dt=dt)
-
-df_w2v_emb = sc.sql(sql_1_1)
-df_bert_emb = sc.sql(sql_1_2)
-
-
-# step2
-sql_2_1 = \
-    """
-    select
-        a.*,
-        b.brand_en,
-        b.brand_ch
-    from
-    (
-        select
-            goods_id,
-            title_segs,
-            title_main_prods,
-            title_vice_prods,
-            title_props,
-            add_main_prods,
-            add_vice_prods,
-            add_props,
-            spu_qry_terms
-        from vipreco.ads_search_rel_item_main_tags_v3
-        where dt = '${dt}'
-    ) a
-    left join
-    (
-        select
-            merchandise_no as goods_id,
-            brand_store_name_en as brand_en,
-            brand_store_name_ch as brand_ch
-        from viprpdm.dm_prd_normal_merchandise_info
-        where dt = '${dt}'
-    ) b
-    on a.goods_id = b.goods_id
-    """.format(
-        tb1=HIVE_TAB_ITEM_MAIN_TAGS,
-        tb2=HIVE_TAB_ITEM_INFO,
-        dt=dt
-    )
-
-sql_2_2 = \
-    """
-    select
-        goods_id,
-        collect_set(wear_tag) as wear_tag_list
-    from
-    (
-        select
-            goods_id,
-            concat_ws('_', cast(tag_group_id as string), cast(tag_id as string)) as wear_tag
-        from vipup.ads_udb_input_goods_tags
-        where dt = '{dt}'
-        and from_table in ('temp_science.goods_color_tag_udb_input', 'vipscience.ads_style_goods_1d', 'vipscience.ads_goods_id_banxing')
-    ) a
-    group by goods_id
-    """.format(
-        tb=HIVE_TAB_ITEM_UDB_TAGS,
-        dt=dt
-    )
-
-df_main_tag = sc.sql(sql_2_1)
-df_udf_tag = sc.sql(sql_2_2)
-
-
-# step_3
-sql_3 = \
-    """
-    select
-        t1.goods_id,
-        t2.w2v_word_mean,
-        t2.w2v_word_max,
-        t2.w2v_char_mean,
-        t2.w2v_char_max,
-        t3.bert_emb,
-        t4.title_main_prods,
-        t4.title_vice_prods,
-        t4.title_props,
-        t4.add_main_prods,
-        t4.add_vice_prods,
-        t4.add_props,
-        t4.spu_qry_terms,
-        t5.wear_tag_list,
-        t4.title_segs,
-        t4.brand_en,
-        t4.brand_ch
-    from
-    (
-        select goods_id, spu_id from {tb} where dt = '{dt}'
-    ) t1
-    left join
-    (
-        select * from temp_table_df_w2v_emb
-    ) t2
-    on t1.spu_id = t2.spu_id
-    left join
-    (
-        select * from temp_table_df_bert_emb
-    ) t3
-    on t1.goods_id = t3.id
-    left join
-    (
-        select * from temp_table_df_main_tag
-    ) t4
-    on t1.goods_id = t4.goods_id
-    left join
-    (
-        select * from temp_table_df_udf_tag
-    ) t5
-    on t1.goods_id = t5.goods_id
-    """.format(
-        tb=HIVE_TAB_ITEM_ENTITY,
-        dt=dt
-    )
-
-df_w2v_emb.registerTempTable("temp_table_df_w2v_emb")
-df_bert_emb.registerTempTable("temp_table_df_bert_emb")
-df_main_tag.registerTempTable("temp_table_df_main_tag")
-df_udf_tag.registerTempTable("temp_table_df_udf_tag")
-
-df_item = sc.sql(sql_3)
-df_item = df_item.withColumn("title_segs_add", get_title_segs_add(df_item["title_segs"], df_item["brand_en"], df_item["brand_ch"]))
-df_item = df_item.drop("title_segs", "brand_en", "brand_ch")
-
-df_item = df_item.withColumn("title_unigram", title_ngram(df_item["title_segs_add"], F.lit(1)))
-df_item = df_item.withColumn("title_bigram", title_ngram(df_item["title_segs_add"], F.lit(2)))
-df_item = df_item.withColumn("title_trigram", title_ngram(df_item["title_segs_add"], F.lit(3)))
-
-
-# step4
-schema = StructType([
-    StructField("id", StringType(), True),
-    StructField("value", BinaryType(), True)
-])
-df_item = df_item.rdd.map(pb_serialize).toDF(schema=schema)
-
-
-save_path = "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/{}/ser_item_extra".format(dt)
-df_item.repartition(200).write.format("orc").mode("overwrite").save(save_path)
-
-
-########################################################################
-
-try:
-    sc.stop()
-except:
-    pass
