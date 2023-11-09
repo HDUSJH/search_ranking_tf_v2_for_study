@@ -22,19 +22,19 @@ def create_item_features(item: SearchItemExtraSchema, fe: FeatureExtract, tag=''
         f"sparse_seq_spu_age{tag}": sparse_seq(item.spu_age, col_id=311, fixed_length=50),  # 商品适用年龄
         f"sparse_seq_spu_season{tag}": sparse_seq(item.suit_season, col_id=312, fixed_length=50),  # 商品适用季节
         f"sparse_seq_spu_words{tag}": sparse_seq(item.spu_item, col_id=313, fixed_length=50),  # 商品物品词
-        f"sparse_seq_spu_sellpoint{tag}": sparse_seq(item.spu_info.spu_sellpoint, col_id=314, fixed_length=50),  # 商品卖点
-        f"sparse_seq_spu_main_prod_id{tag}": sparse_seq(item.spu_info.main_prod_id_st, col_id=315, fixed_length=50),  # 商品主产品词id
-        f"sparse_seq_spu_ext_prod_id{tag}": sparse_seq(item.spu_info.ext_prod_id_lst, col_id=316, fixed_length=50),  # 商品副产品词id
-        f"sparse_seq_spu_prop_id{tag}": sparse_seq(item.spu_info.property_id_lst, col_id=317, fixed_length=50),  # 商品属性词id
-        f"sparse_seq_item_pic_color{tag}": sparse_seq(item.pic_info.color, col_id=318, fixed_length=50),  # 商品颜色
-        f"sparse_seq_item_pic_size{tag}": sparse_seq(item.pic_info.size, col_id=319, fixed_length=50),  # 商品尺码
-        f"sparse_has_video{tag}": sparse(item.pic_info.has_video, col_id=320),
-        f"sparse_pic_num{tag}": sparse(segment(item.pic_info.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100], start=-1), col_id=321),
+        f"sparse_seq_spu_sellpoint{tag}": sparse_seq(item.spu_sellpoint, col_id=314, fixed_length=50),  # 商品卖点
+        f"sparse_seq_spu_main_prod_id{tag}": sparse_seq(item.main_prod_id_st, col_id=315, fixed_length=50),  # 商品主产品词id
+        f"sparse_seq_spu_ext_prod_id{tag}": sparse_seq(item.ext_prod_id_lst, col_id=316, fixed_length=50),  # 商品副产品词id
+        f"sparse_seq_spu_prop_id{tag}": sparse_seq(item.property_id_lst, col_id=317, fixed_length=50),  # 商品属性词id
+        f"sparse_seq_item_pic_color{tag}": sparse_seq(item.color, col_id=318, fixed_length=50),  # 商品颜色
+        f"sparse_seq_item_pic_size{tag}": sparse_seq(item.size, col_id=319, fixed_length=50),  # 商品尺码
+        f"sparse_has_video{tag}": sparse(item.has_video, col_id=320),
+        f"sparse_pic_num{tag}": sparse(segment(item.pic_num, [0, 1, 2, 3, 4, 10, 20, 50, 100], start=-1), col_id=321),
         f"sparse_cd_level{tag}": sparse(item.cd_level, col_id=322),  # 穿戴品牌等级
         f"sparse_bp_level{tag}": sparse(item.bp_level, col_id=323),  # 标品品牌等级
-        f"sparse_cat2_price{tag}": sparse(
-            item.cat2_id,
-            segment(item.goods_price_info.arrival_price, bucket=[0.000001, 25.0, 36.0, 47.4, 59.0, 69.0, 80.0, 94.0, 107.0, 121.0, 139.0, 158.0, 179.0, 205.02, 241.0, 288.0, 349.0, 444.6, 599.0, 999.0], start=-1),
+        f"sparse_cat3_price{tag}": sparse(
+            item.cat3_id,
+            segment(item.arrival_price, bucket=[0.000001, 25.0, 36.0, 47.4, 59.0, 69.0, 80.0, 94.0, 107.0, 121.0, 139.0, 158.0, 179.0, 205.02, 241.0, 288.0, 349.0, 444.6, 599.0, 999.0], start=-1),
             col_id=324
         ),
 
