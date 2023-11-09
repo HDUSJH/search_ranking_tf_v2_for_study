@@ -83,7 +83,11 @@ class BaseFramework:
                 
             else:
                 self.restore_dthm = self.args.restore_dthm
-            self.task_restore_dir = self.get_restore_dir(self.restore_dthm) 
+            self.task_restore_dir = self.get_restore_dir(self.restore_dthm)
+
+        self.skip_days = [x for x in conf_parser.args.skip_dt.split('|')] if conf_parser.args.skip_dt else []
+        logging.info("skip_days:")
+        logging.info(self.skip_days)
         self.date_arr = self.get_train_dates()
         self.eval_days = self.args.eval_days
 
@@ -196,7 +200,7 @@ class BaseFramework:
         cur_day = self.start_date
         end_date = self.end_date
         while cur_day <= end_date:
-            if cur_day.strftime("%Y%m%d") not in self.task_yaml['skip_days']:
+            if cur_day.strftime("%Y%m%d") not in self.skip_days:
                 dates_arr.append(cur_day.strftime("%Y%m%d"))
             cur_day += timedelta(days=1)
         return dates_arr
@@ -205,13 +209,13 @@ class BaseFramework:
         self.warmup_path = None
         if date_arr is None:
             date_arr = self.date_arr
-        logging.info("the daily train data : {}".format(date_arr))
+        logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"),"the daily train data : {}".format(date_arr))
         for one_date in date_arr:
             if self.save_dir is not None:
                 self.task_restore_dir = self.save_dir
             self.get_save_dir(one_date)
-            logging.info("save_dir: {}".format(self.save_dir))
-            logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
+            logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"),"save_dir: {}".format(self.save_dir))
+            logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"),"task_restore_dir before: {}".format(self.task_restore_dir))
             train_path = self.task_yaml["data.path.train"].format(one_date)
             logging.info("train_files: {}".format(train_path))
             all_train_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
@@ -221,18 +225,21 @@ class BaseFramework:
 
             train_files = all_train_files[0:train_size]
             test_files = all_train_files[train_size:]
-            logging.info("train_files nums: {}".format(len(train_files)))
-            logging.info("test_files nums: {}".format(len(test_files)))
+            logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"),"train_files nums: {}".format(len(train_files)))
+            logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"),"test_files nums: {}".format(len(test_files)))
             predict_out = self.task_yaml["predict_out"]
             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
             if self.task_restore_dir is not None:
+                logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"), "begin all predict")
                 self.predict(all_train_files, remote_save_dir)
             self.train(train_files)
             self.task_restore_dir = self.save_dir
-            logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
+            logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"),"task_restore_dir after: {}".format(self.task_restore_dir))
             test_predict_out = self.task_yaml["test_predict_out"]
+            logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"), "begin test predict")
             remote_save_dir = test_predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
             self.predict(test_files, remote_save_dir)
+            logging.info(datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f"), "begin second train")
             self.train(test_files, is_load_save_dir=True)
             if ts.is_chief():
                 self.clean_ckp()

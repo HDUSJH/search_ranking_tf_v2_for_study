@@ -50,6 +50,8 @@ def get_args():
                         help='feature importance eval_index, default 0')
     parser.add_argument('--feature_importance', type=bool, default=False,
                         help='is feature importance assessment enabled, default False')
+    parser.add_argument('--skip_dt', type=str, default="",
+                        help='skip_dt, like 20231006|20231007|20231031')
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''
