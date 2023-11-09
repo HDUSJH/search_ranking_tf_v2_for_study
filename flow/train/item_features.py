@@ -50,52 +50,52 @@ def pb_serialize(row):
         return list(set(x.split(","))) if x is not None and x != "" else []
 
     item_entity = search_item_extra.SearchItemExtra()
-    item_entity.item_id = row[0]
-    item_entity.spu_id = row[1]
-    item_entity.cat3_id = row[2]
-    item_entity.brandsn = row[3]
-    item_entity.brandsn_level = row[4]
-    item_entity.is_new = row[5]
-    item_entity.is_hot = row[6]
-    item_entity.is_vip_special = row[7]
-    item_entity.spu_age = row[8]
-    item_entity.gender = row[9]
-    item_entity.suit_season = row[10]
-    item_entity.spu_item = row[11]
-    item_entity.spu_sellpoint = row[12]
-    item_entity.main_prod_id_st = row[13]
-    item_entity.ext_prod_id_lst = row[14]
-    item_entity.property_id_lst = row[15]
-    item_entity.color = row[16]
-    item_entity.size = row[17]
-    item_entity.has_video = row[18]
-    item_entity.pic_num = row[19]
-    item_entity.cd_level = row[20]
-    item_entity.bp_level = row[21]
-    item_entity.arrival_price = row[22]
-    item_entity.bucket_pv_ctr_smooth = row[23]
-    item_entity.bucket_pv_car_smooth = row[24]
-    item_entity.bucket_pv_cvr_smooth = row[25]
-    item_entity.bucket_pv_ctcvr_smooth = row[26]
-    item_entity.bucket_pv_ctr_30d = row[27]
-    item_entity.bucket_pv_car_30d = row[28]
-    item_entity.bucket_pv_cvr_30d = row[29]
-    item_entity.bucket_pv_ctcvr_30d = row[30]
-    item_entity.bucket_pv_ctr_5d = row[31]
-    item_entity.bucket_pv_car_5d = row[32]
-    item_entity.bucket_pv_cvr_5d = row[33]
-    item_entity.bucket_pv_ctcvr_5d = row[34]
-    item_entity.w2v_word_mean = row[35] if row[35] is not None else []
-    item_entity.w2v_char_mean = row[36] if row[36] is not None else []
-    item_entity.bert_emb = list(map(float, row[37].split(","))) if row[37] is not None else []
-    item_entity.wear_tag_list = (row[38] if row[38] is not None else [])[:MAX_SEQ_LEN]
-    item_entity.title_main_prods = _get_split(row[39])[:MAX_SEQ_LEN]
-    item_entity.title_vice_prods = _get_split(row[40])[:MAX_SEQ_LEN]
-    item_entity.title_props = _get_split(row[41])[:MAX_SEQ_LEN]
-    item_entity.title_segs_add = _get_split(row[42])[:MAX_SEQ_LEN]
-    item_entity.title_unigram = row[43][:MAX_SEQ_LEN]
-    item_entity.title_bigram = row[44][:MAX_SEQ_LEN]
-    item_entity.title_trigram = row[45][:MAX_SEQ_LEN]
+    item_entity.goods_id = row[0]
+    item_entity.spu_id = row[1] if row[1] is not None else 9999999
+    item_entity.cat3_id = row[2] if row[2] is not None else 9999999
+    item_entity.brandsn = row[3] if row[3] is not None else 9999999
+    item_entity.brandsn_level = row[4] if row[4] is not None else '-1'
+    item_entity.is_new = row[5] if row[5] is not None else 9999999
+    item_entity.is_hot = row[6] if row[6] is not None else 9999999
+    item_entity.is_vip_special = row[7] if row[7] is not None else 9999999
+    item_entity.spu_age.extend(row[8] if row[8] is not None else [])
+    item_entity.gender.extend(row[9] if row[9] is not None else [])
+    item_entity.suit_season.extend(row[10] if row[10] is not None else [])
+    item_entity.spu_item.extend(row[11] if row[11] is not None else [])
+    item_entity.spu_sellpoint.extend(row[12] if row[12] is not None else [])
+    item_entity.main_prod_id_st.extend(row[13] if row[13] is not None else [])
+    item_entity.ext_prod_id_lst.extend(row[14] if row[14] is not None else [])
+    item_entity.property_id_lst.extend(row[15] if row[15] is not None else [])
+    item_entity.color.extend(row[16] if row[16] is not None else [])
+    item_entity.size.extend(row[17] if row[17] is not None else [])
+    item_entity.has_video = row[18] if row[18] is not None else 9999999
+    item_entity.pic_num = row[19] if row[19] is not None else 9999999
+    item_entity.cd_level = row[20] if row[20] is not None else 9999999
+    item_entity.bp_level = row[21] if row[21] is not None else 9999999
+    item_entity.arrival_price = row[22] if row[22] is not None else 0.
+    item_entity.bucket_pv_ctr_smooth = row[23] if row[23] is not None else 9999999
+    item_entity.bucket_pv_car_smooth = row[24] if row[24] is not None else 9999999
+    item_entity.bucket_pv_cvr_smooth = row[25] if row[25] is not None else 9999999
+    item_entity.bucket_pv_ctcvr_smooth = row[26] if row[26] is not None else 9999999
+    item_entity.bucket_pv_ctr_30d = row[27] if row[27] is not None else 9999999
+    item_entity.bucket_pv_car_30d = row[28] if row[28] is not None else 9999999
+    item_entity.bucket_pv_cvr_30d = row[29] if row[29] is not None else 9999999
+    item_entity.bucket_pv_ctcvr_30d = row[30] if row[30] is not None else 9999999
+    item_entity.bucket_pv_ctr_5d = row[31] if row[31] is not None else 9999999
+    item_entity.bucket_pv_car_5d = row[32] if row[32] is not None else 9999999
+    item_entity.bucket_pv_cvr_5d = row[33] if row[33] is not None else 9999999
+    item_entity.bucket_pv_ctcvr_5d = row[34] if row[34] is not None else 9999999
+    item_entity.w2v_word_mean.extend(row[35] if row[35] is not None else [])
+    item_entity.w2v_char_mean.extend(row[36] if row[36] is not None else [])
+    item_entity.bert_emb.extend(list(map(float, row[37].split(","))) if row[37] is not None else [])
+    item_entity.wear_tag_list.extend((row[38] if row[38] is not None else [])[:MAX_SEQ_LEN])
+    item_entity.title_main_prods.extend(_get_split(row[39])[:MAX_SEQ_LEN])
+    item_entity.title_vice_prods.extend(_get_split(row[40])[:MAX_SEQ_LEN])
+    item_entity.title_props.extend(_get_split(row[41])[:MAX_SEQ_LEN])
+    item_entity.title_segs_add.extend(_get_split(row[42])[:MAX_SEQ_LEN])
+    item_entity.unigram_list.extend(row[43][:MAX_SEQ_LEN])
+    item_entity.bigram_list.extend(row[44][:MAX_SEQ_LEN])
+    item_entity.trigram_list.extend(row[45][:MAX_SEQ_LEN])
 
     return [str(row[0]), bytearray(item_entity.SerializeToString())]
 
@@ -179,12 +179,12 @@ if __name__ == '__main__':
         where dt = '{dt}'
     """.format(dt=dt)
     data = sc.sql(base_sql)
-    data = data.withColumn('title_segs_add', get_title_segs_add(data["title_segs"], data["brand_en"], data["brand_ch"]))
+    data = data.repartition(2048).withColumn('title_segs_add', get_title_segs_add(data["title_segs"], data["brand_en"], data["brand_ch"]))
     data = data.drop("title_segs", "brand_en", "brand_ch")
     data = data.withColumn("title_unigram", title_ngram(data["title_segs_add"], F.lit(1)))
     data = data.withColumn("title_bigram", title_ngram(data["title_segs_add"], F.lit(2)))
     data = data.withColumn("title_trigram", title_ngram(data["title_segs_add"], F.lit(3)))
-    data.repartition(2048).write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_recall_item_extra_v3_{dt}")
+    data.write.mode("overwrite").format('ORC').saveAsTable(f"temp_vip_searecap_sea.leo_check_recall_item_extra_v3_{dt}")
     data = data.rdd.map(pb_serialize).toDF(schema=schema)
     save_path = "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/{dt}/search_item_extra".format(dt=dt)
-    data.repartition(2048).write.format("orc").mode("overwrite").save(save_path)
+    data.write.format("orc").mode("overwrite").save(save_path)

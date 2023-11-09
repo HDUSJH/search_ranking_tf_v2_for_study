@@ -8,10 +8,11 @@ import numpy as np
 import pyspark.sql.functions as F
 from pyspark.sql import SparkSession
 from pyspark.sql.types import StringType, FloatType, IntegerType, StructField, StructType, ArrayType, BinaryType, MapType
-from pyspark.broadcast import Broadcast
+from concurrent.futures import ThreadPoolExecutor
 
 warnings.filterwarnings('ignore')
-
+MAX_TRY = 10000
+ITEM_TRY = 50
 schema_ent = ArrayType(
     StructType([
         StructField("id", StringType(), True),
@@ -153,7 +154,7 @@ def add_neg(positive_sample, neg):
             'rel_non_expose_easy_neg', 'rel_expose_easy_neg',
             'non_expose_neg', 'expose_neg', 'click_neg', 'cart_neg', 'order_neg']
 
-    positive_data = positive_sample.repartition(2048).rdd.map(
+    positive_data = positive_sample.repartition(1024).rdd.map(
         lambda x: (x.request_id, x.mid, x.user_id, x.item_id, x.search_query, x.is_clk, x.is_addcart, x.is_order, x.cat2_set, x.cat3_set,
                    add_rel_hard_neg(neg['bc_rel_non_expose_list'].value, neg['bc_neg_size'].value, x.item_id, x.cat2_set, x.cat3_set),
                    add_rel_hard_neg(neg['bc_rel_expose_neg_list'].value, neg['bc_neg_size'].value, x.item_id, x.cat2_set, x.cat3_set),
@@ -177,7 +178,6 @@ def add_neg(positive_sample, neg):
 
 
 def add_rel_hard_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_set: set, cat3_set: set):
-    max_try = 100000
     try_time = 0
     # (x.goods_id, x.cat2_id, x.cat3_id)
     while True:
@@ -187,14 +187,21 @@ def add_rel_hard_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_
         temp_cat2 = int(temp_info['cat2_id'])
         temp_cat3 = int(temp_info['cat3_id'])
         # 不能陷入死循环，给出一个跳出的保护逻辑
-        if try_time >= max_try or temp_cat3 is None or temp_cat2 is None:
-            return int(sampled_neg_list[random.randint(0, sample_size - 1)]['goods_id'])
+        if try_time >= MAX_TRY or temp_cat3 is None or temp_cat2 is None:
+            mini_try = 0
+            while True:
+                mini_try += 1
+                mini_item = int(sampled_neg_list[random.randint(0, sample_size - 1)]['goods_id'])
+                if mini_item != target_item:
+                    return mini_item
+                elif mini_try >= ITEM_TRY:
+                    return mini_item
+
         if temp_cat2 in cat2_set and temp_cat3 in cat3_set and temp_id != target_item:
             return temp_id
 
 
 def add_rel_easy_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_set: set, cat3_set: set):
-    max_try = 100000
     try_time = 0
     while True:
         try_time += 1
@@ -203,19 +210,25 @@ def add_rel_easy_neg(sampled_neg_list, sample_size: int, target_item: int, cat2_
         temp_cat2 = int(temp_info['cat2_id'])
         temp_cat3 = int(temp_info['cat3_id'])
         # 不能陷入死循环，给出一个跳出的保护逻辑
-        if try_time >= max_try or temp_cat3 is None or temp_cat2 is None:
-            return int(sampled_neg_list[random.randint(0, sample_size - 1)]['goods_id'])
+        if try_time >= MAX_TRY or temp_cat3 is None or temp_cat2 is None:
+            mini_try = 0
+            while True:
+                mini_try += 1
+                mini_item = int(sampled_neg_list[random.randint(0, sample_size - 1)]['goods_id'])
+                if mini_item != target_item:
+                    return mini_item
+                elif mini_try >= ITEM_TRY:
+                    return mini_item
         if temp_cat2 not in cat2_set and temp_cat3 not in cat3_set and temp_id != target_item:
             return temp_id
 
 
 def add_non_rel_neg(sampled_neg_list, sample_size: int, target_item: int):
-    max_try = 100000
     try_time = 0
     while True:
         try_time += 1
         # 不能陷入死循环，给出一个跳出的保护逻辑
-        if try_time >= max_try:
+        if try_time >= MAX_TRY:
             return int(sampled_neg_list[random.randint(0, sample_size - 1)]['goods_id'])
         temp_info = sampled_neg_list[random.randint(0, sample_size - 1)]
         temp_id = int(temp_info['goods_id'])
@@ -256,7 +269,7 @@ def gen_relevance_neg_info(dt: str, positive_count: int, sc: SparkSession):
             nvl(cart_rate, 0) as cart_rate,
             nvl(order_rate, 0) as order_rate
         from vip_searecap_sea.ads_recall_sample_pv_proportion
-        where dt = '{dt}'
+        where dt = '{dt}' and goods_id is not null
     """.format(dt=dt)
     relevance_data = sc.sql(neg_sql)
     relevance_data.cache()
@@ -417,7 +430,7 @@ if __name__ == '__main__':
     print(f'Before filtered, the click_data count is {click_data.count()}')
 
     # 进行概率采样，来打压头部热门商品
-    positive_sample = click_data.repartition(2048).filter(click_data.rand_data < click_data.sample_rate)
+    positive_sample = click_data.repartition(1024).filter(click_data.rand_data < click_data.sample_rate)
     positive_sample_count = positive_sample.count()
     print(f'After filtered, the click_data count is {positive_sample_count}')
 
