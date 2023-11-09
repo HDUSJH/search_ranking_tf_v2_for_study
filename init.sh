@@ -10,5 +10,6 @@ fepie init \
     --proto sea_recall_query_extra.proto \
     --proto search_item_statistic.proto \
     --proto QueryFeedback.proto \
+    --proto search_item_extra.proto \
     --proto ItemRT.proto
 
