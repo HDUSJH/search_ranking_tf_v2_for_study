@@ -6,6 +6,7 @@ import collections
 def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list = []):
     max_fe_map = collections.OrderedDict()
     min_fe_map = collections.OrderedDict()
+    dcn_feat_map = collections.OrderedDict()
     
     feat_list_len = []
     
@@ -49,7 +50,9 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
             
             if idx==0:
                 max_fe_map[feat] = (i*embedding_size, (i+1)*embedding_size)
-                
+                if feat in task_yaml['DCN_SEQ']:
+                    dcn_feat_map[feat] = i
+
             if idx==1:
                 min_fe_map[feat] = (feat_list_len[0]*max_emb_size+i*embedding_size, feat_list_len[0]*max_emb_size+(i+1)*embedding_size)
 
@@ -58,7 +61,7 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
         sparse_fc_inputs.append(sparse_fc_input)
         
     logging.info("the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
-    return sparse_fc_inputs, max_fe_map, min_fe_map
+    return sparse_fc_inputs, max_fe_map, min_fe_map,dcn_feat_map
 
 
 def get_sparse_embedded_test( features, emb_variables, conf_parser, mode, back_list = []):
