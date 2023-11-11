@@ -41,34 +41,6 @@ level_0:
 #    - sparse_120:12
     - sparse_131:12
 
-    # 第一批特征：user_query_rt hit
-#    - sparse_2600:12
-    - sparse_2601:12
-    - sparse_2602:12
-#    - sparse_2603:12
-    - sparse_2604:12
-#    - sparse_2605:12
-    - sparse_2606:12
-    - sparse_2607:12
-#    - sparse_2608:12
-    - sparse_2609:12
-    - sparse_2610:12
-    - sparse_2611:12
-
-    # 第二批特征：user_query_rt hit num
-#    - sparse_2612:12
-#    - sparse_2613:12
-#    - sparse_2614:12
-#    - sparse_2615:12
-    - sparse_2616:12
-    - sparse_2617:12
-    - sparse_2618:12
-    - sparse_2619:12
-#    - sparse_2620:12
-#    - sparse_2621:12
-    - sparse_2622:12
-    - sparse_2623:12
-
   sparse_seq:
     - sparse_seq_clk_spuid_long
     - sparse_seq_clk_cat3_long
@@ -204,43 +176,6 @@ level_0:
     - sparse_seq_same_query_imp_seq_ct3_id_one_session
     - sparse_seq_same_query_imp_seq_brand_id_one_session
 
-    # 第四批特征：hard search
-#    - sparse_seq_same_mainwords_cate3_click_seq_goods_id_filter_by_brand_one_session
-#    - sparse_seq_same_mainwords_cate3_click_seq_spu_id_filter_by_brand_one_session
-#    - sparse_seq_same_mainwords_cate3_click_seq_ct3_id_filter_by_brand_one_session
-    - sparse_seq_same_mainwords_cate3_click_seq_goods_id_filter_by_cat3_one_session
-    - sparse_seq_same_mainwords_cate3_click_seq_spu_id_filter_by_cat3_one_session
-    - sparse_seq_same_mainwords_cate3_click_seq_brand_id_filter_by_cat3_one_session
-#    - sparse_seq_same_mainwords_cate3_addcart_seq_goods_id_filter_by_brand_one_session
-#    - sparse_seq_same_mainwords_cate3_addcart_seq_spu_id_filter_by_brand_one_session
-#    - sparse_seq_same_mainwords_cate3_addcart_seq_ct3_id_filter_by_brand_one_session
-#    - sparse_seq_same_mainwords_cate3_addcart_seq_goods_id_filter_by_cat3_one_session
-#    - sparse_seq_same_mainwords_cate3_addcart_seq_spu_id_filter_by_cat3_one_session
-#    - sparse_seq_same_mainwords_cate3_addcart_seq_brand_id_filter_by_cat3_one_session
-#    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_goods_id_filter_by_clickbrand_filter_by_brand_one_session
-    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_spu_id_filter_by_clickbrand_filter_by_brand_one_session
-#    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_ct3_id_filter_by_clickbrand_filter_by_brand_one_session
-#    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_goods_id_filter_by_clickcat3_filter_by_cat3_one_session
-#    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_spu_id_filter_by_clickcat3_filter_by_cat3_one_session
-    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_brand_id_filter_by_clickcat3_filter_by_cat3_one_session
-    - sparse_seq_same_query_click_seq_goods_id_filter_by_brand_one_session
-    - sparse_seq_same_query_click_seq_spu_id_filter_by_brand_one_session
-    - sparse_seq_same_query_click_seq_ct3_id_filter_by_brand_one_session
-    - sparse_seq_same_query_click_seq_goods_id_filter_by_cat3_one_session
-    - sparse_seq_same_query_click_seq_spu_id_filter_by_cat3_one_session
-    - sparse_seq_same_query_click_seq_brand_id_filter_by_cat3_one_session
-#    - sparse_seq_same_query_addcart_seq_goods_id_filter_by_brand_one_session
-#    - sparse_seq_same_query_addcart_seq_spu_id_filter_by_brand_one_session
-#    - sparse_seq_same_query_addcart_seq_ct3_id_filter_by_brand_one_session
-#    - sparse_seq_same_query_addcart_seq_goods_id_filter_by_cat3_one_session
-#    - sparse_seq_same_query_addcart_seq_spu_id_filter_by_cat3_one_session
-#    - sparse_seq_same_query_addcart_seq_brand_id_filter_by_cat3_one_session
-    - sparse_seq_same_query_imp_bot_not_click_seq_goods_id_filter_by_clickbrand_filter_by_brand_one_session
-#    - sparse_seq_same_query_imp_bot_not_click_seq_spu_id_filter_by_clickbrand_filter_by_brand_one_session
-    - sparse_seq_same_query_imp_bot_not_click_seq_ct3_id_filter_by_clickbrand_filter_by_brand_one_session
-    - sparse_seq_same_query_imp_bot_not_click_seq_goods_id_filter_by_clickcat3_filter_by_cat3_one_session
-#    - sparse_seq_same_query_imp_bot_not_click_seq_spu_id_filter_by_clickcat3_filter_by_cat3_one_session
-    - sparse_seq_same_query_imp_bot_not_click_seq_brand_id_filter_by_clickcat3_filter_by_cat3_one_session
 
 level_1:
   dense:
@@ -647,6 +582,34 @@ level_1:
 #    - sparse_2646:12
 #    - sparse_2647:12
 
+    # 第一批特征：user_query_rt hit
+    #    - sparse_2600:12
+    - sparse_2601:12
+    - sparse_2602:12
+    #    - sparse_2603:12
+    - sparse_2604:12
+    #    - sparse_2605:12
+    - sparse_2606:12
+    - sparse_2607:12
+    #    - sparse_2608:12
+    - sparse_2609:12
+    - sparse_2610:12
+    - sparse_2611:12
+
+    # 第二批特征：user_query_rt hit num
+    #    - sparse_2612:12
+    #    - sparse_2613:12
+    #    - sparse_2614:12
+    #    - sparse_2615:12
+    - sparse_2616:12
+    - sparse_2617:12
+    - sparse_2618:12
+    - sparse_2619:12
+    #    - sparse_2620:12
+    #    - sparse_2621:12
+    - sparse_2622:12
+    - sparse_2623:12
+
   sparse_seq:
     - sparse_seq_spu_gender
     - sparse_seq_spu_sellpoint
@@ -752,3 +715,41 @@ level_1:
 #    - sparse_seq_same_query_addcart_seq_brand_id_filter_by_cat3_cross_brand_one_session
     - sparse_seq_same_query_imp_bot_not_click_seq_ct3_id_filter_by_clickbrand_filter_by_brand_cross_cat3_one_session
     - sparse_seq_same_query_imp_bot_not_click_seq_brand_id_filter_by_clickcat3_filter_by_cat3_cross_brand_one_session
+
+    # 第四批特征：hard search
+    #    - sparse_seq_same_mainwords_cate3_click_seq_goods_id_filter_by_brand_one_session
+    #    - sparse_seq_same_mainwords_cate3_click_seq_spu_id_filter_by_brand_one_session
+    #    - sparse_seq_same_mainwords_cate3_click_seq_ct3_id_filter_by_brand_one_session
+    - sparse_seq_same_mainwords_cate3_click_seq_goods_id_filter_by_cat3_one_session
+    - sparse_seq_same_mainwords_cate3_click_seq_spu_id_filter_by_cat3_one_session
+    - sparse_seq_same_mainwords_cate3_click_seq_brand_id_filter_by_cat3_one_session
+    #    - sparse_seq_same_mainwords_cate3_addcart_seq_goods_id_filter_by_brand_one_session
+    #    - sparse_seq_same_mainwords_cate3_addcart_seq_spu_id_filter_by_brand_one_session
+    #    - sparse_seq_same_mainwords_cate3_addcart_seq_ct3_id_filter_by_brand_one_session
+    #    - sparse_seq_same_mainwords_cate3_addcart_seq_goods_id_filter_by_cat3_one_session
+    #    - sparse_seq_same_mainwords_cate3_addcart_seq_spu_id_filter_by_cat3_one_session
+    #    - sparse_seq_same_mainwords_cate3_addcart_seq_brand_id_filter_by_cat3_one_session
+    #    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_goods_id_filter_by_clickbrand_filter_by_brand_one_session
+    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_spu_id_filter_by_clickbrand_filter_by_brand_one_session
+    #    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_ct3_id_filter_by_clickbrand_filter_by_brand_one_session
+    #    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_goods_id_filter_by_clickcat3_filter_by_cat3_one_session
+    #    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_spu_id_filter_by_clickcat3_filter_by_cat3_one_session
+    - sparse_seq_same_mainwords_cate3_imp_bot_not_click_seq_brand_id_filter_by_clickcat3_filter_by_cat3_one_session
+    - sparse_seq_same_query_click_seq_goods_id_filter_by_brand_one_session
+    - sparse_seq_same_query_click_seq_spu_id_filter_by_brand_one_session
+    - sparse_seq_same_query_click_seq_ct3_id_filter_by_brand_one_session
+    - sparse_seq_same_query_click_seq_goods_id_filter_by_cat3_one_session
+    - sparse_seq_same_query_click_seq_spu_id_filter_by_cat3_one_session
+    - sparse_seq_same_query_click_seq_brand_id_filter_by_cat3_one_session
+    #    - sparse_seq_same_query_addcart_seq_goods_id_filter_by_brand_one_session
+    #    - sparse_seq_same_query_addcart_seq_spu_id_filter_by_brand_one_session
+    #    - sparse_seq_same_query_addcart_seq_ct3_id_filter_by_brand_one_session
+    #    - sparse_seq_same_query_addcart_seq_goods_id_filter_by_cat3_one_session
+    #    - sparse_seq_same_query_addcart_seq_spu_id_filter_by_cat3_one_session
+    #    - sparse_seq_same_query_addcart_seq_brand_id_filter_by_cat3_one_session
+    - sparse_seq_same_query_imp_bot_not_click_seq_goods_id_filter_by_clickbrand_filter_by_brand_one_session
+    #    - sparse_seq_same_query_imp_bot_not_click_seq_spu_id_filter_by_clickbrand_filter_by_brand_one_session
+    - sparse_seq_same_query_imp_bot_not_click_seq_ct3_id_filter_by_clickbrand_filter_by_brand_one_session
+    - sparse_seq_same_query_imp_bot_not_click_seq_goods_id_filter_by_clickcat3_filter_by_cat3_one_session
+    #    - sparse_seq_same_query_imp_bot_not_click_seq_spu_id_filter_by_clickcat3_filter_by_cat3_one_session
+    - sparse_seq_same_query_imp_bot_not_click_seq_brand_id_filter_by_clickcat3_filter_by_cat3_one_session
