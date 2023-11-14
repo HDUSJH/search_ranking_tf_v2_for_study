@@ -12,7 +12,7 @@ import os
 import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
-
+from datetime import timedelta, datetime
 from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v1, get_dense_feature_input, \
     get_dense_seq_feature_input, label_handler
 from layers.dcn import build_cross_net_v2
@@ -25,6 +25,7 @@ from tensorps_tf.python.training import distributed_utils
 
 
 def model_fn(features, mode, params):
+    datetime_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
     logging.info("features : {}".format(features))
     task_yaml = params.task_yaml
     feature_conf = params.feature_conf
@@ -100,7 +101,7 @@ def model_fn(features, mode, params):
         emb_variables[embedding_size] = emb_variable
 
     logging.info("debug>>> ------ build sparse feature -------")
-    sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map = get_sparse_embedded(features, emb_variables,
+    sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map,dcn_feat_map = get_sparse_embedded(features, emb_variables,
                                                                                              params, mode, IMG_FEATURE_LIST)
     logging.info("debug>>> ------ build sparse seq feature -------")
     sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1(features, emb_variables, params, mode, IMG_FEATURE_LIST)
@@ -165,26 +166,37 @@ def model_fn(features, mode, params):
                                 senet_op='mean',
                                 kernel_initializer=kernel_initializer,
                                 scope='senet_sparse_' + str(idx))
-        
+        ## 添加逻辑：如果是24维sparse特征，也和sparse_seq一样，根据配置筛选进入dcn的特征
+        if idx==0:
+            logging.info("{} idx==0 debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
+            dcn_semb_list = []
+            logging.info("{} before: the dcn_emb is {}, the len is {}".format(datetime_now, dcn_feat_map, len(dcn_feat_map)))
+            for feat, index in dcn_feat_map.items():
+                dcn_semb_list.append(senet_emb[:, index:index + 1, :])
+            dcn_emb = tf.concat(dcn_semb_list, axis=1)
+            logging.info("{} after: the dcn_emb is {}".format(datetime_now, dcn_emb))
+
         ## 添加逻辑：如果是旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
         if idx==2:
-            logging.info("debug >>>> senet_emb is {}".format(senet_emb))
+            logging.info("{} debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
             dcn_seq_emb_list = []
             
-            logging.info("before: the dcn_seq_emb is {}, the len is {}".format(dcn_seq_feat_map, len(dcn_seq_feat_map)))
+            logging.info("{} before: the dcn_seq_emb is {}, the len is {}".format(datetime_now, dcn_seq_feat_map, len(dcn_seq_feat_map)))
             
             for feat, index in dcn_seq_feat_map.items():
                 dcn_seq_emb_list.append(senet_emb[:,index:index+1, :])
                 
             dcn_seq_emb = tf.concat(dcn_seq_emb_list, axis=1)
                     
-            logging.info("after: the dcn_seq_emb is {}".format(dcn_seq_emb))
+            logging.info("{} after: the dcn_seq_emb is {}".format(datetime_now, dcn_seq_emb))
 
         senet_sparse_fc_inputs.append(senet_emb)
         
         dcn_senet_sparse_fc_inputs.append(senet_emb)
-        
+
+    dcn_senet_sparse_fc_inputs[0] = dcn_emb
     dcn_senet_sparse_fc_inputs[2] = dcn_seq_emb
+    logging.info("{} dcn_senet_sparse_fc_inputs is {}".format(datetime_now, dcn_senet_sparse_fc_inputs))
     
     logging.info("debug>>> ------ build first fc -------")
     deep_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in senet_sparse_fc_inputs]
