@@ -83,7 +83,10 @@ class BaseFramework:
                 
             else:
                 self.restore_dthm = self.args.restore_dthm
-            self.task_restore_dir = self.get_restore_dir(self.restore_dthm)
+            if self.args.task_steps != 'export':
+                self.task_restore_dir = self.get_restore_dir(self.restore_dthm)
+            else:
+                self.task_restore_dir = None
 
         self.skip_days = [x for x in conf_parser.args.skip_dt.split('|')] if conf_parser.args.skip_dt else []
         logging.info("skip_days:")
