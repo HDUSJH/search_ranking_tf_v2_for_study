@@ -3,8 +3,6 @@ from fepie.frontend.ast.save import FeatureExtract
 from fepie.frontend.ast.sparse import FepieHashType
 
 from features.item_features_v1 import create_item_features
-from schema.ItemEntity import ItemSchema as ISchema
-from schema.sea_recall_item_extra import SearchRecallItemExtraSchema as IESchema
 from schema.search_item_extra import SearchItemExtraSchema
 
 
