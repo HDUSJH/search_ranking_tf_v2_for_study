@@ -46,6 +46,6 @@
         "fepie_1"
     ],
      "params": {
-        "retain_days": "150"
+        "retain_days": "120"
     }
 }
