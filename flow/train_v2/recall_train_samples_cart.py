@@ -138,10 +138,10 @@ def add_neg(positive_sample, neg):
 
     positive_data = positive_sample.repartition(1024).rdd.map(
         lambda x: (x.request_id, x.mid, x.user_id, x.item_id, x.search_query, x.is_clk, x.is_addcart, x.is_order, x.is_heat_weight, x.cat2_set, x.cat3_set,
-                   gen_hard_neg(x.item_set, x.item_id, neg['bc_all_data']),
-                   gen_easy_neg(x.item_id, neg['bc_all_data']),
-                   gen_easy_neg(x.item_id, neg['bc_rel_non_expose_list']),
-                   gen_easy_neg(x.item_id, neg['bc_rel_expose_list'])
+                   gen_hard_neg(x.item_set, x.item_id, neg['bc_all_data'].value),
+                   gen_easy_neg(x.item_id, neg['bc_all_data'].value),
+                   gen_easy_neg(x.item_id, neg['bc_rel_non_expose_list'].value),
+                   gen_easy_neg(x.item_id, neg['bc_rel_expose_list'].value)
                    )
     ).map(
         lambda x: (x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12], x[13], x[14])
