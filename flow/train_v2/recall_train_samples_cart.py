@@ -25,11 +25,11 @@ def gen_carted_data(date, spark_context, alpha=0.0001):
     # (sqrt(click_pv_rate/0.00001) + 1) * 0.00001/click_pv_rate
     expose_data = """
             select 
-                request_id,
-                mid, 
-                user_id, 
-                item_id, 
-                search_query, 
+                tb_base.request_id,
+                tb_base.mid, 
+                tb_base.user_id, 
+                tb_base.item_id, 
+                tb_base.search_query, 
                 is_clk, 
                 is_addcart, 
                 is_order,
@@ -272,6 +272,7 @@ if __name__ == '__main__':
 
     # 进行概率采样，来打压头部热门商品
     if alpha < 1:
+        print(f"Data will be sample by rate {alpha}")
         positive_sample = positive_sample.repartition(1024).filter(positive_sample.rand_data < positive_sample.sample_rate)
     positive_sample_count = positive_sample.count()
     print(f'After filtered, the click_data count is {positive_sample_count}')
