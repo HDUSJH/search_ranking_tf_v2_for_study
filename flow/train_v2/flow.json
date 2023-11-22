@@ -1,0 +1,51 @@
+{
+    "nodes": [
+        {
+            "name": "match_1",
+            "desc_name": "Match",
+            "deps": [],
+            "params": {
+                "impression": "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_cart_samples_v20231030_heat/$dt",
+                "entity.3": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
+                "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_v1.31",
+                "entity.5": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
+                "entity.6": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_rt_v2",
+
+                "entity.10": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.11": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.12": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.13": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.14": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.15": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.16": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.17": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.18": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.19": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.20": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.21": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+                "entity.22": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_extra",
+
+                "type_join_seq": "5,3,6,4,10,11,12,13,14,15,16,17,18,19,20,21,22",
+                "retain_days": "1"
+            }
+        },
+        {
+            "name": "fepie_1",
+            "desc_name": "FepieFeatureExtractor",
+            "deps": [
+                "match_1"
+            ],
+            "params": {
+                "so_name": "train_20231030_heat_v1",
+                "fe_name": "train_20231030_heat_v1",
+                "out_type": "tf"
+            }
+        }
+    ],
+    "targets": [
+        "fepie_1"
+    ],
+     "params": {
+        "retain_days": "120"
+    }
+}
