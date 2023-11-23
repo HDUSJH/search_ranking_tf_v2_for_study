@@ -197,7 +197,7 @@ def gen_relevance_neg_info(dt: str, positive_count: int, sc: SparkSession):
     return {
         'bc_all_data': bc_all_data,
         'bc_rel_non_expose_list': bc_rel_non_expose_list,
-        'bc_rel_expose_neg_list': bc_rel_expose_list
+        'bc_rel_expose_list': bc_rel_expose_list
     }
 
 
