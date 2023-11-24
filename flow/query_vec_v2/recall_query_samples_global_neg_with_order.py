@@ -87,7 +87,7 @@ if __name__ == "__main__":
                 is_spu_order as is_order
             from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
             where dt = '{dt}'
-                and (is_addcart > 0 or is_order > 0)
+                and (is_spu_addcart > 0 or is_spu_order > 0)
                 and imp_shuffle_flag in (1,2)
                 and user_id is not null and user_id > 0
                 and search_query is not null and search_query <> ''
