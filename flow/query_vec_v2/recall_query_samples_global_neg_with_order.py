@@ -4,6 +4,7 @@ from itertools import chain
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import udf, create_map, col, lit, expr
+import pyspark.sql.functions as F
 from pyspark.sql.types import StringType, FloatType, IntegerType, MapType, StructField, StructType, ArrayType, BinaryType
 
 
@@ -21,7 +22,7 @@ schema = ArrayType(StructType([
 
 ####优化迭代udf函数
 @udf(StringType())
-def test(*args):
+def gen_logid(*args):
     res = ''
     for x in args:
         res += str(x) + '_'
@@ -47,6 +48,21 @@ def gen_entity_list(req, uid, qry):
         x.append((uid, 4, None))  # user
 
     return x
+
+
+def save_sample(sample, flag):
+    sample = sample.rdd.filter(expr(f"pv_type == '{flag}'"))
+    request_id = sample['request_id']
+    uid = sample['user_id']
+    item_id = sample['item_id']
+    query = sample['search_query']
+    col_label = F.create_map(list(chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in sample.columns if "is_" in name)))).alias("label")
+    col_extra = create_map().cast(MapType(StringType(), StringType())).alias("extra")
+    col_log_id = gen_logid(request_id, item_id, query, uid).alias("logid")
+    col_entities = gen_entity_list(request_id, uid, query).alias('entities')
+    sample = sample.select(col_log_id, col_entities, col_label, col_extra).alias("logid")
+    path = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/query_samples_20231122_{flag}/{dt}'.format(flag=flag, dt=dt)
+    sample.repartition(1024).write.format("orc").mode("overwrite").save(path)
 
 
 if __name__ == "__main__":
@@ -94,10 +110,10 @@ if __name__ == "__main__":
             select 
                 query,
                 case
-                    when pv_heat_type = '高频' then 6
-                    when pv_heat_type = '中频' then 5
-                    when pv_heat_type = '低频' then 4
-                    else 3 end as is_heat_weight
+                    when pv_heat_type = '高频' then 'high_freq'
+                    when pv_heat_type = '中频' then 'med_freq'
+                    when pv_heat_type = '低频' then 'low_freq'
+                    else 'long_tail' end as pv_type
             from
             (
                 select 
@@ -111,25 +127,8 @@ if __name__ == "__main__":
         """.format(dt=dt, k=DROP_LOW_FREQ_QRY)
 
     impression_df_raw = sc.sql(get_sql)
-
-    sample_high_freq = impression_df_raw.rdd.filter(expr('is_heat_weight == 6'))
-    col_label = F.create_map(list(chain(*((F.lit(name), F.col(name).cast(FloatType())) for name in sample_high_freq.columns if "is_" in name)))).alias("label")
-
-    sample_med_freq = impression_df_raw.rdd.filter(expr('is_heat_weight == 5'))
-    sample_low_freq = impression_df_raw.rdd.filter(expr('is_heat_weight == 4'))
-    sample_long_tail = impression_df_raw.rdd.filter(expr('is_heat_weight == 3'))
-
-
-    impression_df = (((impression_df_raw.withColumn("is_addcart", impression_df_raw["is_addcart"].cast(FloatType()))))
-                     .withColumn("is_order", impression_df_raw["is_order"].cast(FloatType())))
-
-    label = create_map(list(chain(*((lit(name), col(name)) for name in impression_df.columns if name in ["is_addcart", "is_order", "id"])))).alias("label")
-
-    extend = create_map().cast(MapType(StringType(), StringType())).alias("extra")
-    impression_df = impression_df.select(
-        test('request_id', 'item_id', 'search_query', 'user_id').alias('logid'),
-        gen_entity_list('request_id', 'user_id', 'search_query').alias('entities'), label, extend)
-
-    query_tower_samples = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_query_samples_v20231009_with_order/{dt}'.format(dt=dt)
-    impression_df.repartition(1500).write.format("orc").mode("overwrite").save(query_tower_samples)
+    save_sample(impression_df_raw, 'high_freq')
+    save_sample(impression_df_raw, 'med_freq')
+    save_sample(impression_df_raw, 'low_freq')
+    save_sample(impression_df_raw, 'long_tail')
     sc.stop()
