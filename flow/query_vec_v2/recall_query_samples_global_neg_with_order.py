@@ -52,7 +52,8 @@ def gen_entity_list(req, uid, qry):
 
 def save_sample(sample, flag):
     print(f"Start save samples of {flag}")
-    sample = sample.filter(expr(f"pv_type == '{flag}'"))
+    # sample = sample.filter(expr(f"pv_type == '{flag}'"))
+    sample = sample.filter(sample.pv_type == flag)
     print(f'After {flag} filtering, the count of sample if {sample.count()}')
     request_id = sample['request_id']
     uid = sample['user_id']
