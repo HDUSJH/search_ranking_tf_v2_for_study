@@ -57,8 +57,8 @@ def parse_fn_export_gpu(serialized, conf_parser):
         features[feat] = tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,
                                                default_value=[0] * dense_seq_len)
 
-    for label in labels:
-        features[label] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32)
+    # for label in labels:
+    #     features[label] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32)
 
     # features["logid"] = tf.io.FixedLenFeature(shape=[1], dtype=tf.string, default_value="")
     return tf.io.parse_example(serialized, features)
