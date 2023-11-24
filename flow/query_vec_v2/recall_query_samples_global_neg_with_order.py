@@ -128,7 +128,7 @@ if __name__ == "__main__":
             )as tb_base
         )as tb_info on a.search_query = tb_info.pv_type
         """.format(dt=dt, k=DROP_LOW_FREQ_QRY)
-
+    print(get_sql)
     impression_df_raw = sc.sql(get_sql)
     print(f'Before filtering, the count of data is {impression_df_raw.count()}')
     save_sample(impression_df_raw, 'high_freq')
