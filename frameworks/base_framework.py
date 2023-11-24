@@ -8,7 +8,7 @@ from datetime import timedelta, datetime
 import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
-
+import os
 from data import dataset_utils
 from utils.constants import Constants
 from utils.hdfs import hdfs_exist, hdfs_ls, hdfs_rm, hdfs_put, remove_invalid_dir, hdfs_mkdir, run_cmd
@@ -212,6 +212,25 @@ class BaseFramework:
                 dates_arr.append(cur_day.strftime("%Y%m%d"))
             cur_day += timedelta(days=1)
         return dates_arr
+
+    def get_latest_train_paths(self,train_path, end_day_str, try_times=50):
+        hdfs_fs = train_path.split('/')[2]
+        hdfs = pa.hdfs.connect(hdfs_fs)
+
+        cur_day = datetime.strptime(end_day_str, '%Y%m%d')
+        find_times = 0
+        cur_train_path = None
+        while find_times <= try_times:
+            cur_day_str = cur_day.strftime('%Y%m%d')
+            cur_train_path = train_path.format(cur_day_str)
+            find_times += 1
+
+            if hdfs.exists(os.path.dirname(cur_train_path)):
+                logging.info(f"found latest train tfrecord dir: {cur_train_path}")
+                return cur_train_path
+            cur_day += timedelta(days=-1)
+        logging.info(f"not found tfrecord dir after try {try_times} times.")
+        return cur_train_path
 
     def daily_train(self, date_arr=None):
         self.warmup_path = None
