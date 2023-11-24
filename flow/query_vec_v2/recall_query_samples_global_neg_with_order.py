@@ -52,7 +52,7 @@ def gen_entity_list(req, uid, qry):
 
 def save_sample(sample, flag):
     print(f"Start save samples of {flag}")
-    sample = sample.rdd.filter(expr(f"pv_type == '{flag}'"))
+    sample = sample.filter(expr(f"pv_type == '{flag}'"))
     request_id = sample['request_id']
     uid = sample['user_id']
     item_id = sample['item_id']
