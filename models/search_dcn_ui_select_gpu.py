@@ -97,7 +97,8 @@ def model_fn(features, mode, params):
             value_dim=embedding_size,
             initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
             freq_filter_threshold=6,
-            is_train=is_train)
+            is_train=is_train,
+            key_dtype=tf.int64)
         emb_variables[embedding_size] = emb_variable
 
     logging.info("debug>>> ------ build sparse feature -------")
