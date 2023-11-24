@@ -21,33 +21,33 @@ def recall_pair(fe_name) -> FeatureExtract:
     qp = QPSchema.entity_of(entity_type=5, level=0)
     qe = QESchema.entity_of(entity_type=3, level=0)
 
-    item = ISchema.entity_of(entity_type=10, level=1)
-    item_ext = IESchema.entity_of(entity_type=11, level=1)
-    item_statistic = SearchItemStaSchema.entity_of(entity_type=12, level=1)
-
-    hard_neg_1 = ISchema.entity_of(entity_type=13, level=1)
-    hard_ext_neg_1 = IESchema.entity_of(entity_type=14, level=1)
-    hard_statistic_neg_1 = SearchItemStaSchema.entity_of(entity_type=15, level=1)
-
-    easy_neg_1 = ISchema.entity_of(entity_type=16, level=1)
-    easy_ext_neg_1 = IESchema.entity_of(entity_type=17, level=1)
-    easy_statistic_neg_1 = SearchItemStaSchema.entity_of(entity_type=18, level=1)
-
-    easy_neg_2 = ISchema.entity_of(entity_type=19, level=1)
-    easy_ext_neg_2 = IESchema.entity_of(entity_type=20, level=1)
-    easy_statistic_neg_2 = SearchItemStaSchema.entity_of(entity_type=21, level=1)
-
-    easy_neg_3 = ISchema.entity_of(entity_type=22, level=1)
-    easy_ext_neg_3 = IESchema.entity_of(entity_type=23, level=1)
-    easy_statistic_neg_3 = SearchItemStaSchema.entity_of(entity_type=24, level=1)
+    # item = ISchema.entity_of(entity_type=10, level=1)
+    # item_ext = IESchema.entity_of(entity_type=11, level=1)
+    # item_statistic = SearchItemStaSchema.entity_of(entity_type=12, level=1)
+    #
+    # hard_neg_1 = ISchema.entity_of(entity_type=13, level=1)
+    # hard_ext_neg_1 = IESchema.entity_of(entity_type=14, level=1)
+    # hard_statistic_neg_1 = SearchItemStaSchema.entity_of(entity_type=15, level=1)
+    #
+    # easy_neg_1 = ISchema.entity_of(entity_type=16, level=1)
+    # easy_ext_neg_1 = IESchema.entity_of(entity_type=17, level=1)
+    # easy_statistic_neg_1 = SearchItemStaSchema.entity_of(entity_type=18, level=1)
+    #
+    # easy_neg_2 = ISchema.entity_of(entity_type=19, level=1)
+    # easy_ext_neg_2 = IESchema.entity_of(entity_type=20, level=1)
+    # easy_statistic_neg_2 = SearchItemStaSchema.entity_of(entity_type=21, level=1)
+    #
+    # easy_neg_3 = ISchema.entity_of(entity_type=22, level=1)
+    # easy_ext_neg_3 = IESchema.entity_of(entity_type=23, level=1)
+    # easy_statistic_neg_3 = SearchItemStaSchema.entity_of(entity_type=24, level=1)
 
     create_user_features(usr, urt, qp, fe)
     create_query_features(qp, qe, fe)
-    create_item_features(item, item_ext, item_statistic, fe)
-    create_item_features(hard_neg_1, hard_ext_neg_1, hard_statistic_neg_1, fe, tag='_hard1')
-    create_item_features(easy_neg_1, easy_ext_neg_1, easy_statistic_neg_1, fe, tag='_easy1')
-    create_item_features(easy_neg_2, easy_ext_neg_2, easy_statistic_neg_2, fe, tag='_easy2')
-    create_item_features(easy_neg_3, easy_ext_neg_3, easy_statistic_neg_3, fe, tag='_easy3')
+    # create_item_features(item, item_ext, item_statistic, fe)
+    # create_item_features(hard_neg_1, hard_ext_neg_1, hard_statistic_neg_1, fe, tag='_hard1')
+    # create_item_features(easy_neg_1, easy_ext_neg_1, easy_statistic_neg_1, fe, tag='_easy1')
+    # create_item_features(easy_neg_2, easy_ext_neg_2, easy_statistic_neg_2, fe, tag='_easy2')
+    # create_item_features(easy_neg_3, easy_ext_neg_3, easy_statistic_neg_3, fe, tag='_easy3')
 
     return fe
 
