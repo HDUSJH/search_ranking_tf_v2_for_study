@@ -74,6 +74,7 @@ class BaseFramework:
             
         elif self.args.restore_dthm != '':
             if self.args.dt !='':
+                logging.info("self.args.dt {}".format(self.args.dt))
                 last_restore_date = (datetime.strptime(self.args.dt, '%Y%m%d')+timedelta(days=-1)).strftime('%Y%m%d')
                 
                 logging.info("debug>>>>> last_restore_date is {}".format(last_restore_date))
