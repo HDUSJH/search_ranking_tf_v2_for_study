@@ -243,13 +243,13 @@ def gen_entity(req, uid, qry, item, hard_neg, easy_neg_1, easy_neg_2, easy_neg_3
 
     if easy_neg_2 is not None and str(easy_neg_2) != '':
         ans.append((easy_neg_2, 19, None))
-        ans.append((easy_neg_1, 20, None))
-        ans.append((easy_neg_1, 21, None))
+        ans.append((easy_neg_2, 20, None))
+        ans.append((easy_neg_2, 21, None))
 
     if easy_neg_3 is not None and str(easy_neg_3) != '':
         ans.append((easy_neg_3, 22, None))
-        ans.append((easy_neg_1, 23, None))
-        ans.append((easy_neg_1, 24, None))
+        ans.append((easy_neg_3, 23, None))
+        ans.append((easy_neg_3, 24, None))
 
     return ans
 
