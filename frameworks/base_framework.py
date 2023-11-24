@@ -488,7 +488,7 @@ class BaseFramework:
 
             # Prepare warmup requests
             assets_extra = None
-            parse_fn = dataset_utils.parse_fn
+            parse_fn = dataset_utils.parse_fn_export_gpu
             warmup_requests_file = "warmup_requests.tfrd"
             assets_extra = {warmup_requests_file: warmup_requests_file}
 
