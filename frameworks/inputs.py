@@ -2,6 +2,8 @@ import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
 import collections
+import numpy as np
+from ai_platform.idls.thor import service_pb2, tensor_pb2
 
 def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list = []):
     max_fe_map = collections.OrderedDict()
@@ -194,7 +196,7 @@ def get_sparse_seq_embedded( features, emb_variables, conf_parser, mode, back_li
     return sparse_seq_fc_input, sparse_seq_map
 
 
-def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back_list = []):
+def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back_list = [],use_gpu=False):
 
     task_yaml = conf_parser.task_yaml
     sparse_seq_map = collections.OrderedDict()
@@ -230,13 +232,20 @@ def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back
         if mode == "serving":
             fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_len']])
         # [batch_size, seq len, dim]
-        embedding = ts.embedding_lookup_ops.embedding_lookup(
-            params=emb_variables[max_emb_size],
-            ids=fea_ids,
-            reduce_axis=1,
-            reduce_combiner='sum',
-            reduce_keep_dims=True,
-            name="sparse_seq_embedding_lookup_%s" % feat)
+        if use_gpu:
+            embedding = ts.embedding_lookup_ops.embedding_lookup(
+                params=emb_variables[max_emb_size],
+                ids=fea_ids,
+                name="sparse_seq_embedding_lookup_%s" % feat)
+            embedding = tf.math.reduce_sum(embedding, axis=1, keepdims=True)
+        else:
+            embedding = ts.embedding_lookup_ops.embedding_lookup(
+                params=emb_variables[max_emb_size],
+                ids=fea_ids,
+                reduce_axis=1,
+                reduce_combiner='sum',
+                reduce_keep_dims=True,
+                name="sparse_seq_embedding_lookup_%s" % feat)
         # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
         if mode == "serving" and (feat in level0_feats):
             embedding = tf.tile(embedding, [batch_size, 1, 1])
@@ -294,3 +303,127 @@ def label_handler(valid_towers, features, tower2label_name):
         tower2label[tower] = tf.reshape(features[label_name], shape=[-1], name="labels_" + str(tower))
     final_valid_towers = [x for x in valid_towers if x not in bad_valid_towers]
     return final_valid_towers, tower_ins_idx, tower2label
+
+
+class WarmupHandle:
+    """
+
+    Warmup 数据生成器，该过程只需要加在 export 阶段。
+
+    Examples:
+    ```python
+    # Prepare warmup requests
+    warmup_requests_file = "warmup_requests.tfrd"
+    assets_extra = {warmup_requests_file: warmup_requests_file}
+    WarmupHandle(
+      FLAGS.tfrecord_data,
+      parse_fn,
+      level0_feature_names,
+      outs,
+      out_path=warmup_requests_file,
+      max_batch_size = 300).generate()
+
+    ...
+    tariner = ts.estimator.Estimator(model_fn=model_lib.model_fn)
+    trainer.export_saved_model(
+              serving_input_fn,
+              export_dir=export_path,
+              restore_dir=save_path,
+              params=params,
+              assets_extra=assets_extra,  // 加上 assets_extra 参数
+              use_local_ps=False)
+
+    ```
+
+    """
+
+    def __init__(self,
+                 conf_parser,
+                 tfrecord_dir,
+                 parse_fn,
+                 level0_feature_names,
+                 output_labels,
+                 out_path="warmup_requests.tfrd",
+                 max_batch_size=300) -> None:
+        """
+        Args:
+          tfrecord_dir: 训练数据路径
+          parse_fn: 数据解析函数
+          level0_feature_names: level 0 特征名列表
+          output_labels: 模型输出标签列表
+          out_path: warmup 数据路径，默认 "warmup_requests.tfrd"，不需要特别指定
+          max_batch_size: 最大 batch_size, 默认 300，不需要特别指定
+
+        Returns:
+          `ts.distribute.PSServer` 对象
+        """
+        self.conf_parser = conf_parser
+        self._tfrecord_dir = tfrecord_dir
+        self._out_path = out_path
+        self._parse_fn = parse_fn
+        self._level0_feature_names = level0_feature_names
+        self._output_labels = output_labels
+        self._max_batch_size = max_batch_size
+
+    def generate(self):
+        samples = {}
+        with tf.Graph().as_default():
+            batch_size = tf.compat.v1.placeholder(shape=[], dtype=tf.int64)
+            batch = self.__input_fn(batch_size)
+
+            with tf.compat.v1.Session() as sess:
+                for i in range(1, self._max_batch_size + 1):
+                    samples[i] = sess.run(batch, feed_dict={batch_size: i})
+
+        with tf.io.TFRecordWriter(self._out_path) as io:
+            for batch_size in range(1, self._max_batch_size + 1):
+                sample = samples[batch_size]
+                request = self.__gen_thor_request(sample, self._output_labels)
+                io.write(request.SerializeToString())
+
+    def __input_fn(self, batch_size):
+        dataset = tf.data.Dataset.list_files(self._tfrecord_dir)
+        dataset = dataset.flat_map(
+            lambda filename: tf.data.TFRecordDataset(filename, compression_type='GZIP'))
+
+        dataset = dataset.map(lambda serialized: self._parse_fn(serialized, self.conf_parser))
+
+        # dataset = dataset.map(self._parse_fn)
+        iterator = tf.compat.v1.data.make_one_shot_iterator(dataset)
+        batch = iterator.get_next()
+
+        batch_res = {}
+        for k, v in batch.items():
+            if k in self._level0_feature_names:
+                batch_res[k] = v
+            else:
+                batch_res[k] = tf.tile(tf.reshape(v, [1, -1]), [batch_size, 1])
+        return batch_res
+
+    def __gen_thor_request(self, inputs, outputs):
+
+        def gen_tensor(tensor, dtype):
+            tensor_proto = tensor_pb2.Tensor()
+            if dtype == np.uint64:
+                tensor_proto.dtype = tensor_pb2.DType.DTYPE_UINT64
+            elif dtype == np.int64:
+                tensor_proto.dtype = tensor_pb2.DType.DTYPE_INT64
+            elif dtype == np.float32:
+                tensor_proto.dtype = tensor_pb2.DType.DTYPE_FLOAT32
+            elif dtype == np.int32:
+                tensor_proto.dtype = tensor_pb2.DType.DTYPE_INT32
+            else:
+                assert 0, "Invalid dtype {}".format(tensor.dtype)
+            for dim in tensor.shape:
+                tensor_proto.shape.dims.append(dim)
+            tensor_proto.data = tensor.tobytes()
+            return tensor_proto
+
+        request = service_pb2.InferenceRequest()
+        for name, fea in inputs.items():
+            # logging.info(f"name={name}, fea={fea}")
+            fea = fea.flatten()
+            request.inputs[name].CopyFrom(gen_tensor(fea, fea.dtype))
+
+        request.outputs.extend(outputs)
+        return request

@@ -13,6 +13,10 @@ from data import dataset_utils
 from utils.constants import Constants
 from utils.hdfs import hdfs_exist, hdfs_ls, hdfs_rm, hdfs_put, remove_invalid_dir, hdfs_mkdir, run_cmd
 from utils.constants import Constants
+from tensorps_tf.python.training import distributed_utils
+import pyarrow as pa
+from frameworks.inputs import WarmupHandle
+
 
 class BaseFramework:
     def __init__(self, conf_parser) -> None:
@@ -457,13 +461,48 @@ class BaseFramework:
             export_dir = self.saved_model_path.format(serving_name=self.args.ps_name, dthm=self.args.dt)
 
         logging.info("export: self.save_dir=" + str(self.save_dir))
-        estimator.export_saved_model(
-            lambda: dataset_utils.input_fn_serving(self.conf_parser),
-            params=self.conf_parser,
-            restore_dir=self.save_dir,
-            export_dir=export_dir,
-            use_local_ps=False
-        )
+        if self.args.warm_export == True:
+            # new trainer
+            # model_lib = importlib.import_module('model_zoo.'+FLAGS.model_name + '_int64')
+            # trainer = ts.estimator.Estimator(model_fn=model_lib.model_fn)
+
+            # Prepare warmup requests
+            assets_extra = None
+            parse_fn = dataset_utils.parse_fn
+            warmup_requests_file = "warmup_requests.tfrd"
+            assets_extra = {warmup_requests_file: warmup_requests_file}
+
+            warm_tfrecord_dir = self.get_latest_train_paths(self.task_yaml["data.path.train"], self.args.dt,
+                                                            try_times=50)
+
+            assert warm_tfrecord_dir, "AssertionError(Not Found TFRecord dir)!"
+            WarmupHandle(
+                self.conf_parser,
+                warm_tfrecord_dir,
+                parse_fn,
+                self.conf_parser.feature_conf.feature_type_dict['level0_feats'],
+                output_labels=['p_ctr', 'p_car', 'p_cvr', 'p_img_ctr', 'p_img_car', 'p_img_cvr', ],
+                out_path=warmup_requests_file,
+                max_batch_size=300).generate()
+
+            estimator.export_saved_model(
+                lambda: dataset_utils.input_fn_serving(self.conf_parser),
+                export_dir=export_dir,
+                restore_dir=self.save_dir,
+                params=self.conf_parser,
+                assets_extra=assets_extra,
+                use_local_ps=False)
+
+
+        else:
+            estimator.export_saved_model(
+                lambda: dataset_utils.input_fn_serving(self.conf_parser),
+                params=self.conf_parser,
+                restore_dir=self.save_dir,
+                export_dir=export_dir,
+                use_local_ps=False
+            )
+
         if ts.is_chief():
             # if self.args.ps_name != "":
             #     logging.info("begin deploy reshard.")
