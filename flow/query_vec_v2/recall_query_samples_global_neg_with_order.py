@@ -53,6 +53,7 @@ def gen_entity_list(req, uid, qry):
 def save_sample(sample, flag):
     print(f"Start save samples of {flag}")
     sample = sample.filter(expr(f"pv_type == '{flag}'"))
+    print(f'After {flag} filtering, the count of sample if {sample.count()}')
     request_id = sample['request_id']
     uid = sample['user_id']
     item_id = sample['item_id']
@@ -128,6 +129,7 @@ if __name__ == "__main__":
         """.format(dt=dt, k=DROP_LOW_FREQ_QRY)
 
     impression_df_raw = sc.sql(get_sql)
+    print(f'Before filtering, the count of data is {impression_df_raw.count()}')
     save_sample(impression_df_raw, 'high_freq')
     save_sample(impression_df_raw, 'med_freq')
     save_sample(impression_df_raw, 'low_freq')
