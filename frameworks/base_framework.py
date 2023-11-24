@@ -16,7 +16,7 @@ from utils.constants import Constants
 from tensorps_tf.python.training import distributed_utils
 import pyarrow as pa
 from frameworks.inputs import WarmupHandle
-
+import requests
 
 class BaseFramework:
     def __init__(self, conf_parser) -> None:
@@ -512,8 +512,10 @@ class BaseFramework:
                 params=self.conf_parser,
                 assets_extra=assets_extra,
                 use_local_ps=False)
-
-
+            # if ts.is_chief():
+            #     if self.args.thor_name != "":
+            #         logging.info("begin deploy thor.")
+            #         self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
         else:
             estimator.export_saved_model(
                 lambda: dataset_utils.input_fn_serving(self.conf_parser),
@@ -523,15 +525,15 @@ class BaseFramework:
                 use_local_ps=False
             )
 
-        if ts.is_chief():
-            # if self.args.ps_name != "":
-            #     logging.info("begin deploy reshard.")
-            #     deploy_dthm = self.start_date.strftime("%Y%m%d")+'_'+self.end_date.strftime("%Y%m%d")
-            #     self.deploy2reshard_speed(export_dir=export_dir, deploy_dthm=deploy_dthm)
+            if ts.is_chief():
+                # if self.args.ps_name != "":
+                #     logging.info("begin deploy reshard.")
+                #     deploy_dthm = self.start_date.strftime("%Y%m%d")+'_'+self.end_date.strftime("%Y%m%d")
+                #     self.deploy2reshard_speed(export_dir=export_dir, deploy_dthm=deploy_dthm)
 
-            if self.args.thor_name != "":
-                logging.info("begin deploy thor.")
-                self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+                if self.args.thor_name != "":
+                    logging.info("begin deploy thor.")
+                    self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
 
 
     def clean_ckp(self, reserve_days=20, reserve_months=3):
@@ -756,3 +758,14 @@ class BaseFramework:
             self.train(all_train_files)
             self.task_restore_dir = self.save_dir
             logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
+
+    def update_gpu_serving(self, export_dir, deploy_dthm):
+        thor_domain = '%s-serving.ai.vip.com' % self.args.thor_name
+        version = deploy_dthm
+        saved_model_hdfs = export_dir
+        convert_type = "GPU"
+        warm_max_bath_size = 300
+        report_addr = f"http://odin-serving.ai.vip.com/odin/report?name={thor_domain}&version={version}&hdfsAddr={saved_model_hdfs}&type=full&mode=atreus&convert_type={convert_type}&trt_max_batch_size={warm_max_bath_size}"
+        resp = requests.get(report_addr)
+        logging.info(f"update response: {resp}")
+        return resp

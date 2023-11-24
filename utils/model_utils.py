@@ -29,7 +29,7 @@ def get_sample_logits(logits, sample_rate, sample_bias=0.0):
                    )
 
 def get_sample_logits_v2(logits, sample_rate, sample_bias=0.0):
-    return tf.add(safe_log_sigmoid(logits), tf.negative(tf.math.log(sample_rate)))
+    return tf.add(logits, tf.negative(tf.math.log(sample_rate)))
 
 ################## 每次训练完都按照特征来定义variable和恢复variable ##############
 def _op_name(tensor_name):
