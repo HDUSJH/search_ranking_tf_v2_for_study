@@ -74,7 +74,7 @@ if __name__ == "__main__":
     dt = sys.argv[2]
     get_sql = """
         select 
-            request_id, a.search_query, item_id, user_id, is_addcart, is_order , nvl(is_heat_weight, 3) as is_heat_weight
+            request_id, a.search_query, item_id, user_id, is_addcart, is_order , nvl(pv_type, 3) as pv_type
         from
         (
             select
@@ -124,7 +124,7 @@ if __name__ == "__main__":
                 where dt = '{dt}'
                 group by query
             )as tb_base
-        )as tb_info on a.search_query = tb_info.is_heat_weight
+        )as tb_info on a.search_query = tb_info.pv_type
         """.format(dt=dt, k=DROP_LOW_FREQ_QRY)
 
     impression_df_raw = sc.sql(get_sql)
