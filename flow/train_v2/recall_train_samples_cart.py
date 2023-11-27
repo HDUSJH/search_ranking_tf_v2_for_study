@@ -33,7 +33,7 @@ def gen_carted_data(date, spark_context, alpha=0.0001):
                 is_clk, 
                 is_addcart, 
                 is_order,
-                is_heat_weight,
+                nvl(is_heat_weight, 5) as is_heat_weight,
                 cat2_set,
                 cat3_set,
                 rand_data,
@@ -76,12 +76,12 @@ def gen_carted_data(date, spark_context, alpha=0.0001):
                 select 
                     query,
                     case
-                        when pv_heat_type = '高频' then 6
-                        when pv_heat_type = '中频' then 5
-                        when pv_heat_type = '低频' then 4
-                        when pv_heat_type = '长尾' then 3
-                        when pv_heat_type = '未知' then 2
-                        else 1 end as is_heat_weight
+                        when pv_heat_type = '高频' then 1
+                        when pv_heat_type = '中频' then 2
+                        when pv_heat_type = '低频' then 3
+                        when pv_heat_type = '长尾' then 4
+                        when pv_heat_type = '未知' then 5
+                        else 5 end as is_heat_weight
                 from
                 (
                     select 
