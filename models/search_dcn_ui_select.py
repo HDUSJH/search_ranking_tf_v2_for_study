@@ -8,20 +8,20 @@ Created:     2020/1/13 12:00
 """
 
 import os
+from datetime import datetime
 
 import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
-from datetime import timedelta, datetime
-from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v1, get_dense_feature_input, \
-    get_dense_seq_feature_input, label_handler
+from tensorps_tf.python.training import distributed_utils
+
+from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v1, label_handler
+from layers.creative_model import build_creative_task
 from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
 from layers.senet import build_senet
-from layers.creative_model import build_creative_task
 from utils.constants import Constants
 from utils.model_utils import get_optimizer, get_sample_logits, RestoreVariableHookFromVariable, SaveVariableHook
-from tensorps_tf.python.training import distributed_utils
 
 
 def model_fn(features, mode, params):
@@ -97,6 +97,8 @@ def model_fn(features, mode, params):
             value_dim=embedding_size,
             initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
             freq_filter_threshold=6,
+            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
+            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
             is_train=is_train)
         emb_variables[embedding_size] = emb_variable
 
