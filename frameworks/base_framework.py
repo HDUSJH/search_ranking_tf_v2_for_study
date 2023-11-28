@@ -512,10 +512,10 @@ class BaseFramework:
                 params=self.conf_parser,
                 assets_extra=assets_extra,
                 use_local_ps=False)
-            # if ts.is_chief():
-            #     if self.args.thor_name != "":
-            #         logging.info("begin deploy thor.")
-            #         self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+            if ts.is_chief():
+                if self.args.thor_name != "":
+                    logging.info("begin deploy thor.")
+                    self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
         else:
             estimator.export_saved_model(
                 lambda: dataset_utils.input_fn_serving(self.conf_parser),
@@ -524,13 +524,7 @@ class BaseFramework:
                 export_dir=export_dir,
                 use_local_ps=False
             )
-
             if ts.is_chief():
-                # if self.args.ps_name != "":
-                #     logging.info("begin deploy reshard.")
-                #     deploy_dthm = self.start_date.strftime("%Y%m%d")+'_'+self.end_date.strftime("%Y%m%d")
-                #     self.deploy2reshard_speed(export_dir=export_dir, deploy_dthm=deploy_dthm)
-
                 if self.args.thor_name != "":
                     logging.info("begin deploy thor.")
                     self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
