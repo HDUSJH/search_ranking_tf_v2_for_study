@@ -50,6 +50,10 @@ def gen_entity_list(req, uid, qry):
     return x
 
 
+def drop_and_create_table(data, table_name, sc: SparkSession):
+    sc.sql(f'drop table if exists {table_name}')
+    data.write.mode("overwrite").format('ORC').saveAsTable(table_name)
+
 def save_sample(sample, flag):
     print(f"Start save samples of {flag}")
     # sample = sample.filter(expr(f"pv_type == '{flag}'"))
@@ -65,7 +69,10 @@ def save_sample(sample, flag):
     col_entities = gen_entity_list(request_id, uid, query).alias('entities')
     sample = sample.select(col_log_id, col_entities, col_label, col_extra)
     path = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/query_samples_20231122_{flag}/{dt}'.format(flag=flag, dt=dt)
-    sample.repartition(1024).write.format("orc").mode("overwrite").save(path)
+    sample.limit(10).repartition(1024).write.format("orc").mode("overwrite").save(path)
+    print(f'save as table of temp_vip_searecap_sea.query_samples_20231122_{flag}_{dt}')
+    drop_and_create_table(data=sample, table_name=f"temp_vip_searecap_sea.query_samples_20231122_{flag}_{dt}", sc=sc)
+
 
 
 if __name__ == "__main__":
@@ -85,15 +92,14 @@ if __name__ == "__main__":
                 user_id, 
                 goods_id  as item_id, 
                 search_query, 
-                is_spu_addcart as is_addcart, 
-                is_spu_order as is_order
+                nvl(is_spu_addcart, 0.0) as is_addcart, 
+                nvl(is_spu_order, 0.0) as is_order
             from vip_searecap_sea.ads_log_impression_search_groundtruth_cpv_v2_1d_ds
             where dt = '{dt}'
                 and (is_spu_addcart > 0 or is_spu_order > 0)
                 and imp_shuffle_flag in (1,2)
                 and user_id is not null and user_id > 0
                 and search_query is not null and search_query <> ''
-                and request_id is not null
         ) a
         join
         (
