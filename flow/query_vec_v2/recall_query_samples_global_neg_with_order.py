@@ -63,7 +63,7 @@ def save_sample(sample, flag):
     col_extra = create_map().cast(MapType(StringType(), StringType())).alias("extra")
     col_log_id = gen_logid(request_id, item_id, query, uid).alias("logid")
     col_entities = gen_entity_list(request_id, uid, query).alias('entities')
-    sample = sample.select(col_log_id, col_entities, col_label, col_extra).alias("logid")
+    sample = sample.select(col_log_id, col_entities, col_label, col_extra)
     path = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/query_samples_20231122_{flag}/{dt}'.format(flag=flag, dt=dt)
     sample.repartition(1024).write.format("orc").mode("overwrite").save(path)
 
