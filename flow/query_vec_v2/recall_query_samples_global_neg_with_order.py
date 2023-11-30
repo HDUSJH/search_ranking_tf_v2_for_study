@@ -69,7 +69,7 @@ def save_sample(sample, flag):
     col_entities = gen_entity_list(request_id, uid, query).alias('entities')
     sample = sample.select(col_log_id, col_entities, col_label, col_extra)
     path = 'hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/query_samples_20231122_{flag}/{dt}'.format(flag=flag, dt=dt)
-    sample.limit(10).repartition(1024).write.format("orc").mode("overwrite").save(path)
+    sample.repartition(1024).write.format("orc").mode("overwrite").save(path)
     print(f'save as table of temp_vip_searecap_sea.query_samples_20231122_{flag}_{dt}')
     drop_and_create_table(data=sample, table_name=f"temp_vip_searecap_sea.query_samples_20231122_{flag}_{dt}", sc=sc)
 
