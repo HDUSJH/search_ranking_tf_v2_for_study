@@ -6,7 +6,6 @@ import collections
 def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list = []):
     max_fe_map = collections.OrderedDict()
     min_fe_map = collections.OrderedDict()
-    dcn_feat_map = collections.OrderedDict()
     
     feat_list_len = []
     
@@ -50,9 +49,7 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
             
             if idx==0:
                 max_fe_map[feat] = (i*embedding_size, (i+1)*embedding_size)
-                if feat in task_yaml['DCN_SEQ']:
-                    dcn_feat_map[feat] = i
-
+                
             if idx==1:
                 min_fe_map[feat] = (feat_list_len[0]*max_emb_size+i*embedding_size, feat_list_len[0]*max_emb_size+(i+1)*embedding_size)
 
@@ -61,7 +58,7 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
         sparse_fc_inputs.append(sparse_fc_input)
         
     logging.info("the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
-    return sparse_fc_inputs, max_fe_map, min_fe_map,dcn_feat_map
+    return sparse_fc_inputs, max_fe_map, min_fe_map
 
 
 def get_sparse_embedded_test( features, emb_variables, conf_parser, mode, back_list = []):
@@ -187,6 +184,8 @@ def get_sparse_seq_embedded( features, emb_variables, conf_parser, mode, back_li
                                     axis=1,
                                     name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
     
+    logging.info("debug>>> ------ sparse_seq_fc_input_shape:{} -------".format(sparse_seq_fc_input.shape))
+    
     logging.info("the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
     
     logging.info("the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
@@ -245,14 +244,19 @@ def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back
         if feat in task_yaml['DCN_SEQ']:
             dcn_seq_feat_map[feat] = i
         
-        
+    logging.info("debug>>> ------ seq_feat2emb:{} -------".format(seq_feat2emb))
+    logging.info("debug>>> ------ seq_feat2emb[0]:{} -------".format(seq_feat2emb[0].shape))
+                 
+    
     sparse_seq_fc_input = tf.concat(seq_feat2emb,
                                     axis=1,
                                     name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
     
+    logging.info("debug>>> ------ sparse_seq_fc_input_shape:{} -------".format(sparse_seq_fc_input.shape))
+    
     logging.info("the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
     
-    logging.info("the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
+    logging.info("the sparse_seq feat is: {}".format(seq_list))
     
     return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map
 
