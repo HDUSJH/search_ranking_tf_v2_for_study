@@ -43,6 +43,9 @@ dcn_index: [ 0 , 2]
 dcn_layer_num: 2
 
 DCN_SEQ : [
+"sparse_1","sparse_101","sparse_601","sparse_602","sparse_672","sparse_323","sparse_327","sparse_731","sparse_732",
+"sparse_733","sparse_753","sparse_1001","sparse_1002","sparse_1006","sparse_1033","sparse_1034","sparse_1035",
+"sparse_1051","sparse_1112","sparse_361","sparse_822","sparse_855","sparse_858","sparse_863","sparse_892",
             "sparse_seq_rt_clk_cat3_brandsn_brandsn",
             "sparse_seq_cart_cat3_long",
             "sparse_seq_1h_clk_cat3id",
