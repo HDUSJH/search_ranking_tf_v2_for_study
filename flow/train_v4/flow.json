@@ -42,8 +42,8 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "train_202311122_heat",
-                "fe_name": "train_202311122_heat",
+                "so_name": "train_202311122_click_heat",
+                "fe_name": "train_202311122_click_heat",
                 "out_type": "tf"
             }
         }
