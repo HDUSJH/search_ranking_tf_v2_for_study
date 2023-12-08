@@ -88,7 +88,7 @@ left join
             cat2_id,
             cat3_id
         from vip_searecap.v_ads_common_item_entity
-        where dt = '${dt}'
+        where dt = if('20230910' > '${dt}', '20230910', '${dt}')
     )as tb_info on tb_base.item_id = tb_info.goods_id
     group by search_query
 )as aaa on tb_base.search_query = aaa.search_query
