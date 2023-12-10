@@ -59,7 +59,7 @@ def gen_carted_data(date, spark_context, alpha=0.0001):
                     cart_pv_rate,
                     (sqrt(cart_pv_rate/{alpha}) + 1) * {alpha}/cart_pv_rate as sample_rate
                 from vip_searecap_sea.ads_recall_click_sample_enhanced
-                where dt = '{dt}' and and is_clk = 1
+                where dt = '{dt}' and is_clk = 1
             )as tb_base
             left join
             (
