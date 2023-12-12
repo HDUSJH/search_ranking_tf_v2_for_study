@@ -22,8 +22,8 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "query_v2_low_freq",
-                "fe_name": "query_v2_low_freq",
+                "so_name": "query_v3_click_low_freq",
+                "fe_name": "query_v3_click_low_freq",
                 "out_type": "tf"
             }
         }

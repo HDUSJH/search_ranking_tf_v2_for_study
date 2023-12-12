@@ -22,8 +22,8 @@
                 "match_1"
             ],
             "params": {
-                "so_name": "query_v2_long_tail",
-                "fe_name": "query_v2_long_tail",
+                "so_name": "query_v3_click_long_tail",
+                "fe_name": "query_v3_click_long_tail",
                 "out_type": "tf"
             }
         }

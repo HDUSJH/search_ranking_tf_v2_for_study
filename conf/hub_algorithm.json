@@ -42,6 +42,39 @@
       "fe_node_name": "query_20231009",
       "inference_batch_size": 5,
       "thor_domain": "xds:///thor-labs-search-recall-08-serving.ai.vip.com",
+      "thor_timeout_ms": 39,
+      "thor_output_keys": [
+        "query_vec",
+        "query_head"
+      ],
+      "entity_list": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "search_recall_v20231102": {
+      "category": 1,
+      "fepie_so_name": "lib_recall_query_20231102.so",
+      "fe_node_name": "recall_tess2_qi_data_v1",
+      "inference_batch_size": 5,
+      "thor_domain": "xds:///rb-wd-to-thor-v1-serving.ai.vip.com",
+      "thor_timeout_ms": 30,
+      "thor_output_keys": [
+        "query_vec"
+      ],
+      "entity_list": [
+        5,
+        3
+      ]
+    },
+    "search_recall_uqi_list_v20231114": {
+      "category": 1,
+      "fepie_so_name": "lib_recall_query_list_20231114.so",
+      "fe_node_name": "recall_hub_list",
+      "inference_batch_size": 5,
+      "thor_domain": "xds:///thor-labs-search-recall-03-serving.ai.vip.com",
       "thor_timeout_ms": 30,
       "thor_output_keys": [
         "query_vec",
@@ -52,6 +85,39 @@
         4,
         5,
         6
+      ]
+    },
+    "search_recall_uqi_V20231114": {
+      "category": 1,
+      "fepie_so_name": "lib_recall_query_allsite_20231114.so",
+      "fe_node_name": "recall_pair",
+      "inference_batch_size": 5,
+      "thor_domain": "xds:///thor-labs-search-recall-06-serving.ai.vip.com",
+      "thor_timeout_ms": 30,
+      "thor_output_keys": [
+        "query_vec",
+        "query_head"
+      ],
+      "entity_list": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "search_recall_v20231120": {
+      "category": 1,
+      "fepie_so_name": "lib_recall_query_20231102.so",
+      "fe_node_name": "recall_tess2_qi_data_v1",
+      "inference_batch_size": 5,
+      "thor_domain": "xds:///thor-labs-search-rerank-05-serving.ai.vip.com",
+      "thor_timeout_ms": 30,
+      "thor_output_keys": [
+        "query_vec"
+      ],
+      "entity_list": [
+        5,
+        3
       ]
     }
   }
