@@ -736,7 +736,7 @@ class BaseFramework:
             logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
             train_path = self.task_yaml["data.path.train"].format(one_date)
             logging.info("train_files: {}".format(train_path))
-            all_train_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
+            # all_train_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
 
             #             assert len(all_train_files) > 10
             #             train_size = int(len(all_train_files) * 0.95)
@@ -749,7 +749,7 @@ class BaseFramework:
             #             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
             #             if self.task_restore_dir is not None:
             #                 self.predict(all_train_files, remote_save_dir)
-            self.train(all_train_files)
+            self.train(train_path)
             self.task_restore_dir = self.save_dir
             logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
 
