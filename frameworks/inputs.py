@@ -57,8 +57,8 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
 
             if idx==1:
                 min_fe_map[feat] = (feat_list_len[0]*max_emb_size+i*embedding_size, feat_list_len[0]*max_emb_size+(i+1)*embedding_size)
-                if feat in task_yaml['DCN_SEQ']:
-                    dcn_feat_map[feat] = i
+                # if feat in task_yaml['DCN_SEQ']:
+                #     dcn_feat_map[feat] = i
 
         sparse_fc_input = tf.concat(feat2emb, axis=1,
                                     name='sparse_dim{}_fc_inputs'.format(embedding_size))
