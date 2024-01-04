@@ -8,17 +8,24 @@ Created:     2020/1/13 12:00
 """
 
 import os
+from datetime import datetime
 
 import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
 
-from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded, get_dense_feature_input, \
+from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v1, get_dense_feature_input, \
     get_dense_seq_feature_input, label_handler
 from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
 from layers.senet import build_senet
 from layers.creative_model import build_creative_task
+from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v1, label_handler
+from layers.creative_model import build_creative_task
+
+
+
+
 from utils.constants import Constants
 from utils.model_utils import get_optimizer, get_sample_logits, RestoreVariableHookFromVariable, SaveVariableHook
 
@@ -34,11 +41,7 @@ def model_fn(features, mode, params):
         for k, v in features.items()
     }
     
-    IMG_FEATURE_LIST = ["sparse_2001", "sparse_2002", "sparse_2003", "sparse_2004", "sparse_2005", "sparse_2006", "sparse_2007", "sparse_2008", "sparse_2009", "sparse_2010", "sparse_2011", "sparse_2012", "sparse_2013", "sparse_2014", "sparse_2015", 
-                   #     "dense_seq_2017",
-                        "sparse_2101", "sparse_2103","sparse_2104","sparse_2106","sparse_2107","sparse_2109","sparse_2110",
-                        "sparse_2112","sparse_2113","sparse_2115","sparse_2116","sparse_2118","sparse_2119",
-                        "sparse_2201","sparse_2202","sparse_2203","sparse_2204","sparse_2205","sparse_2206","sparse_2207","sparse_2208","sparse_2211"]
+    IMG_FEATURE_LIST = task_yaml['img_feature_list']
     
     
     # 选择一个 level 1的特征，获取 batch_size
@@ -66,6 +69,8 @@ def model_fn(features, mode, params):
             value_dim=embedding_size,
             initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
             freq_filter_threshold=6,
+            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
+            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
             is_train=is_train)
         emb_variables[embedding_size] = emb_variable
 
@@ -73,7 +78,7 @@ def model_fn(features, mode, params):
     sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map = get_sparse_embedded(features, emb_variables,
                                                                                              params, mode, IMG_FEATURE_LIST)
     logging.info("debug>>> ------ build sparse seq feature -------")
-    sparse_seq_fc_input, sparse_seq_map = get_sparse_seq_embedded(features, emb_variables, params, mode, IMG_FEATURE_LIST)
+    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1(features, emb_variables, params, mode, IMG_FEATURE_LIST)
     logging.info("debug>>> ------ build dense feature -------")
   #  dense_fc_inputs = get_dense_feature_input(features, params)
     logging.info("debug>>> ------ build dense seq feature -------")
@@ -108,6 +113,7 @@ def model_fn(features, mode, params):
 
     logging.info("debug>>> ------ build senet -------")
     senet_sparse_fc_inputs = []
+    dcn_senet_sparse_fc_inputs = []
     inputs = sparse_fc_inputs + [sparse_seq_fc_input]
 
 
@@ -119,10 +125,32 @@ def model_fn(features, mode, params):
                                 senet_op='mean',
                                 kernel_initializer=kernel_initializer,
                                 scope='senet_sparse_' + str(idx))
-        senet_sparse_fc_inputs.append(senet_emb)
+        
+        ## 添加逻辑：如果是旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
+        if idx==2:
+            logging.info("debug >>>> senet_emb is {}".format(senet_emb))
+            dcn_seq_emb_list = []
+            
+            logging.info("before: the dcn_seq_emb is {}, the len is {}".format(dcn_seq_feat_map, len(dcn_seq_feat_map)))
+            
+            for feat, index in dcn_seq_feat_map.items():
+                dcn_seq_emb_list.append(senet_emb[:,index:index+1, :])
+                
+            dcn_seq_emb = tf.concat(dcn_seq_emb_list, axis=1)
+                    
+            logging.info("after: the dcn_seq_emb is {}".format(dcn_seq_emb))
 
+        senet_sparse_fc_inputs.append(senet_emb)
+        
+        dcn_senet_sparse_fc_inputs.append(senet_emb)
+        
+    dcn_senet_sparse_fc_inputs[2] = dcn_seq_emb
+    
     logging.info("debug>>> ------ build first fc -------")
     deep_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in senet_sparse_fc_inputs]
+    
+    dcn_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in dcn_senet_sparse_fc_inputs]
+    
     fc_inputs = tf.concat([x for x in deep_feats if x is not None], axis=1)
 
     for idx, units in enumerate(task_yaml['hidden_units']):
@@ -142,72 +170,7 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build dcn -------")
     if task_yaml['enable_dcn']:
         dcn_index_list = task_yaml['dcn_index'] if task_yaml['dcn_index'] else []
-        cross_input = tf.concat([deep_feats[idx] for idx in dcn_index_list], axis=1)
-        
-        
-         ######## 对cross input 进行降维度 ########
-        dcn_dim_reduce = 14
-        dcn_min_dim_reduce = 4
-        dcn_dim_reduce_fc_inputs = []
-        logging.info("the sparse_fc_inputs[0] shape is {}".format(sparse_fc_inputs[0].shape[1]))
-        dcn_dim_reduce_sparse_24 = []
-        dcn_dim_reduce_sparse_12 = []
-        dcn_dim_reduce_sparse_seq = []
-        
-        ## 24维度的sparse特征降维
-        for dcn_index in range(sparse_fc_inputs[0].shape[1]):
-
-            dcn_dim_reduce_sparse24_fc = fully_connected_with_bn_ahead(
-                inputs=tf.compat.v1.layers.flatten(sparse_fc_inputs[0][:,dcn_index:dcn_index+1, :]), 
-                num_outputs=dcn_dim_reduce, scope='dim_reduce_sparse24_{}'.format(dcn_index),
-                                                   l2_reg=task_yaml['l2_reg'],
-                                                    activation_fn=tf.nn.relu,
-                                                     use_bn=False,
-                                                      use_ln=task_yaml['use_bn']
-                                                   )
-            dcn_dim_reduce_sparse_24.append(dcn_dim_reduce_sparse24_fc)
-
-        dcn_dim_reduce_fc_inputs.append(tf.concat(dcn_dim_reduce_sparse_24, axis=-1))
-
-
-        ## 12维度的sparse特征降维
-
-        for dcn_index in range(sparse_fc_inputs[1].shape[1]):
-
-            dcn_dim_reduce_sparse12_fc = fully_connected_with_bn_ahead(
-                inputs=tf.compat.v1.layers.flatten(sparse_fc_inputs[1][:,dcn_index:dcn_index+1, :]), 
-                num_outputs=dcn_min_dim_reduce, scope='dim_reduce_sparse12_{}'.format(dcn_index),
-                                                   l2_reg=task_yaml['l2_reg'],
-                                                    activation_fn=tf.nn.relu,
-                                                     use_bn=False,
-                                                      use_ln=task_yaml['use_bn']
-                                                   )
-            dcn_dim_reduce_sparse_12.append(dcn_dim_reduce_sparse12_fc)
-
-        dcn_dim_reduce_fc_inputs.append(tf.concat(dcn_dim_reduce_sparse_12, axis=-1))
-
-
-        ## 24维的seq特征降维
-        for dcn_index in range(sparse_seq_fc_input.shape[1]):
-
-            dcn_dim_reduce_sparse_seq_fc = fully_connected_with_bn_ahead(
-                inputs=tf.compat.v1.layers.flatten(sparse_seq_fc_input[:,dcn_index:dcn_index+1, :]), 
-                num_outputs=dcn_dim_reduce, scope='dim_reduce_sparse_seq_{}'.format(dcn_index),
-                                                   l2_reg=task_yaml['l2_reg'],
-                                                    activation_fn=tf.nn.relu,
-                                                     use_bn=False,
-                                                      use_ln=task_yaml['use_bn']
-                                                   )
-            dcn_dim_reduce_sparse_seq.append(dcn_dim_reduce_sparse_seq_fc)
-
-        dcn_dim_reduce_fc_inputs.append(tf.concat(dcn_dim_reduce_sparse_seq, axis=-1))
-
-        cross_input = tf.concat(dcn_dim_reduce_fc_inputs, axis=-1)
-
- #################################################
-        
-        
-        
+        cross_input = tf.concat([dcn_feats[idx] for idx in dcn_index_list], axis=1)
         cross_inputs = build_cross_net_v2(cross_input, is_train, num_layer=task_yaml['dcn_layer_num'])
     logging.info("debug>>> ------ build mmoe -------")
     for tower in valid_towers:
@@ -304,14 +267,15 @@ def model_fn(features, mode, params):
                 tower2sample_pred_esmm[tower] = sample_pred
                 logging.info(f"{tower} task use esmm")
 
-    ##################################################### 创意的逻辑 #####################################################
-    labels_ctr = tf.reshape(features["is_clk"], shape=[-1], name="labels_ctr")
-    labels_spu_car = tf.reshape(features["is_spu_addcart"], shape=[-1], name="labels_spu_car")
-    labels_spu_cvr = tf.reshape(features["is_spu_order"], shape=[-1], name="labels_spu_cvr")
+    ##################################################### 创意的逻辑 #####################################################    
+    if mode != "serving":
+        labels_ctr = tf.reshape(features["is_clk"], shape=[-1], name="labels_ctr")
+        labels_spu_car = tf.reshape(features["is_spu_addcart"], shape=[-1], name="labels_spu_car")
+        labels_spu_cvr = tf.reshape(features["is_spu_order"], shape=[-1], name="labels_spu_cvr")
 
-    tower2label["img_ctr"] = labels_ctr
-    tower2label["img_car"] = labels_spu_car
-    tower2label["img_cvr"] = labels_spu_cvr
+        tower2label["img_ctr"] = labels_ctr
+        tower2label["img_car"] = labels_spu_car
+        tower2label["img_cvr"] = labels_spu_cvr
 
     logging.info("############## tower2sample_pred_esmm is {}".format(tower2sample_pred_esmm))
 
