@@ -11,7 +11,8 @@ pip3 install arrow=='1.2.0' --user -i http://pypi.vip.vip.com/simple --trusted-h
 #改成自己的oa name
 oa_user_name="karl01.mo"
 
-train_path=/home/mlp/notebooks/${oa_user_name}/project/rank_query_rt/search_ranking_tf_v2
+#train_path=/home/mlp/notebooks/${oa_user_name}/project/rank_query_rt/search_ranking_tf_v2
+train_path=/home/mlp/notebooks/tom.zhou/code_gpu_csr/search_ranking_tf_v2
 
 export PYTHONPATH=${train_path}
 
