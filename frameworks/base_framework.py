@@ -613,6 +613,8 @@ class BaseFramework:
         if self.args.dt != '':
             self.get_save_dir(self.args.dt)
             export_dir = self.saved_model_path.format(serving_name=self.args.ps_name, dthm=self.args.dt)
+            if hdfs_exist(export_dir):
+                hdfs_rm(export_dir)
 
         logging.info("export: self.save_dir=" + str(self.save_dir))
         if self.args.warm_export == True:
