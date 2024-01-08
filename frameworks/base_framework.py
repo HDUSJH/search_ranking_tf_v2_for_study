@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 # coding=utf-8
+#query_rt
 
 import heapq
 import time
@@ -13,6 +14,7 @@ from data import dataset_utils
 from utils.constants import Constants
 from utils.hdfs import hdfs_exist, hdfs_ls, hdfs_rm, hdfs_put, remove_invalid_dir, hdfs_mkdir, run_cmd
 from utils.constants import Constants
+from utils.date_utils import parse_to_ts
 from tensorps_tf.python.training import distributed_utils
 import pyarrow as pa
 from frameworks.inputs import WarmupHandle
@@ -272,10 +274,47 @@ class BaseFramework:
             if ts.is_chief():
                 self.clean_ckp()
 
+#     def batch_train(self):
+#         train_files = []
+#         dates_arr = self.get_train_dates()
+#         if(int(self.eval_days) > 0):
+#             batch_dates = dates_arr[:-int(self.eval_days)]
+#             daily_dates = dates_arr[-int(self.eval_days):]
+#         else:
+#             batch_dates = dates_arr
+#             daily_dates = []
+#         end = max(batch_dates)
+#         self.get_save_dir(end)
+#         for one_date in batch_dates:
+#             logging.info("append train_files: {}".format(self.task_yaml["data.path.train"].format(one_date)))
+#             train_files.append(self.task_yaml["data.path.train"].format(one_date))
+
+#        # logging.info("train_files before: {}".format(train_files))
+#         train_files = remove_invalid_dir(train_files)
+#         logging.info("train_files : {}".format(train_files))
+#         if not train_files:
+#             exit(-1)
+#         self.train(train_files)
+#         self.daily_train_pure(date_arr=daily_dates)
+
+#     def train(self, train_files, is_load_save_dir=False):
+#         if ts.is_chief() and not is_load_save_dir and hdfs_exist(self.save_dir):
+#             hdfs_rm(self.save_dir)
+#         self.conf_parser.save_dthm = self.save_dthm
+#         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+
+#         estimator.train(lambda: dataset_utils.input_fn(train_files, self.conf_parser),
+#                         params=self.conf_parser,
+#                         keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+#                         save_every_n_seconds=43200,
+#                         restore_dir=self.task_restore_dir,
+#                         save_dir=self.save_dir,
+#                         warm_start_config=self.get_warm_params()
+#                         )
     def batch_train(self):
         train_files = []
         dates_arr = self.get_train_dates()
-        if(int(self.eval_days) > 0):
+        if int(self.eval_days) > 0:
             batch_dates = dates_arr[:-int(self.eval_days)]
             daily_dates = dates_arr[-int(self.eval_days):]
         else:
@@ -285,30 +324,122 @@ class BaseFramework:
         self.get_save_dir(end)
         for one_date in batch_dates:
             logging.info("append train_files: {}".format(self.task_yaml["data.path.train"].format(one_date)))
-            train_files.append(self.task_yaml["data.path.train"].format(one_date))
-
-       # logging.info("train_files before: {}".format(train_files))
-        train_files = remove_invalid_dir(train_files)
+            one_date_train_path = self.task_yaml["data.path.train"].format(one_date)
+            if hdfs_exist(os.path.dirname(one_date_train_path)):
+                ###测试删除列表
+                # one_date_train_files = hdfs_ls(one_date_train_path, exclude_files=['_SUCCESS'])
+                # train_files.append(one_date_train_files)
+                train_files.append([one_date_train_path])
         logging.info("train_files : {}".format(train_files))
         if not train_files:
             exit(-1)
-        self.train(train_files)
+        self.train(train_files, batch_dates)
         self.daily_train_pure(date_arr=daily_dates)
+        
+        
+    def daily_train_pure(self, date_arr=None):
+        self.warmup_path = None
+        if date_arr is None:
+            date_arr = self.date_arr
+        logging.info("the daily train data : {}".format(date_arr))
+        for one_date in date_arr:
+            if self.save_dir is not None:
+                self.task_restore_dir = self.save_dir
+            self.get_save_dir(one_date)
+            logging.info("save_dir: {}".format(self.save_dir))
+            logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
+            train_path = self.task_yaml["data.path.train"].format(one_date)
+            logging.info("train_files: {}".format(train_path))
+            self.train([train_path], [one_date])
+            self.task_restore_dir = self.save_dir
+            logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
 
-    def train(self, train_files, is_load_save_dir=False):
+
+    def train(self, train_files, date_arr, is_load_save_dir=False):
         if ts.is_chief() and not is_load_save_dir and hdfs_exist(self.save_dir):
             hdfs_rm(self.save_dir)
         self.conf_parser.save_dthm = self.save_dthm
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+        
+        logging.info("debug for train_files : {}".format(train_files))
+        logging.info("debug for date_arr : {}".format(date_arr))
 
-        estimator.train(lambda: dataset_utils.input_fn(train_files, self.conf_parser),
-                        params=self.conf_parser,
-                        keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-                        save_every_n_seconds=43200,
-                        restore_dir=self.task_restore_dir,
-                        save_dir=self.save_dir,
-                        warm_start_config=self.get_warm_params()
-                        )
+        if len(train_files) == 1:
+            self.conf_parser.train_ts = parse_to_ts(date_arr[0])
+            # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
+            # logging.info("debug for date_arr : date_arr[0] : {}".format(date_arr[0]))
+            estimator.train(lambda: dataset_utils.input_fn(train_files[0], self.conf_parser),
+                            params=self.conf_parser,
+                            keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                            save_every_n_seconds=43200,
+                            restore_dir=self.task_restore_dir,
+                            save_dir=self.save_dir,
+                            warm_start_config=self.get_warm_params()
+                            )
+            
+        elif len(train_files) == 2:
+            # 只restore，不保存
+            self.conf_parser.train_ts = parse_to_ts(date_arr[0])
+            # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
+            # logging.info("debug for date_arr : date_arr[0] : {}".format(date_arr[0]))
+            estimator.train(lambda: dataset_utils.input_fn(train_files[0], self.conf_parser),
+                            params=self.conf_parser,
+                            keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                            save_every_n_seconds=43200,
+                            restore_dir=self.task_restore_dir,
+                            save_dir=None,
+                            warm_start_config=self.get_warm_params()
+                            )
+            
+            # 不restore，保存
+            self.conf_parser.train_ts = parse_to_ts(date_arr[1])
+            # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
+            # logging.info("debug for date_arr : date_arr[1] : {}".format(date_arr[1]))
+            estimator.train(lambda: dataset_utils.input_fn(train_files[1], self.conf_parser),
+                            params=self.conf_parser,
+                            keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                            save_every_n_seconds=43200,
+                            restore_dir=None,
+                            save_dir=self.save_dir,
+                            warm_start_config=self.get_warm_params()
+                            )
+
+        else:
+            for idx, files in enumerate(train_files):
+                self.conf_parser.train_ts = parse_to_ts(date_arr[idx])
+                # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
+                # logging.info("debug for date_arr : date_arr[idx] : {}".format(date_arr[idx]))
+                if idx == 0:
+                    # 第一天：restore，不保存
+                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
+                                    params=self.conf_parser,
+                                    keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                                    save_every_n_seconds=43200,
+                                    restore_dir=self.task_restore_dir,
+                                    save_dir=None,
+                                    warm_start_config=self.get_warm_params()
+                                    )
+                elif idx == len(train_files) - 1:
+                    # 最后一天：不restore，保存
+                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
+                                    params=self.conf_parser,
+                                    keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                                    save_every_n_seconds=43200,
+                                    restore_dir=None,
+                                    save_dir=self.save_dir,
+                                    warm_start_config=self.get_warm_params()
+                                    )
+                else:
+                    # 中间态：既不保存也不restore
+                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
+                                    params=self.conf_parser,
+                                    keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                                    save_every_n_seconds=43200,
+                                    restore_dir=None,
+                                    save_dir=None,
+                                    warm_start_config=self.get_warm_params()
+                                    )
+
 
     def predict(self, eval_files=None, remote_save_dir=None):
         if eval_files is None and remote_save_dir is None:
@@ -375,8 +506,6 @@ class BaseFramework:
             if not hdfs_exist(remote_save_dir):
                 hdfs_mkdir(remote_save_dir)
             hdfs_put(remote_save_dir, save_path)
-            logging.info('end')
-            logging.info("worker output Finished!")
 
         if ts.is_chief() and hdfs_exist(remote_save_dir):
             hdfs_rm(remote_save_dir)
@@ -389,6 +518,8 @@ class BaseFramework:
         )
         logging.info('end')
         logging.info("worker output Finished!")
+        del estimator
+        logging.info("del estimator finish!")
 
     def daily_predict(self):
         #         predict_files = []
@@ -444,15 +575,18 @@ class BaseFramework:
         logging.info('eval_out: %s' % eval_out)
         logging.info('train_out: %s' % train_out)
         dates_arr_list = self.get_train_dates()
-        if (int(self.eval_days) > 0):
-            batch_dates = dates_arr_list[:-int(self.eval_days)]
-            daily_dates = dates_arr_list[-int(self.eval_days):]
-        else:
-            batch_dates = dates_arr_list
-            daily_dates = []
+        # if (int(self.eval_days) > 0):
+        #     batch_dates = dates_arr_list[:-int(self.eval_days)]
+        #     daily_dates = dates_arr_list[-int(self.eval_days):]
+        # else:
+        #     batch_dates = dates_arr_list
+        #     daily_dates = []
+        # logging.info(
+        #     'dates_arr_list={}, batch_dates={}, daily_dates={}'.format(dates_arr_list, batch_dates, daily_dates))
+        daily_dates = dates_arr_list
         logging.info(
-            'dates_arr_list={}, batch_dates={}, daily_dates={}'.format(dates_arr_list, batch_dates, daily_dates))
-        dthm = dates_arr_list[0] + "_" + batch_dates[-1]
+            'daily_dates={}'.format(daily_dates))
+        dthm = self.restore_dthm
         for one_date in daily_dates:  # [20230904,20230905,20230906,20230907,20230908]
             # 加载模型
             self.task_restore_dir = self.get_restore_dir(dthm)
@@ -723,35 +857,35 @@ class BaseFramework:
         logging.info('end')
         logging.info("worker output Finished!")
 
-    def daily_train_pure(self, date_arr=None):
-        self.warmup_path = None
-        if date_arr is None:
-            date_arr = self.date_arr
-        logging.info("the daily train data : {}".format(date_arr))
-        for one_date in date_arr:
-            if self.save_dir is not None:
-                self.task_restore_dir = self.save_dir
-            self.get_save_dir(one_date)
-            logging.info("save_dir: {}".format(self.save_dir))
-            logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
-            train_path = self.task_yaml["data.path.train"].format(one_date)
-            logging.info("train_files: {}".format(train_path))
-            # all_train_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
+#     def daily_train_pure(self, date_arr=None):
+#         self.warmup_path = None
+#         if date_arr is None:
+#             date_arr = self.date_arr
+#         logging.info("the daily train data : {}".format(date_arr))
+#         for one_date in date_arr:
+#             if self.save_dir is not None:
+#                 self.task_restore_dir = self.save_dir
+#             self.get_save_dir(one_date)
+#             logging.info("save_dir: {}".format(self.save_dir))
+#             logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
+#             train_path = self.task_yaml["data.path.train"].format(one_date)
+#             logging.info("train_files: {}".format(train_path))
+#             # all_train_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
 
-            #             assert len(all_train_files) > 10
-            #             train_size = int(len(all_train_files) * 0.95)
+#             #             assert len(all_train_files) > 10
+#             #             train_size = int(len(all_train_files) * 0.95)
 
-            #             train_files = all_train_files[0:train_size]
-            #             test_files = all_train_files[train_size:]
-            #             logging.info("train_files nums: {}".format(len(train_files)))
-            #             logging.info("test_files nums: {}".format(len(test_files)))
-            #             predict_out = self.task_yaml["predict_out"]
-            #             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
-            #             if self.task_restore_dir is not None:
-            #                 self.predict(all_train_files, remote_save_dir)
-            self.train(train_path)
-            self.task_restore_dir = self.save_dir
-            logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
+#             #             train_files = all_train_files[0:train_size]
+#             #             test_files = all_train_files[train_size:]
+#             #             logging.info("train_files nums: {}".format(len(train_files)))
+#             #             logging.info("test_files nums: {}".format(len(test_files)))
+#             #             predict_out = self.task_yaml["predict_out"]
+#             #             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+#             #             if self.task_restore_dir is not None:
+#             #                 self.predict(all_train_files, remote_save_dir)
+#             self.train(train_path)
+#             self.task_restore_dir = self.save_dir
+#             logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
 
     def update_gpu_serving(self, export_dir, deploy_dthm):
         thor_domain = '%s-serving.ai.vip.com' % self.args.thor_name

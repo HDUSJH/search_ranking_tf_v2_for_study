@@ -97,6 +97,8 @@ def model_fn(features, mode, params):
             value_dim=embedding_size,
             initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
             freq_filter_threshold=6,
+            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
+            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
             is_train=is_train)
         emb_variables[embedding_size] = emb_variable
 

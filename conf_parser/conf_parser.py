@@ -22,6 +22,7 @@ class ConfParser:
         self.tower2label_name = self.get_tower2label()
         self.args = args
         self.save_dthm = None
+        self.train_ts = None
 
     def get_class(self, file_name, class_name, dirs):
         base_path = os.path.dirname(os.path.dirname(__file__))
