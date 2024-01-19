@@ -575,18 +575,15 @@ class BaseFramework:
         logging.info('eval_out: %s' % eval_out)
         logging.info('train_out: %s' % train_out)
         dates_arr_list = self.get_train_dates()
-        # if (int(self.eval_days) > 0):
-        #     batch_dates = dates_arr_list[:-int(self.eval_days)]
-        #     daily_dates = dates_arr_list[-int(self.eval_days):]
-        # else:
-        #     batch_dates = dates_arr_list
-        #     daily_dates = []
-        # logging.info(
-        #     'dates_arr_list={}, batch_dates={}, daily_dates={}'.format(dates_arr_list, batch_dates, daily_dates))
-        daily_dates = dates_arr_list
+        if (int(self.eval_days) > 0):
+            batch_dates = dates_arr_list[:-int(self.eval_days)]
+            daily_dates = dates_arr_list[-int(self.eval_days):]
+        else:
+            batch_dates = dates_arr_list
+            daily_dates = []
         logging.info(
-            'daily_dates={}'.format(daily_dates))
-        dthm = self.restore_dthm
+            'dates_arr_list={}, batch_dates={}, daily_dates={}'.format(dates_arr_list, batch_dates, daily_dates))
+        dthm = dates_arr_list[0] + "_" + batch_dates[-1]
         for one_date in daily_dates:  # [20230904,20230905,20230906,20230907,20230908]
             # 加载模型
             self.task_restore_dir = self.get_restore_dir(dthm)
