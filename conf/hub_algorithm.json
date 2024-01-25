@@ -105,6 +105,24 @@
         6
       ]
     },
+    "search_recall_uqi_allsite_20231120": {
+      "category": 1,
+      "fepie_so_name": "lib_recall_query_allsite_20231114.so",
+      "fe_node_name": "recall_pair",
+      "inference_batch_size": 5,
+      "thor_domain": "xds:///thor-labs-search-recall-09-serving.ai.vip.com",
+      "thor_timeout_ms": 30,
+      "thor_output_keys": [
+        "query_vec",
+        "query_head"
+      ],
+      "entity_list": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
     "search_recall_v20231120": {
       "category": 1,
       "fepie_so_name": "lib_recall_query_20231102.so",
@@ -118,6 +136,42 @@
       "entity_list": [
         5,
         3
+      ]
+    },
+    "search_recall_mtl": {
+      "category": 1,
+      "fepie_so_name": "lib_recall_query_vec_click_v1.so",
+      "fe_node_name": "query_vec_click_v1",
+      "inference_batch_size": 5,
+      "thor_domain": "xds:///thor-labs-search-recall-12-serving.ai.vip.com",
+      "thor_timeout_ms": 39,
+      "thor_output_keys": [
+        "query_vec",
+        "query_head"
+      ],
+      "entity_list": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+
+    "search_recall_mtl_qi": {
+      "category": 1,
+      "fepie_so_name": "lib_recall_query_20231009.so",
+      "fe_node_name": "query_20231009",
+      "inference_batch_size": 5,
+      "thor_domain": "xds:///thor-labs-search-recall-10-serving.ai.vip.com",
+      "thor_timeout_ms": 39,
+      "thor_output_keys": [
+        "query_vec"
+      ],
+      "entity_list": [
+        3,
+        4,
+        5,
+        6
       ]
     }
   }
