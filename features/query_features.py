@@ -57,7 +57,7 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         "sparse_seq_qry_3gram": sparse_seq(qe.query_ngram.trigram_list, col_id=222, fixed_length=20),  # query 3-gram
 
         # dense_list
-        "dense_seq_251": F32List.variable(size=300).assign(qe.query_emb.emb_bert_rel).padding(0.0),  # query BERT向量
+        "dense_seq_251": F32List.variable(size=128).assign(qe.query_emb.emb_bert_rel).padding(0.0),  # query BERT向量
         "dense_seq_252": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_word_mean).padding(0.0),  # query W2V向量 词粒度mean
         "dense_seq_254": F32List.variable(size=128).assign(qe.query_emb.emb_w2v_char_mean).padding(0.0),  # query W2V向量 字粒度mean
 
