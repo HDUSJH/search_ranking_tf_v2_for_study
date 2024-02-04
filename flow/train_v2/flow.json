@@ -6,29 +6,29 @@
             "deps": [],
             "params": {
                 "impression": "hdfs://bipcluster08/ai/vip_searecap_sea/user/leo04.zhang/recall/samples/recall_train_cart_samples_v202311122_heat/$dt",
-                "entity.3": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_query_extra",
+                "entity.3": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/search_recall_query_extra_v9",
                 "entity.4": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_v1.31",
                 "entity.5": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/query_qp_res",
                 "entity.6": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/user_rt_v2",
 
                 "entity.10": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
-                "entity.11": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "entity.11": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/search_recall_item_extra_v9",
                 "entity.12": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
 
                 "entity.13": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
-                "entity.14": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "entity.14": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/search_recall_item_extra_v9",
                 "entity.15": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
 
                 "entity.16": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
-                "entity.17": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "entity.17": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/search_recall_item_extra_v9",
                 "entity.18": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
 
                 "entity.19": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
-                "entity.20": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "entity.20": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/search_recall_item_extra_v9",
                 "entity.21": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
 
                 "entity.22": "hdfs://bipcluster04/bip/external_data/vipreco/tess_official/entity/$dt/item_v1.33",
-                "entity.23": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/ser_item_extra",
+                "entity.23": "hdfs://bipcluster08/ai/search/tess_data/xin08.wen/entity/$dt/search_recall_item_extra_v9",
                 "entity.24": "hdfs://bipcluster08/ai/search/tess_data/leo04.zhang/entity/$dt/search_item_statistic_20_bucket",
 
                 "type_join_seq": "5,3,6,4,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24",
