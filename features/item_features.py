@@ -122,7 +122,7 @@ def create_item_features(item: ISchema, item_ext: IESchema, item_stat: SearchIte
         f"sparse_seq_item_3gram{tag}": sparse_seq(item_ext.item_title_ngram.trigram_list, col_id=357, fixed_length=50),  # 商品标题 trigram列表
 
         # dense_list
-        f"dense_seq_item_emb_bert{tag}": F32List.variable(size=300).assign(item_ext.item_emb.emb_bert_rel).padding(0.0),  # 商品标题 BERT向量
+        f"dense_seq_item_emb_bert{tag}": F32List.variable(size=128).assign(item_ext.item_emb.emb_bert_rel).padding(0.0),  # 商品标题 BERT向量
         f"dense_seq_item_emb_w2v_word{tag}": F32List.variable(size=128).assign(item_ext.item_emb.emb_w2v_word_mean).padding(0.0),  # 商品标题 W2V向量 词粒度mean
         f"dense_seq_item_emb_w2v_char{tag}": F32List.variable(size=128).assign(item_ext.item_emb.emb_w2v_char_mean).padding(0.0),  # 商品标题 W2V向量 字粒度mean
     }
