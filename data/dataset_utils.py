@@ -34,6 +34,35 @@ def parse_fn(serialized, conf_parser):
     features["logid"] = tf.io.FixedLenFeature(shape=[1], dtype=tf.string, default_value="")
     return tf.io.parse_example(serialized, features)
 
+def parse_fn_export_gpu(serialized, conf_parser):
+    feat_params = conf_parser.feature_conf.feature_yaml
+
+    labels = feat_params["labels"]
+
+    features = {}
+    sparse_seq_len = conf_parser.task_yaml['sparse_seq_len']
+    dense_seq_len = conf_parser.task_yaml['dense_seq_len']
+    for feats in list(conf_parser.feature_conf.sparse_feat.values()):
+        for feat in feats:
+            features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.int64, default_value=[0])
+
+    for feat in conf_parser.feature_conf.sparse_seq_feat:
+        features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,
+                                               default_value=[0] * sparse_seq_len)
+
+    for feat in conf_parser.feature_conf.dense_feat:
+        features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
+
+    for feat in conf_parser.feature_conf.dense_seq_feat:
+        features[feat] = tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,
+                                               default_value=[0] * dense_seq_len)
+
+    # for label in labels:
+    #     features[label] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32)
+
+    # features["logid"] = tf.io.FixedLenFeature(shape=[1], dtype=tf.string, default_value="")
+    return tf.io.parse_example(serialized, features)
+
 
 def input_fn(paths, conf_parser, old_version=False):
     batch_size = conf_parser.task_yaml['batch_size']

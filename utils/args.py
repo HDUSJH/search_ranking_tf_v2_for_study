@@ -52,6 +52,8 @@ def get_args():
                         help='is feature importance assessment enabled, default False')
     parser.add_argument('--skip_dt', type=str, default="",
                         help='skip_dt, like 20231006|20231007|20231031')
+    parser.add_argument('--warm_export', type=bool, default=False,
+                        help='warm_export, default False')
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''
