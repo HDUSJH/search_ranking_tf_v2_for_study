@@ -5,13 +5,14 @@ import collections
 import numpy as np
 from ai_platform.idls.thor import service_pb2, tensor_pb2
 
-def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list = []):
+
+def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
     max_fe_map = collections.OrderedDict()
     min_fe_map = collections.OrderedDict()
     dcn_feat_map = collections.OrderedDict()
-    
+
     feat_list_len = []
-    
+
     task_yaml = conf_parser.task_yaml
     feature_conf = conf_parser.feature_conf
     level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
@@ -28,13 +29,13 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
             continue
         emb_variable = emb_variables[embedding_size]
         feat_list = feature_conf.sparse_feat[embedding_size]
-        
+
         feat_list = [x for x in feat_list if x not in back_list]
-        
+
         feat_list = sorted(feat_list)
-        
+
         feat_list_len.append(len(feat_list))
-        
+
         logging.info("debug>>> feat_list: {}".format(feat_list))
         feat2emb = []
         for i, feat in enumerate(feat_list):
@@ -49,31 +50,32 @@ def get_sparse_embedded( features, emb_variables, conf_parser, mode, back_list =
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
             feat2emb.append(embedding)
-            
-            if idx==0:
-                max_fe_map[feat] = (i*embedding_size, (i+1)*embedding_size)
+
+            if idx == 0:
+                max_fe_map[feat] = (i * embedding_size, (i + 1) * embedding_size)
                 if feat in task_yaml['DCN_SEQ']:
                     dcn_feat_map[feat] = i
 
-            if idx==1:
-                min_fe_map[feat] = (feat_list_len[0]*max_emb_size+i*embedding_size, feat_list_len[0]*max_emb_size+(i+1)*embedding_size)
+            if idx == 1:
+                min_fe_map[feat] = (feat_list_len[0] * max_emb_size + i * embedding_size,
+                                    feat_list_len[0] * max_emb_size + (i + 1) * embedding_size)
                 # if feat in task_yaml['DCN_SEQ']:
                 #     dcn_feat_map[feat] = i
 
         sparse_fc_input = tf.concat(feat2emb, axis=1,
                                     name='sparse_dim{}_fc_inputs'.format(embedding_size))
         sparse_fc_inputs.append(sparse_fc_input)
-        
+
     logging.info("the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
-    return sparse_fc_inputs, max_fe_map, min_fe_map,dcn_feat_map
+    return sparse_fc_inputs, max_fe_map, min_fe_map, dcn_feat_map
 
 
-def get_sparse_embedded_test( features, emb_variables, conf_parser, mode, back_list = []):
+def get_sparse_embedded_test(features, emb_variables, conf_parser, mode, back_list=[]):
     max_fe_map = collections.OrderedDict()
     min_fe_map = collections.OrderedDict()
-    
+
     feat_list_len = []
-    
+
     ## 获取线上的batch size
     goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
     batch_size = tf.shape(features[goods_id_sparse_id])[0]
@@ -90,26 +92,25 @@ def get_sparse_embedded_test( features, emb_variables, conf_parser, mode, back_l
             continue
         emb_variable = emb_variables[embedding_size]
         feat_list = feature_conf.sparse_feat[embedding_size]
-        
+
         feat_list = [x for x in feat_list if x not in back_list]
-        
+
         feat_list = sorted(feat_list)
-        
+
         feat_list_len.append(len(feat_list))
-        
+
         logging.info("debug>>> feat_list: {}".format(feat_list))
         feat2emb = []
-        
+
         back_list = ['sparse_3100', 'sparse_3101', 'sparse_3102', 'sparse_3103',
-                    'sparse_3104', 'sparse_3105', 'sparse_3106', 'sparse_3107', 'sparse_3108',
-                    'sparse_3109', 'sparse_3110', 'sparse_3111', 'sparse_3112', 'sparse_3114', 'sparse_3115'
-                    ]
-        
+                     'sparse_3104', 'sparse_3105', 'sparse_3106', 'sparse_3107', 'sparse_3108',
+                     'sparse_3109', 'sparse_3110', 'sparse_3111', 'sparse_3112', 'sparse_3114', 'sparse_3115'
+                     ]
+
         for i, feat in enumerate(feat_list):
-            
-                
+
             fea_ids = features[feat]
-            
+
             if feat in back_list:
                 fea_ids = 1
             if mode == "serving":
@@ -122,29 +123,26 @@ def get_sparse_embedded_test( features, emb_variables, conf_parser, mode, back_l
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
             feat2emb.append(embedding)
-            
-            if idx==0:
-                max_fe_map[feat] = (i*embedding_size, (i+1)*embedding_size)
-                
-            if idx==1:
-                min_fe_map[feat] = (feat_list_len[0]*max_emb_size+i*embedding_size, feat_list_len[0]*max_emb_size+(i+1)*embedding_size)
+
+            if idx == 0:
+                max_fe_map[feat] = (i * embedding_size, (i + 1) * embedding_size)
+
+            if idx == 1:
+                min_fe_map[feat] = (feat_list_len[0] * max_emb_size + i * embedding_size,
+                                    feat_list_len[0] * max_emb_size + (i + 1) * embedding_size)
 
         sparse_fc_input = tf.concat(feat2emb, axis=1,
                                     name='sparse_dim{}_fc_inputs'.format(embedding_size))
         sparse_fc_inputs.append(sparse_fc_input)
-        
+
     logging.info("the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
     return sparse_fc_inputs, max_fe_map, min_fe_map
 
 
-
-
-
-def get_sparse_seq_embedded( features, emb_variables, conf_parser, mode, back_list = []):
-
+def get_sparse_seq_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
     task_yaml = conf_parser.task_yaml
     sparse_seq_map = collections.OrderedDict()
-    
+
     ## 获取线上的batch size
     goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
     batch_size = tf.shape(features[goods_id_sparse_id])[0]
@@ -152,21 +150,20 @@ def get_sparse_seq_embedded( features, emb_variables, conf_parser, mode, back_li
     feature_conf = conf_parser.feature_conf
     max_emb_size = max(task_yaml['afm_emb_size'])
     min_emb_size = min(task_yaml['afm_emb_size'])
-    
-    
+
     sparse_max_size_len = len([x for x in feature_conf.sparse_feat[max_emb_size] if x not in back_list])
     sparse_min_size_len = len([x for x in feature_conf.sparse_feat[min_emb_size] if x not in back_list])
-    
+
     logging.info('the max size len is {}'.format(sparse_max_size_len))
     logging.info('the min size len is {}'.format(sparse_min_size_len))
-    
+
     # Sparse 序列特征
     task_yaml = conf_parser.task_yaml
     feature_yaml = conf_parser.feature_conf.feature_yaml
     seq_feat2emb = []
 
     level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
-    
+
     seq_list = conf_parser.feature_conf.sparse_seq_feat
     seq_list = [x for x in seq_list if x not in back_list]
     for i, feat in enumerate(sorted(seq_list)):
@@ -185,50 +182,51 @@ def get_sparse_seq_embedded( features, emb_variables, conf_parser, mode, back_li
         if mode == "serving" and (feat in level0_feats):
             embedding = tf.tile(embedding, [batch_size, 1, 1])
         seq_feat2emb.append(embedding)
-        sparse_seq_map[feat] = (sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+i*max_emb_size, sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+(i+1)*max_emb_size)
-        
+        sparse_seq_map[feat] = (
+        sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size,
+        sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * max_emb_size)
+
     sparse_seq_fc_input = tf.concat(seq_feat2emb,
                                     axis=1,
                                     name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
-    
+
     logging.info("the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
-    
+
     logging.info("the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
-    
+
     return sparse_seq_fc_input, sparse_seq_map
 
 
-def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back_list = [],use_gpu=False):
-
+def get_sparse_seq_embedded_v1(features, emb_variables, conf_parser, mode, back_list=[], use_gpu=False):
     task_yaml = conf_parser.task_yaml
     sparse_seq_map = collections.OrderedDict()
     dcn_seq_feat_map = collections.OrderedDict()
-    
+
     feature_conf = conf_parser.feature_conf
     max_emb_size = max(task_yaml['afm_emb_size'])
     min_emb_size = min(task_yaml['afm_emb_size'])
-    
+
     ## 获取线上的batch size
     goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
     batch_size = tf.shape(features[goods_id_sparse_id])[0]
 
     sparse_max_size_len = len([x for x in feature_conf.sparse_feat[max_emb_size] if x not in back_list])
     sparse_min_size_len = len([x for x in feature_conf.sparse_feat[min_emb_size] if x not in back_list])
-    
+
     logging.info('the max size len is {}'.format(sparse_max_size_len))
     logging.info('the min size len is {}'.format(sparse_min_size_len))
-    
+
     # Sparse 序列特征
     task_yaml = conf_parser.task_yaml
     feature_yaml = conf_parser.feature_conf.feature_yaml
     seq_feat2emb = []
 
     level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
-    
+
     seq_list = conf_parser.feature_conf.sparse_seq_feat
     seq_list = [x for x in seq_list if x not in back_list]
-    
- #   logging.info("task_yaml['DCN_SEQ'] is {}".format(task_yaml['DCN_SEQ']))
+
+    #   logging.info("task_yaml['DCN_SEQ'] is {}".format(task_yaml['DCN_SEQ']))
     for i, feat in enumerate(sorted(seq_list)):
         fea_ids = features[feat]
         if mode == "serving":
@@ -252,23 +250,21 @@ def get_sparse_seq_embedded_v1( features, emb_variables, conf_parser, mode, back
         if mode == "serving" and (feat in level0_feats):
             embedding = tf.tile(embedding, [batch_size, 1, 1])
         seq_feat2emb.append(embedding)
-        sparse_seq_map[feat] = (sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+i*max_emb_size, sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+(i+1)*max_emb_size)
+        sparse_seq_map[feat] = (
+        sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size,
+        sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * max_emb_size)
         if feat in task_yaml['DCN_SEQ']:
             dcn_seq_feat_map[feat] = i
-        
-        
+
     sparse_seq_fc_input = tf.concat(seq_feat2emb,
                                     axis=1,
                                     name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
-    
+
     logging.info("the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
-    
+
     logging.info("the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
-    
+
     return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map
-
-
-
 
 
 def get_dense_feature_input(features, conf_parser):

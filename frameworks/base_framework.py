@@ -3,6 +3,7 @@
 #query_rt
 
 import heapq
+import os
 import time
 from datetime import timedelta, datetime
 
@@ -262,7 +263,7 @@ class BaseFramework:
             if self.task_restore_dir is not None:
                 logging.info("{} begin all predict".format(datetime_now))
                 self.predict(all_train_files, remote_save_dir)
-            self.train(train_files)
+            self.train([train_files], [one_date])
             self.task_restore_dir = self.save_dir
             logging.info("{} task_restore_dir after: {}".format(datetime_now,self.task_restore_dir))
             test_predict_out = self.task_yaml["test_predict_out"]
@@ -270,7 +271,7 @@ class BaseFramework:
             remote_save_dir = test_predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
             self.predict(test_files, remote_save_dir)
             logging.info("{} begin second train".format(datetime_now))
-            self.train(test_files, is_load_save_dir=True)
+            self.train([test_files], [one_date], is_load_save_dir=True)
             if ts.is_chief():
                 self.clean_ckp()
 
@@ -330,6 +331,7 @@ class BaseFramework:
                 # one_date_train_files = hdfs_ls(one_date_train_path, exclude_files=['_SUCCESS'])
                 # train_files.append(one_date_train_files)
                 train_files.append([one_date_train_path])
+
         logging.info("train_files : {}".format(train_files))
         if not train_files:
             exit(-1)
@@ -353,7 +355,6 @@ class BaseFramework:
             self.train([train_path], [one_date])
             self.task_restore_dir = self.save_dir
             logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
-
 
     def train(self, train_files, date_arr, is_load_save_dir=False):
         if ts.is_chief() and not is_load_save_dir and hdfs_exist(self.save_dir):
@@ -439,7 +440,6 @@ class BaseFramework:
                                     save_dir=None,
                                     warm_start_config=self.get_warm_params()
                                     )
-
 
     def predict(self, eval_files=None, remote_save_dir=None):
         if eval_files is None and remote_save_dir is None:
@@ -856,36 +856,6 @@ class BaseFramework:
         logging.info('end')
         logging.info("worker output Finished!")
 
-#     def daily_train_pure(self, date_arr=None):
-#         self.warmup_path = None
-#         if date_arr is None:
-#             date_arr = self.date_arr
-#         logging.info("the daily train data : {}".format(date_arr))
-#         for one_date in date_arr:
-#             if self.save_dir is not None:
-#                 self.task_restore_dir = self.save_dir
-#             self.get_save_dir(one_date)
-#             logging.info("save_dir: {}".format(self.save_dir))
-#             logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
-#             train_path = self.task_yaml["data.path.train"].format(one_date)
-#             logging.info("train_files: {}".format(train_path))
-#             # all_train_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
-
-#             #             assert len(all_train_files) > 10
-#             #             train_size = int(len(all_train_files) * 0.95)
-
-#             #             train_files = all_train_files[0:train_size]
-#             #             test_files = all_train_files[train_size:]
-#             #             logging.info("train_files nums: {}".format(len(train_files)))
-#             #             logging.info("test_files nums: {}".format(len(test_files)))
-#             #             predict_out = self.task_yaml["predict_out"]
-#             #             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
-#             #             if self.task_restore_dir is not None:
-#             #                 self.predict(all_train_files, remote_save_dir)
-#             self.train(train_path)
-#             self.task_restore_dir = self.save_dir
-#             logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
-
     def update_gpu_serving(self, export_dir, deploy_dthm):
         thor_domain = '%s-serving.ai.vip.com' % self.args.thor_name
         version = deploy_dthm
@@ -896,3 +866,4 @@ class BaseFramework:
         resp = requests.get(report_addr)
         logging.info(f"update response: {resp}")
         return resp
+

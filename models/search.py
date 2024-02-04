@@ -35,10 +35,9 @@ def model_fn(features, mode, params):
         k: tf.bitcast(v, tf.uint64) if v.dtype == tf.int64 else v
         for k, v in features.items()
     }
-    
+
     IMG_FEATURE_LIST = task_yaml['img_feature_list']
-    
-    
+
     # 选择一个 level 1的特征，获取 batch_size
     batch_size = tf.shape(features[goods_id_sparse_id])[0]
     is_train = (mode == "train")
@@ -103,14 +102,17 @@ def model_fn(features, mode, params):
         emb_variables[embedding_size] = emb_variable
 
     logging.info("debug>>> ------ build sparse feature -------")
-    sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map,dcn_feat_map = get_sparse_embedded(features, emb_variables,
-                                                                                             params, mode, IMG_FEATURE_LIST)
+    sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map, dcn_feat_map = get_sparse_embedded(features,
+                                                                                                           emb_variables,
+                                                                                                           params, mode,
+                                                                                                           IMG_FEATURE_LIST)
     logging.info("debug>>> ------ build sparse seq feature -------")
-    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1(features, emb_variables, params, mode, IMG_FEATURE_LIST)
+    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1(features, emb_variables, params,
+                                                                                       mode, IMG_FEATURE_LIST)
     logging.info("debug>>> ------ build dense feature -------")
-  #  dense_fc_inputs = get_dense_feature_input(features, params)
+    #  dense_fc_inputs = get_dense_feature_input(features, params)
     logging.info("debug>>> ------ build dense seq feature -------")
-   # dense_seq_fc_inputs = get_dense_seq_feature_input(features, params)
+    # dense_seq_fc_inputs = get_dense_seq_feature_input(features, params)
 
     logging.info("really use sparse_24 is {}".format(sparse_max_emb_size_map.keys()))
     logging.info("really use sparse_12 is {}".format(sparse_min_emb_size_map.keys()))
@@ -159,8 +161,6 @@ def model_fn(features, mode, params):
     dcn_senet_sparse_fc_inputs = []
     inputs = sparse_fc_inputs + [sparse_seq_fc_input]
 
-
-    
     for idx, sparse_fc_input in enumerate(inputs):
         senet_emb = build_senet(sparse_fc_input,
                                 is_train,
@@ -169,42 +169,44 @@ def model_fn(features, mode, params):
                                 kernel_initializer=kernel_initializer,
                                 scope='senet_sparse_' + str(idx))
         ## 添加逻辑：如果是24维sparse特征，也和sparse_seq一样，根据配置筛选进入dcn的特征
-        if idx==0:
+        if idx == 0:
             logging.info("{} idx==0 debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
             dcn_semb_list = []
-            logging.info("{} before: the dcn_emb is {}, the len is {}".format(datetime_now, dcn_feat_map, len(dcn_feat_map)))
+            logging.info(
+                "{} before: the dcn_emb is {}, the len is {}".format(datetime_now, dcn_feat_map, len(dcn_feat_map)))
             for feat, index in dcn_feat_map.items():
                 dcn_semb_list.append(senet_emb[:, index:index + 1, :])
             dcn_emb = tf.concat(dcn_semb_list, axis=1)
             logging.info("{} after: the dcn_emb is {}".format(datetime_now, dcn_emb))
 
         ## 添加逻辑：如果是旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
-        if idx==2:
+        if idx == 2:
             logging.info("{} debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
             dcn_seq_emb_list = []
-            
-            logging.info("{} before: the dcn_seq_emb is {}, the len is {}".format(datetime_now, dcn_seq_feat_map, len(dcn_seq_feat_map)))
-            
+
+            logging.info("{} before: the dcn_seq_emb is {}, the len is {}".format(datetime_now, dcn_seq_feat_map,
+                                                                                  len(dcn_seq_feat_map)))
+
             for feat, index in dcn_seq_feat_map.items():
-                dcn_seq_emb_list.append(senet_emb[:,index:index+1, :])
-                
+                dcn_seq_emb_list.append(senet_emb[:, index:index + 1, :])
+
             dcn_seq_emb = tf.concat(dcn_seq_emb_list, axis=1)
-                    
+
             logging.info("{} after: the dcn_seq_emb is {}".format(datetime_now, dcn_seq_emb))
 
         senet_sparse_fc_inputs.append(senet_emb)
-        
+
         dcn_senet_sparse_fc_inputs.append(senet_emb)
 
     dcn_senet_sparse_fc_inputs[0] = dcn_emb
     dcn_senet_sparse_fc_inputs[2] = dcn_seq_emb
     logging.info("{} dcn_senet_sparse_fc_inputs is {}".format(datetime_now, dcn_senet_sparse_fc_inputs))
-    
+
     logging.info("debug>>> ------ build first fc -------")
     deep_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in senet_sparse_fc_inputs]
-    
+
     dcn_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in dcn_senet_sparse_fc_inputs]
-    
+
     fc_inputs = tf.concat([x for x in deep_feats if x is not None], axis=1)
 
     for idx, units in enumerate(task_yaml['hidden_units']):
@@ -242,8 +244,7 @@ def model_fn(features, mode, params):
             expert_out = tf.concat([expert_out, cross_inputs], axis=1)
             # logging.info('debug>>> final fc_inputs: %s' % expert_out)
         main_tower_expert_out_dict[tower] = expert_out
-        
-        
+
         tower2y_deep[tower] = build_fc_nets(expert_out,
                                             head_layers,
                                             l2_reg=task_yaml['l2_reg'],
@@ -252,12 +253,13 @@ def model_fn(features, mode, params):
                                             scope=tower + '_head',
                                             use_bn=task_yaml['use_bn'],
                                             kernel_initializer=kernel_initializer)
-        
-       # main_tower_logit_dict[tower] = tower2y_deep[tower]
+
+    # main_tower_logit_dict[tower] = tower2y_deep[tower]
 
     ## add creative layer
 
-    img_tower2y_deep = build_creative_task(features, emb_variables, mode, main_tower_expert_out_dict, tower2y_deep, params)
+    img_tower2y_deep = build_creative_task(features, emb_variables, mode, main_tower_expert_out_dict, tower2y_deep,
+                                           params)
 
     tower2y_deep.update(img_tower2y_deep)
 
@@ -268,7 +270,7 @@ def model_fn(features, mode, params):
     tower2sample_logit = {}
     sample_rate = task_yaml["pred_sample_rate"] if 'pred_sample_rate' in task_yaml else task_yaml[
         "sample_rate"]
-    for tower in valid_towers+valid_img_towers:
+    for tower in valid_towers + valid_img_towers:
         y = tf.add_n([x for x in [tower2y_deep[tower]] if x is not None])
 
         logit = tf.reshape(y, shape=[-1], name="logit")
@@ -294,12 +296,10 @@ def model_fn(features, mode, params):
 
     for tower in valid_img_towers:
         p = tower2pred[tower]
-        outputs.update({'p_'+tower: tf.reshape(p, shape=[-1, 1])})
+        outputs.update({'p_' + tower: tf.reshape(p, shape=[-1, 1])})
         if 'ctr' in tower:
             outputs.update({'p_{}_calib'.format(tower): tf.reshape(p, shape=[-1, 1])})
-        outputs.update({'sample_p_'+tower: tf.reshape(tower2sample_pred[tower], shape=[-1, 1])})
-
-
+        outputs.update({'sample_p_' + tower: tf.reshape(tower2sample_pred[tower], shape=[-1, 1])})
 
     tower2sample_pred_esmm = {}
     valid_towers_img_esmm = [valid_towers, valid_img_towers]
@@ -315,7 +315,7 @@ def model_fn(features, mode, params):
             else:
                 sample_pred = 1.0
                 task_name_index = tower_name.index(tower)
-                preceding_towers = tower_name[:task_name_index+1]
+                preceding_towers = tower_name[:task_name_index + 1]
                 for t in preceding_towers:
                     sample_pred = tf.multiply(sample_pred, tower2sample_pred[t])
                 tower2sample_pred_esmm[tower] = sample_pred
@@ -340,9 +340,7 @@ def model_fn(features, mode, params):
             tower2sample_pred_esmm[task_name] = tf.where(if_mask_pic, tower2label[task_name],
                                                          tower2sample_pred_esmm[task_name])
             logging.info(f"{task_name} task use pic sample only. ")
-##########################################################################################################
-
-
+    ##########################################################################################################
 
     if mode == 'predict' or mode == 'serving':
         logging.info("debug>>> ---- build tf-serving predict ----")
@@ -362,15 +360,13 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build metric -------")
     tower2loss = {}
     tower2auc = {}
-    for tower in valid_towers+valid_img_towers:
+    for tower in valid_towers + valid_img_towers:
         tower2loss[tower] = tf.reduce_mean(
             tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),
             name="loss_" + tower
         )
         tower2auc[tower] = tf.compat.v1.metrics.auc(labels=tower2label[tower],
                                                     predictions=tower2sample_pred_esmm[tower], name="auc_" + tower)
-
-
 
     loss_weight_names = []
     weight_prefix = task_yaml.get('weight_prefix', 'weight_')
@@ -420,7 +416,6 @@ def model_fn(features, mode, params):
     for task_name in valid_img_towers:
         weighted_loss = tf.identity(1. * tower2loss[task_name], name=f"weight_loss_{task_name}")
         img_tower_losses.append(weighted_loss)
-
 
     logging.info("debug>>> ----all vars:-----" + str(tf.compat.v1.global_variables()))
     for var in tf.compat.v1.trainable_variables():
