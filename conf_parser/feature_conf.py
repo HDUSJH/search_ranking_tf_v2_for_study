@@ -33,6 +33,7 @@ class FeatureConfig:
         level1_dense_feat = level1_feat_params.get("dense", [])
         level0_dense_seq_feat = level0_feat_params.get("dense_seq", [])
         level1_dense_seq_feat = level1_feat_params.get("dense_seq", [])
+        level1_dense_seq_feat = [f.split(':')[0] for f in level1_dense_seq_feat]
 
         level0_sparse_feat_split = [feat.split(':')[0] for feat in level0_sparse_feat]
         self.feature_type_dict['level0_feats'] = set(level0_sparse_feat_split + level0_sparse_seq_feat + level0_dense_feat + level0_dense_seq_feat)

@@ -115,3 +115,20 @@ def input_fn_serving(conf_parser):
     for feat in conf_parser.feature_conf.dense_seq_feat:
         features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
     return features
+
+CSR_INDEX_POSTFIX = "_index"
+CSR_OFFSET_POSTFIX = "_offset"
+
+def input_fn_serving_4_csr(conf_parser):
+    features = {}
+    for feat in conf_parser.feature_conf.sparse_seq_feat:
+        features[f"{feat}{CSR_INDEX_POSTFIX}"] = tf.compat.v1.placeholder(shape=[None], dtype=tf.int64)
+        features[f"{feat}{CSR_OFFSET_POSTFIX}"] = tf.compat.v1.placeholder(shape=[None], dtype=tf.int64)
+    for feats in list(conf_parser.feature_conf.sparse_feat.values()):
+        for feat in feats:
+            features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.int64)
+    for feat in conf_parser.feature_conf.dense_feat:
+        features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
+    for feat in conf_parser.feature_conf.dense_seq_feat:
+        features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
+    return features

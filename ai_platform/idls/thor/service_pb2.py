@@ -21,7 +21,7 @@ DESCRIPTOR = _descriptor.FileDescriptor(
   syntax='proto3',
   serialized_options=b'\370\001\001',
   create_key=_descriptor._internal_create_key,
-  serialized_pb=b'\n#ai_platform/idls/thor/service.proto\x12\x04thor\x1a\"ai_platform/idls/thor/tensor.proto\"\x94\x01\n\x10InferenceRequest\x12\x32\n\x06inputs\x18\x01 \x03(\x0b\x32\".thor.InferenceRequest.InputsEntry\x12\x0f\n\x07outputs\x18\x02 \x03(\t\x1a;\n\x0bInputsEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\x1b\n\x05value\x18\x02 \x01(\x0b\x32\x0c.thor.Tensor:\x02\x38\x01\"\x9f\x01\n\x11InferenceResponse\x12\x15\n\rerror_message\x18\x01 \x01(\x0c\x12\x35\n\x07outputs\x18\x02 \x03(\x0b\x32$.thor.InferenceResponse.OutputsEntry\x1a<\n\x0cOutputsEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\x1b\n\x05value\x18\x02 \x01(\x0b\x32\x0c.thor.Tensor:\x02\x38\x01\"}\n\x1a\x43ompressedInferenceRequest\x12/\n\x10\x63ompression_type\x18\x01 \x01(\x0e\x32\x15.thor.CompressionType\x12\x13\n\x0borigin_size\x18\x02 \x01(\r\x12\x19\n\x11inference_request\x18\x03 \x01(\x0c\"*\n\x0fProfileResponse\x12\x17\n\x0ftf_run_metadata\x18\x01 \x01(\x0c*F\n\x0f\x43ompressionType\x12\x19\n\x15\x43OMPRESSION_TYPE_NONE\x10\x00\x12\x18\n\x14\x43OMPRESSION_TYPE_LZ4\x10\x01\x32\xd4\x01\n\x10InferenceService\x12\x38\n\x05Infer\x12\x16.thor.InferenceRequest\x1a\x17.thor.InferenceResponse\x12L\n\x0f\x43ompressedInfer\x12 .thor.CompressedInferenceRequest\x1a\x17.thor.InferenceResponse\x12\x38\n\x07Profile\x12\x16.thor.InferenceRequest\x1a\x15.thor.ProfileResponseB\x03\xf8\x01\x01\x62\x06proto3'
+  serialized_pb=b'\n#ai_platform/idls/thor/service.proto\x12\x04thor\x1a\"ai_platform/idls/thor/tensor.proto\"\xac\x01\n\x10InferenceRequest\x12\x32\n\x06inputs\x18\x01 \x03(\x0b\x32\".thor.InferenceRequest.InputsEntry\x12\x0f\n\x07outputs\x18\x02 \x03(\t\x12\x16\n\x0esignature_name\x18\x03 \x01(\t\x1a;\n\x0bInputsEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\x1b\n\x05value\x18\x02 \x01(\x0b\x32\x0c.thor.Tensor:\x02\x38\x01\"\x9f\x01\n\x11InferenceResponse\x12\x15\n\rerror_message\x18\x01 \x01(\x0c\x12\x35\n\x07outputs\x18\x02 \x03(\x0b\x32$.thor.InferenceResponse.OutputsEntry\x1a<\n\x0cOutputsEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\x1b\n\x05value\x18\x02 \x01(\x0b\x32\x0c.thor.Tensor:\x02\x38\x01\"}\n\x1a\x43ompressedInferenceRequest\x12/\n\x10\x63ompression_type\x18\x01 \x01(\x0e\x32\x15.thor.CompressionType\x12\x13\n\x0borigin_size\x18\x02 \x01(\r\x12\x19\n\x11inference_request\x18\x03 \x01(\x0c\"*\n\x0fProfileResponse\x12\x17\n\x0ftf_run_metadata\x18\x01 \x01(\x0c*F\n\x0f\x43ompressionType\x12\x19\n\x15\x43OMPRESSION_TYPE_NONE\x10\x00\x12\x18\n\x14\x43OMPRESSION_TYPE_LZ4\x10\x01\x32\xd4\x01\n\x10InferenceService\x12\x38\n\x05Infer\x12\x16.thor.InferenceRequest\x1a\x17.thor.InferenceResponse\x12L\n\x0f\x43ompressedInfer\x12 .thor.CompressedInferenceRequest\x1a\x17.thor.InferenceResponse\x12\x38\n\x07Profile\x12\x16.thor.InferenceRequest\x1a\x15.thor.ProfileResponseB\x03\xf8\x01\x01\x62\x06proto3'
   ,
   dependencies=[ai__platform_dot_idls_dot_thor_dot_tensor__pb2.DESCRIPTOR,])
 
@@ -45,8 +45,8 @@ _COMPRESSIONTYPE = _descriptor.EnumDescriptor(
   ],
   containing_type=None,
   serialized_options=None,
-  serialized_start=565,
-  serialized_end=635,
+  serialized_start=589,
+  serialized_end=659,
 )
 _sym_db.RegisterEnumDescriptor(_COMPRESSIONTYPE)
 
@@ -90,8 +90,8 @@ _INFERENCEREQUEST_INPUTSENTRY = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=171,
-  serialized_end=230,
+  serialized_start=195,
+  serialized_end=254,
 )
 
 _INFERENCEREQUEST = _descriptor.Descriptor(
@@ -116,6 +116,13 @@ _INFERENCEREQUEST = _descriptor.Descriptor(
       message_type=None, enum_type=None, containing_type=None,
       is_extension=False, extension_scope=None,
       serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='signature_name', full_name='thor.InferenceRequest.signature_name', index=2,
+      number=3, type=9, cpp_type=9, label=1,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
   ],
   extensions=[
   ],
@@ -129,7 +136,7 @@ _INFERENCEREQUEST = _descriptor.Descriptor(
   oneofs=[
   ],
   serialized_start=82,
-  serialized_end=230,
+  serialized_end=254,
 )
 
 
@@ -167,8 +174,8 @@ _INFERENCERESPONSE_OUTPUTSENTRY = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=332,
-  serialized_end=392,
+  serialized_start=356,
+  serialized_end=416,
 )
 
 _INFERENCERESPONSE = _descriptor.Descriptor(
@@ -205,8 +212,8 @@ _INFERENCERESPONSE = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=233,
-  serialized_end=392,
+  serialized_start=257,
+  serialized_end=416,
 )
 
 
@@ -251,8 +258,8 @@ _COMPRESSEDINFERENCEREQUEST = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=394,
-  serialized_end=519,
+  serialized_start=418,
+  serialized_end=543,
 )
 
 
@@ -283,8 +290,8 @@ _PROFILERESPONSE = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=521,
-  serialized_end=563,
+  serialized_start=545,
+  serialized_end=587,
 )
 
 _INFERENCEREQUEST_INPUTSENTRY.fields_by_name['value'].message_type = ai__platform_dot_idls_dot_thor_dot_tensor__pb2._TENSOR
@@ -357,8 +364,8 @@ _INFERENCESERVICE = _descriptor.ServiceDescriptor(
   index=0,
   serialized_options=None,
   create_key=_descriptor._internal_create_key,
-  serialized_start=638,
-  serialized_end=850,
+  serialized_start=662,
+  serialized_end=874,
   methods=[
   _descriptor.MethodDescriptor(
     name='Infer',

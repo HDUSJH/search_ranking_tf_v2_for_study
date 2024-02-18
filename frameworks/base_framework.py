@@ -18,7 +18,9 @@ from utils.constants import Constants
 from utils.date_utils import parse_to_ts
 from tensorps_tf.python.training import distributed_utils
 import pyarrow as pa
-from frameworks.inputs import WarmupHandle
+# from frameworks.inputs import WarmupHandle
+from frameworks.feature_config import FeatureConfig
+from frameworks.warmup import WarmupHandle
 import requests
 
 class BaseFramework:
@@ -610,45 +612,67 @@ class BaseFramework:
         if self.args.dt != '':
             self.get_save_dir(self.args.dt)
             export_dir = self.saved_model_path.format(serving_name=self.args.ps_name, dthm=self.args.dt)
-            if hdfs_exist(export_dir):
-                hdfs_rm(export_dir)
 
         logging.info("export: self.save_dir=" + str(self.save_dir))
         if self.args.warm_export == True:
-            # new trainer
-            # model_lib = importlib.import_module('model_zoo.'+FLAGS.model_name + '_int64')
-            # trainer = ts.estimator.Estimator(model_fn=model_lib.model_fn)
+            base_path = os.path.dirname(os.path.dirname(__file__))
+            feature_conf_path = base_path + '/config/features/' + self.args.feature_conf
+            logging.info("-------------------------feature_conf_path:{}".format(feature_conf_path))
 
             # Prepare warmup requests
+            #             assets_extra = None
+            #             parse_fn = dataset_utils.parse_fn_export_gpu
+            #             warmup_requests_file = "warmup_requests.tfrd"
+            #             assets_extra = {warmup_requests_file: warmup_requests_file}
+
+            #             warm_tfrecord_dir = self.get_latest_train_paths(self.task_yaml["data.path.train"], self.args.dt,
+            #                                                             try_times=50)
+
+            #             assert warm_tfrecord_dir, "AssertionError(Not Found TFRecord dir)!"
+            #             WarmupHandle(
+            #                 self.conf_parser,
+            #                 warm_tfrecord_dir,
+            #                 parse_fn,
+            #                 self.conf_parser.feature_conf.feature_type_dict['level0_feats'],
+            #                 output_labels=['p_ctr', 'p_car', 'p_cvr', 'p_img_ctr', 'p_img_car', 'p_img_cvr', ],
+            #                 out_path=warmup_requests_file,
+            #                 max_batch_size=300).generate()
+
+            feature_config = FeatureConfig.parse_old(feature_conf_path, default_seq_len=50)
+            ## for csr
+            feature_config.level_0.csr.extend(feature_config.level_0.sparse_seq)
+            feature_config.level_0.sparse_seq.clear()
+            feature_config.level_1.csr.extend(feature_config.level_1.sparse_seq)
+            feature_config.level_1.sparse_seq.clear()
+
             assets_extra = None
-            parse_fn = dataset_utils.parse_fn_export_gpu
             warmup_requests_file = "warmup_requests.tfrd"
             assets_extra = {warmup_requests_file: warmup_requests_file}
 
-            warm_tfrecord_dir = self.get_latest_train_paths(self.task_yaml["data.path.train"], self.args.dt,
-                                                            try_times=50)
-
-            assert warm_tfrecord_dir, "AssertionError(Not Found TFRecord dir)!"
-            WarmupHandle(
-                self.conf_parser,
-                warm_tfrecord_dir,
-                parse_fn,
-                self.conf_parser.feature_conf.feature_type_dict['level0_feats'],
-                output_labels=['p_ctr', 'p_car', 'p_cvr', 'p_img_ctr', 'p_img_car', 'p_img_cvr', ],
-                out_path=warmup_requests_file,
-                max_batch_size=300).generate()
+            warmup_requests_file = "warmup_requests.tfrd"
+            WarmupHandle.generate_by_conf(feature_config,
+                                          outputs=[
+                                              'p_ctr',
+                                              'p_car',
+                                              'p_cvr',
+                                              'p_img_ctr',
+                                              'p_img_car',
+                                              'p_img_cvr',
+                                          ],
+                                          out_file=warmup_requests_file)
 
             estimator.export_saved_model(
-                lambda: dataset_utils.input_fn_serving(self.conf_parser),
+                #                 lambda: dataset_utils.input_fn_serving(self.conf_parser),
+                lambda: dataset_utils.input_fn_serving_4_csr(self.conf_parser),
                 export_dir=export_dir,
                 restore_dir=self.save_dir,
                 params=self.conf_parser,
                 assets_extra=assets_extra,
                 use_local_ps=False)
-            if ts.is_chief():
-                if self.args.thor_name != "":
-                    logging.info("begin deploy thor.")
-                    self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+        #             if ts.is_chief():
+        #                 if self.args.thor_name != "":
+        #                     logging.info("begin deploy thor.")
+        #                     self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
         else:
             estimator.export_saved_model(
                 lambda: dataset_utils.input_fn_serving(self.conf_parser),
@@ -661,6 +685,8 @@ class BaseFramework:
                 if self.args.thor_name != "":
                     logging.info("begin deploy thor.")
                     self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+
+
 
 
     def clean_ckp(self, reserve_days=20, reserve_months=3):
