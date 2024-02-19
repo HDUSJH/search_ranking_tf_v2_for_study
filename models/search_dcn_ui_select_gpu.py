@@ -14,7 +14,7 @@ import tensorps_tf as ts
 from absl import logging
 from datetime import timedelta, datetime
 from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v1, get_dense_feature_input, \
-    get_dense_seq_feature_input, label_handler
+    get_dense_seq_feature_input, label_handler, get_sparse_seq_embedded_v1_4_csr
 from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
 from layers.senet import build_senet
@@ -105,7 +105,7 @@ def model_fn(features, mode, params):
     sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map,dcn_feat_map = get_sparse_embedded(features, emb_variables,
                                                                                              params, mode, IMG_FEATURE_LIST)
     logging.info("debug>>> ------ build sparse seq feature -------")
-    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1(features, emb_variables, params, mode, IMG_FEATURE_LIST, use_gpu=True)
+    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1_4_csr(features, emb_variables, params, mode, IMG_FEATURE_LIST, use_gpu=True)
     logging.info("debug>>> ------ build dense feature -------")
   #  dense_fc_inputs = get_dense_feature_input(features, params)
     logging.info("debug>>> ------ build dense seq feature -------")
