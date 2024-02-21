@@ -101,7 +101,8 @@ def model_fn(features, mode, params):
             freq_filter_threshold=6,
             ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
             ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
-            is_train=is_train)
+            is_train=is_train,
+            key_dtype=tf.int64)
         emb_variables[embedding_size] = emb_variable
 
     logging.info("debug>>> ------ build sparse feature -------")
