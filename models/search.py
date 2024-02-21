@@ -113,7 +113,7 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build sparse seq feature -------")
     if params.args.warm_export == False:
         logging.info("debug>>> ------ params.args.warm_export == False -> train -------")
-        sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1(features,
+        sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1_4_csr(features,
                                                                                            emb_variables, params,
                                                                                            mode, IMG_FEATURE_LIST)
     else:
