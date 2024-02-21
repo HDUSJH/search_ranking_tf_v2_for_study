@@ -14,13 +14,13 @@ import tensorps_tf as ts
 from absl import logging
 from datetime import timedelta, datetime
 from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v1, get_dense_feature_input, \
-    get_dense_seq_feature_input, label_handler
+    get_dense_seq_feature_input, label_handler, get_sparse_seq_embedded_v1_4_csr
 from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
 from layers.senet import build_senet
 from layers.creative_model import build_creative_task
 from utils.constants import Constants
-from utils.model_utils import get_optimizer, get_sample_logits, RestoreVariableHookFromVariable, SaveVariableHook
+from utils.model_utils import get_optimizer, get_sample_logits, get_sample_logits_v2, RestoreVariableHookFromVariable, SaveVariableHook
 from tensorps_tf.python.training import distributed_utils
 
 
@@ -30,11 +30,14 @@ def model_fn(features, mode, params):
     task_yaml = params.task_yaml
     feature_conf = params.feature_conf
     goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
-    # tf.io.parse_example 解析的 Tensor 不支持 tf.uint64
-    features = {
-        k: tf.bitcast(v, tf.uint64) if v.dtype == tf.int64 else v
-        for k, v in features.items()
-    }
+    # 在训练的时候，features要执行这段逻辑，在导出为gpu格式的时候，不能执行
+    if params.args.warm_export == False:
+        # tf.io.parse_example 解析的 Tensor 不支持 tf.uint64
+        logging.info("debug>>> ------ params.args.warm_export == False -> train -------")
+        features = {
+            k: tf.bitcast(v, tf.uint64) if v.dtype == tf.int64 else v
+            for k, v in features.items()
+        }
 
     IMG_FEATURE_LIST = task_yaml['img_feature_list']
 
@@ -107,8 +110,17 @@ def model_fn(features, mode, params):
                                                                                                            params, mode,
                                                                                                            IMG_FEATURE_LIST)
     logging.info("debug>>> ------ build sparse seq feature -------")
-    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1(features, emb_variables, params,
-                                                                                       mode, IMG_FEATURE_LIST)
+    if params.args.warm_export == False:
+        logging.info("debug>>> ------ params.args.warm_export == False -> train -------")
+        sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1(features,
+                                                                                           emb_variables, params,
+                                                                                           mode, IMG_FEATURE_LIST)
+    else:
+        logging.info("debug>>> ------ params.args.warm_export == False -> export -------")
+        sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1_4_csr(features,
+                                                                                                 emb_variables, params,
+                                                                                                 mode, IMG_FEATURE_LIST,
+                                                                                                 use_gpu=True)
     logging.info("debug>>> ------ build dense feature -------")
     #  dense_fc_inputs = get_dense_feature_input(features, params)
     logging.info("debug>>> ------ build dense seq feature -------")
@@ -171,27 +183,23 @@ def model_fn(features, mode, params):
         ## 添加逻辑：如果是24维sparse特征，也和sparse_seq一样，根据配置筛选进入dcn的特征
         if idx == 0:
             logging.info("{} idx==0 debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
-            dcn_semb_list = []
-            logging.info(
-                "{} before: the dcn_emb is {}, the len is {}".format(datetime_now, dcn_feat_map, len(dcn_feat_map)))
-            for feat, index in dcn_feat_map.items():
-                dcn_semb_list.append(senet_emb[:, index:index + 1, :])
-            dcn_emb = tf.concat(dcn_semb_list, axis=1)
+            # dcn_semb_list = []
+            logging.info("{} before: the dcn_emb is {}, the len is {}".format(datetime_now, dcn_feat_map, len(dcn_feat_map)))
+            # for feat, index in dcn_feat_map.items():
+            #     dcn_semb_list.append(senet_emb[:, index:index + 1, :])
+            # dcn_emb = tf.concat(dcn_semb_list, axis=1)
+            dcn_emb = tf.gather(senet_emb, list(dcn_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_emb is {}".format(datetime_now, dcn_emb))
 
         ## 添加逻辑：如果是旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
         if idx == 2:
             logging.info("{} debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
-            dcn_seq_emb_list = []
-
-            logging.info("{} before: the dcn_seq_emb is {}, the len is {}".format(datetime_now, dcn_seq_feat_map,
-                                                                                  len(dcn_seq_feat_map)))
-
-            for feat, index in dcn_seq_feat_map.items():
-                dcn_seq_emb_list.append(senet_emb[:, index:index + 1, :])
-
-            dcn_seq_emb = tf.concat(dcn_seq_emb_list, axis=1)
-
+            # dcn_seq_emb_list = []
+            logging.info("{} before: the dcn_seq_emb is {}, the len is {}".format(datetime_now, dcn_seq_feat_map,len(dcn_seq_feat_map)))
+            # for feat, index in dcn_seq_feat_map.items():
+            #     dcn_seq_emb_list.append(senet_emb[:, index:index + 1, :])
+            # dcn_seq_emb = tf.concat(dcn_seq_emb_list, axis=1)
+            dcn_seq_emb = tf.gather(senet_emb, list(dcn_seq_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_seq_emb is {}".format(datetime_now, dcn_seq_emb))
 
         senet_sparse_fc_inputs.append(senet_emb)
@@ -278,7 +286,7 @@ def model_fn(features, mode, params):
         tower2pred[tower] = tf.nn.sigmoid(logit, name="pred_" + tower)
         # 修正ctr的采样
         if tower == Constants.ALL_TOWERS[0] or 'ctr' in tower:
-            sample_logit = get_sample_logits(logit, sample_rate)
+            sample_logit = get_sample_logits_v2(logit, sample_rate)
         else:
             sample_logit = logit
         tower2sample_logit[tower] = sample_logit
