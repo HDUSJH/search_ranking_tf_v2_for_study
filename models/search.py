@@ -30,14 +30,6 @@ def model_fn(features, mode, params):
     task_yaml = params.task_yaml
     feature_conf = params.feature_conf
     goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
-    # 在训练的时候，features要执行这段逻辑，在导出为gpu格式的时候，不能执行
-    if params.args.warm_export == False:
-        # tf.io.parse_example 解析的 Tensor 不支持 tf.uint64
-        logging.info("debug>>> ------ params.args.warm_export == False -> train -------")
-        features = {
-            k: tf.bitcast(v, tf.uint64) if v.dtype == tf.int64 else v
-            for k, v in features.items()
-        }
 
     IMG_FEATURE_LIST = task_yaml['img_feature_list']
 
