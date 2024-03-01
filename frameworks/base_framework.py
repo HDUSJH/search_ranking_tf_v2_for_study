@@ -103,6 +103,7 @@ class BaseFramework:
         logging.info(self.skip_days)
         self.date_arr = self.get_train_dates()
         self.eval_days = self.args.eval_days
+        self.save_model_n_days = int(self.args.save_model_n_days)
 
         ts.init()
         tf.random.set_seed(42)
@@ -341,7 +342,9 @@ class BaseFramework:
         self.daily_train_pure(date_arr=daily_dates)
 
     def batch_train_ct(self):
+        #hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/train/{task}/{dthm}  last_slash_index=80
         last_slash_index = self.checkpoint_path.rfind("/")
+        #hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/train/{task}/
         save_dir_root = self.checkpoint_path[:last_slash_index + 1].format(task=self.args.task_name)
         if hdfs_exist(save_dir_root):
             all_train_files = hdfs_ls(save_dir_root)
@@ -349,9 +352,8 @@ class BaseFramework:
                 last_ckpt = all_train_files[-1]
                 self.task_restore_dir = last_ckpt
                 self.restore_dthm = last_ckpt[last_ckpt.rfind("/") + 1:]
-                self.start_date = datetime.strptime(last_ckpt[last_ckpt.rfind("/") + 1:].split('_')[1], "%Y%m%d")
-                logging.info(
-                    "continue train from  {} {} {} ".format(self.task_restore_dir, self.restore_dthm, self.start_date))
+                self.start_date = datetime.strptime(last_ckpt[last_ckpt.rfind("/") + 1:].split('_')[1], "%Y%m%d") + timedelta(days=1)
+                logging.info("continue train, restore_dthm={}, start_date={}".format(self.task_restore_dir, self.start_date.strftime("%Y%m%d")))
                 self.warmup_path = None
 
         dates_arr = self.get_train_dates()
@@ -363,11 +365,13 @@ class BaseFramework:
             daily_dates = []
 
         train_files = batch_dates
-        logging.info("train_files : {}".format(train_files))
+        logging.info("train_files/batch_dates : {}".format(train_files))
+        logging.info("daily_dates : {}".format(daily_dates))
         if train_files:
             # 分批训练
-            train_files_lst = [train_files[i:i + 25] for i in range(0, len(train_files), 25)]
+            train_files_lst = [train_files[i:i + self.save_model_n_days] for i in range(0, len(train_files), self.save_model_n_days)]
             for train_files in train_files_lst:
+                logging.info("train_files : {}".format(train_files))
                 end = max(train_files)
                 self.get_save_dir(end)
                 logging.info("save_dir: {}".format(self.save_dir))

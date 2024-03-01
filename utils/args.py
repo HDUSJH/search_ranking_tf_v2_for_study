@@ -54,6 +54,8 @@ def get_args():
                         help='skip_dt, like 20231006|20231007|20231031')
     parser.add_argument('--warm_export', type=bool, default=False,
                         help='warm_export, default False')
+    parser.add_argument('--save_model_n_days', type=str, default="15",
+                        help='eval_days, like 15')
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''
