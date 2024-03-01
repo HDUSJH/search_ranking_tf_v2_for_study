@@ -1,12 +1,12 @@
-model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/train/{task}/{dthm}
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/train/{task}/{dthm}
 export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
-predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/predict_out/{task}/{dthm}
-test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/test_predict_out/{task}/{dthm}
-eval_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/eval_sample_out/{task}/{dthm}
-train_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/train_sample_out/{task}/{dthm}
-feature_importance_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/feature_importance_sample_out/{task}/{dthm}
-tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/tensorboard/search/{task}/{dthm}
-summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/summary_log
+predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/predict_out/{task}/{dthm}
+test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/test_predict_out/{task}/{dthm}
+eval_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/eval_sample_out/{task}/{dthm}
+train_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/train_sample_out/{task}/{dthm}
+feature_importance_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/feature_importance_sample_out/{task}/{dthm}
+tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/tensorboard/search/{task}/{dthm}
+summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/summary_log
 #小杰/tom，qf+long_seq版本
 data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_query_rt_v2_tfrecord/dt={}/tfrecord/part-r-*.gz
 data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_query_rt_v2_tfrecord_eval/dt={}/tfrecord/part-r-*.gz
