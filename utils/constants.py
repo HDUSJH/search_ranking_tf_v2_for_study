@@ -37,3 +37,9 @@ class Constants(object):
         'car': 'car',
         'cvr': 'cvr',
     }
+
+    TOWER2LABEL_UNIFIED = {
+        'ctr': 'is_click',
+        'car': 'is_spu_addcart',
+        'cvr': 'is_spu_order',
+    }
