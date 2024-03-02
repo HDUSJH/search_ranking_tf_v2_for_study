@@ -15,7 +15,7 @@ hdfs_fs: bipcluster08
 
 sample_rate: 1.0
 pred_sample_rate: 0.05
-label_version: unified
+label_version: v1
 
 ts_version: 2.6.0
 is_debug: False
