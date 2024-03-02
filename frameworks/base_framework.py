@@ -370,15 +370,15 @@ class BaseFramework:
         if train_files:
             # 分批训练
             train_files_lst = [train_files[i:i + self.save_model_n_days] for i in range(0, len(train_files), self.save_model_n_days)]
-            for train_files in train_files_lst:
-                logging.info("train_files : {}".format(train_files))
-                end = max(train_files)
+            for train_dates in train_files_lst:
+                logging.info("train_dates : {}".format(train_dates))
+                end = max(train_dates)
                 self.get_save_dir(end)
                 logging.info("save_dir: {}".format(self.save_dir))
                 logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
-                train_files = [self.task_yaml["data.path.train"].format(f) for f in train_files]
+                train_files = [self.task_yaml["data.path.train"].format(f) for f in train_dates]
                 train_files = [f for f in train_files if hdfs_exist(os.path.dirname(f))]
-                self.train(train_files, batch_dates)
+                self.train(train_files, train_dates)
                 self.task_restore_dir = self.save_dir
                 logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
                 self.warmup_path = None
@@ -454,7 +454,7 @@ class BaseFramework:
         else:
             for idx, files in enumerate(train_files):
                 self.conf_parser.train_ts = parse_to_ts(date_arr[idx])
-                # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
+                logging.info("debug for train_ts : self.conf_parser.train_ts : {}, idx={}".format(self.conf_parser.train_ts, idx))
                 # logging.info("debug for date_arr : date_arr[idx] : {}".format(date_arr[idx]))
                 if idx == 0:
                     # 第一天：restore，不保存
