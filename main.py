@@ -72,6 +72,11 @@ def daily_train_pure(running_config):
     frameworker = BaseFramework(running_config)
     frameworker.daily_train_pure()
 
+def batch_train_ct_model(running_config):
+    """build train model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.batch_train_ct()
+
 def get_conf_parser(args):
     running_config = ConfParser(args)
     return running_config
@@ -110,6 +115,9 @@ def main():
         elif step == "daily_train_pure":
             logging.info("begin daily_train_pure steps")
             daily_train_pure(running_config)
+        elif step == "batch_train_ct":
+            logging.info("begin batch_train_ct steps")
+            batch_train_ct_model(running_config)
         else:
             raise ValueError("not supported step types")
     end_time = time.time()
