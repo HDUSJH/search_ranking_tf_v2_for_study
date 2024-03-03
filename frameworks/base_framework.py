@@ -448,7 +448,7 @@ class BaseFramework:
                             save_every_n_seconds=43200,
                             restore_dir=None,
                             save_dir=self.save_dir,
-                            warm_start_config=self.get_warm_params()
+                            warm_start_config=None
                             )
 
         else:
@@ -474,7 +474,7 @@ class BaseFramework:
                                     save_every_n_seconds=4320000,
                                     restore_dir=None,
                                     save_dir=self.save_dir,
-                                    warm_start_config=self.get_warm_params()
+                                    warm_start_config=None
                                     )
                 else:
                     # 中间态：既不保存也不restore
@@ -484,7 +484,7 @@ class BaseFramework:
                                     save_every_n_seconds=4320000,
                                     restore_dir=None,
                                     save_dir=None,
-                                    warm_start_config=self.get_warm_params()
+                                    warm_start_config=None
                                     )
 
     def predict(self, eval_files=None, remote_save_dir=None):
