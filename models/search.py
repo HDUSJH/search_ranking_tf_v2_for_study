@@ -210,9 +210,9 @@ def model_fn(features, mode, params):
     dcn_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in dcn_senet_sparse_fc_inputs]
 
     fc_inputs = tf.concat([x for x in deep_feats if x is not None], axis=1)
-    logging.info("{} debug >>>> deep_feats is {}".format(deep_feats))
-    logging.info("{} debug >>>> dcn_feats is {}".format(dcn_feats))
-    logging.info("{} debug >>>> fc_inputs is {}".format(fc_inputs))
+    logging.info("{} debug >>>> deep_feats is {}".format(datetime_now,deep_feats))
+    logging.info("{} debug >>>> dcn_feats is {}".format(datetime_now,dcn_feats))
+    logging.info("{} debug >>>> fc_inputs is {}".format(datetime_now,fc_inputs))
 
     for idx, units in enumerate(task_yaml['hidden_units']):
         fc_inputs = fully_connected_with_bn_ahead(inputs=fc_inputs,
