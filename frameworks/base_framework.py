@@ -194,7 +194,7 @@ class BaseFramework:
         return warm_start_config
 
     def get_save_dir(self, end):
-        if self.restore_dthm and self.args.restore_dthm != '':
+        if self.restore_dthm and self.restore_dthm != '':
             ckp_start = self.restore_dthm.split('_')[0]
         else:
             ckp_start = self.start_date.strftime("%Y%m%d")
@@ -382,6 +382,7 @@ class BaseFramework:
                 self.task_restore_dir = self.save_dir
                 logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
                 self.warmup_path = None
+                self.warmup_part = None
 
         self.daily_train_pure(date_arr=daily_dates)
         
@@ -437,7 +438,8 @@ class BaseFramework:
                             save_dir=None,
                             warm_start_config=self.get_warm_params()
                             )
-            
+
+            self.warmup_part = None
             # 不restore，保存
             self.conf_parser.train_ts = parse_to_ts(date_arr[1])
             # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
@@ -445,7 +447,7 @@ class BaseFramework:
             estimator.train(lambda: dataset_utils.input_fn(train_files[1], self.conf_parser),
                             params=self.conf_parser,
                             keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-                            save_every_n_seconds=43200,
+                            save_every_n_seconds=4320000,
                             restore_dir=None,
                             save_dir=self.save_dir,
                             warm_start_config=None
@@ -453,9 +455,9 @@ class BaseFramework:
 
         else:
             for idx, files in enumerate(train_files):
+                # 下面这行是为了给每天的特征都补上一个时间戳，所以必须要用for循环来做
                 self.conf_parser.train_ts = parse_to_ts(date_arr[idx])
                 logging.info("debug for train_ts : self.conf_parser.train_ts : {}, idx={}".format(self.conf_parser.train_ts, idx))
-                # logging.info("debug for date_arr : date_arr[idx] : {}".format(date_arr[idx]))
                 if idx == 0:
                     # 第一天：restore，不保存
                     estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
@@ -467,6 +469,7 @@ class BaseFramework:
                                     warm_start_config=self.get_warm_params()
                                     )
                 elif idx == len(train_files) - 1:
+                    self.warmup_part = None
                     # 最后一天：不restore，保存
                     estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
                                     params=self.conf_parser,
@@ -478,6 +481,7 @@ class BaseFramework:
                                     )
                 else:
                     # 中间态：既不保存也不restore
+                    self.warmup_part = None
                     estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
                                     params=self.conf_parser,
                                     keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
