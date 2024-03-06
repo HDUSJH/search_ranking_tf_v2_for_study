@@ -152,7 +152,9 @@ def model_fn(features, mode, params):
     ############################################################################
 
     logging.info("debug>>> ------ build labels -------")
-    has_label = True if 'is_click' in features else False
+    has_label = True if 'is_clk' in features else False
+    if task_yaml['label_version'] == 'unified':
+        has_label = True if 'is_click' in features else False
     tower2label = {}
     valid_towers = task_yaml["valid_towers"]
     valid_img_towers = task_yaml['img_task_names']
@@ -328,7 +330,9 @@ def model_fn(features, mode, params):
 
     ##################################################### 创意的逻辑 #####################################################
     if mode != "serving":
-        labels_ctr = tf.reshape(features["is_click"], shape=[-1], name="labels_ctr")
+        labels_ctr = tf.reshape(features["is_clk"], shape=[-1], name="labels_ctr")
+        if task_yaml['label_version'] == 'unified':
+            labels_ctr = tf.reshape(features["is_click"], shape=[-1], name="labels_ctr")
         labels_spu_car = tf.reshape(features["is_spu_addcart"], shape=[-1], name="labels_spu_car")
         labels_spu_cvr = tf.reshape(features["is_spu_order"], shape=[-1], name="labels_spu_cvr")
 
