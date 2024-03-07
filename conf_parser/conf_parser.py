@@ -37,6 +37,8 @@ class ConfParser:
             tower2label_name = Constants.TOWER2LABEL_NEW
         elif self.task_yaml['label_version'] == 'rough':
             tower2label_name = Constants.TOWER2LABEL_ROUGH
+        elif self.task_yaml['label_version'] == 'unified':
+            tower2label_name = Constants.TOWER2LABEL_UNIFIED
         else:
             tower2label_name = Constants.TOWER2LABEL
         return tower2label_name

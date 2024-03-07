@@ -152,7 +152,11 @@ def model_fn(features, mode, params):
     ############################################################################
 
     logging.info("debug>>> ------ build labels -------")
-    has_label = True if 'is_clk' in features else False
+    if task_yaml['label_version'] == 'unified':
+        has_label = True if 'is_click' in features else False
+    else:
+        has_label = True if 'is_clk' in features else False
+
     tower2label = {}
     valid_towers = task_yaml["valid_towers"]
     valid_img_towers = task_yaml['img_task_names']
@@ -201,6 +205,7 @@ def model_fn(features, mode, params):
 
     dcn_senet_sparse_fc_inputs[0] = dcn_emb
     dcn_senet_sparse_fc_inputs[2] = dcn_seq_emb
+    logging.info("{} senet_sparse_fc_inputs is {}".format(datetime_now, senet_sparse_fc_inputs))
     logging.info("{} dcn_senet_sparse_fc_inputs is {}".format(datetime_now, dcn_senet_sparse_fc_inputs))
 
     logging.info("debug>>> ------ build first fc -------")
@@ -209,6 +214,9 @@ def model_fn(features, mode, params):
     dcn_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in dcn_senet_sparse_fc_inputs]
 
     fc_inputs = tf.concat([x for x in deep_feats if x is not None], axis=1)
+    logging.info("{} debug >>>> deep_feats is {}".format(datetime_now,deep_feats))
+    logging.info("{} debug >>>> dcn_feats is {}".format(datetime_now,dcn_feats))
+    logging.info("{} debug >>>> fc_inputs is {}".format(datetime_now,fc_inputs))
 
     for idx, units in enumerate(task_yaml['hidden_units']):
         fc_inputs = fully_connected_with_bn_ahead(inputs=fc_inputs,
@@ -324,7 +332,10 @@ def model_fn(features, mode, params):
 
     ##################################################### 创意的逻辑 #####################################################
     if mode != "serving":
-        labels_ctr = tf.reshape(features["is_clk"], shape=[-1], name="labels_ctr")
+        if task_yaml['label_version'] == 'unified':
+            labels_ctr = tf.reshape(features["is_click"], shape=[-1], name="labels_ctr")
+        else:
+            labels_ctr = tf.reshape(features["is_clk"], shape=[-1], name="labels_ctr")
         labels_spu_car = tf.reshape(features["is_spu_addcart"], shape=[-1], name="labels_spu_car")
         labels_spu_cvr = tf.reshape(features["is_spu_order"], shape=[-1], name="labels_spu_cvr")
 
