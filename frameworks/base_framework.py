@@ -277,44 +277,7 @@ class BaseFramework:
             self.train([test_files], [one_date], is_load_save_dir=True)
             if ts.is_chief():
                 self.clean_ckp()
-
-#     def batch_train(self):
-#         train_files = []
-#         dates_arr = self.get_train_dates()
-#         if(int(self.eval_days) > 0):
-#             batch_dates = dates_arr[:-int(self.eval_days)]
-#             daily_dates = dates_arr[-int(self.eval_days):]
-#         else:
-#             batch_dates = dates_arr
-#             daily_dates = []
-#         end = max(batch_dates)
-#         self.get_save_dir(end)
-#         for one_date in batch_dates:
-#             logging.info("append train_files: {}".format(self.task_yaml["data.path.train"].format(one_date)))
-#             train_files.append(self.task_yaml["data.path.train"].format(one_date))
-
-#        # logging.info("train_files before: {}".format(train_files))
-#         train_files = remove_invalid_dir(train_files)
-#         logging.info("train_files : {}".format(train_files))
-#         if not train_files:
-#             exit(-1)
-#         self.train(train_files)
-#         self.daily_train_pure(date_arr=daily_dates)
-
-#     def train(self, train_files, is_load_save_dir=False):
-#         if ts.is_chief() and not is_load_save_dir and hdfs_exist(self.save_dir):
-#             hdfs_rm(self.save_dir)
-#         self.conf_parser.save_dthm = self.save_dthm
-#         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
-
-#         estimator.train(lambda: dataset_utils.input_fn(train_files, self.conf_parser),
-#                         params=self.conf_parser,
-#                         keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-#                         save_every_n_seconds=43200,
-#                         restore_dir=self.task_restore_dir,
-#                         save_dir=self.save_dir,
-#                         warm_start_config=self.get_warm_params()
-#                         )
+    
     def batch_train(self):
         train_files = []
         dates_arr = self.get_train_dates()
@@ -330,11 +293,7 @@ class BaseFramework:
             logging.info("append train_files: {}".format(self.task_yaml["data.path.train"].format(one_date)))
             one_date_train_path = self.task_yaml["data.path.train"].format(one_date)
             if hdfs_exist(os.path.dirname(one_date_train_path)):
-                ###测试删除列表
-                # one_date_train_files = hdfs_ls(one_date_train_path, exclude_files=['_SUCCESS'])
-                # train_files.append(one_date_train_files)
                 train_files.append([one_date_train_path])
-
         logging.info("train_files : {}".format(train_files))
         if not train_files:
             exit(-1)
@@ -571,52 +530,38 @@ class BaseFramework:
         del estimator
         logging.info("del estimator finish!")
 
+    #更新daily_predict 同时预测auc和gauc
     def daily_predict(self):
-        #         predict_files = []
-        #         dates_arr = self.get_train_dates()
-        #         # end = max(dates_arr)
-        #         # self.get_save_dir(end)
-        #         for one_date in dates_arr:
-        #             logging.info("append predict_files: {}".format(self.task_yaml["data.path.eval"].format(one_date)))
-
-        #
-        #             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
-
-        #             # get restore model dir
-        #             if self.restore_dthm:
-
-        #             self.task_restore_dir = self.get_restore_dir(self.restore_dthm)
-
-        #             if self.task_restore_dir is not None:
-        #                 predict_path = self.task_yaml["data.path.eval"].format(one_date)
-        #                 predict_files = hdfs_ls(train_path, exclude_files=['_SUCCESS'])
-        #                 self.predict(predict_files, remote_save_dir)
-
         predict_out = self.task_yaml["predict_out"]
-
+        predict_out_gauc = self.task_yaml["predict_out_gauc"]
+        logging.info('预测训练集合输出路径: %s' % predict_out)
+        logging.info('预测全量不采样集合输出路径: %s' % predict_out_gauc)
         dates_arr_list = self.get_train_dates()
         dthm = self.restore_dthm
         for one_date in dates_arr_list:
             self.task_restore_dir = self.get_restore_dir(dthm)
             ckp_start = dthm.split('_')[0] if dthm != '' and dthm is not None else self.start_date
 
-            # self.get_save_dir(start, end, ckp_start)
-            # if 'train' in self.mode_steps:
-            #     logging.info("""begin training, start={}, end={}""".format(start, end))
-            #     self.train(dates_arr)
-            #     self.generate_train_history()
-
             eval_files = [self.task_yaml["data.path.eval"].format(one_date)]
-            logging.info('eval_files: {}'.format(eval_files))
-            if not eval_files:
-                logging.info("no eval_files: " + one_date)
+            train_files = [self.task_yaml["data.path.train"].format(one_date)]
+            logging.info('训练数据路径: {}'.format(train_files))
+            logging.info('全量不采样数据路径: {}'.format(eval_files))
+            if not train_files:
+                logging.info("缺少训练数据路径: " + one_date)
                 return
-            remote_save_dir = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
-            self.predict(eval_files, remote_save_dir)
+            if not eval_files:
+                logging.info("缺少全量不采样数据路径: " + one_date)
+                return
+            remote_save_dir_train = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            remote_save_dir_eval = predict_out_gauc.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
 
-            # next_date = (datetime.strptime(max(dates_arr), "%Y%m%d") + timedelta(days=1)).strftime("%Y%m%d")
-            # logging.info("""begin eval, start={}, end={}""".format(next_date, next_date))
+            logging.info("开始预测训练集合日期:%s "%one_date)
+            self.predict(train_files, remote_save_dir_train)
+            logging.info("完成预测训练集合日期:%s "%one_date)
 
+            logging.info("开始预测全量不采样集合日期:%s "%one_date)
+            self.predict(eval_files, remote_save_dir_eval)
+            logging.info("完成预测全量不采样集合日期:%s "%one_date)
             dthm = ckp_start + '_' + one_date
 
     def daily_predict_train_sample_eval_sample(self):
