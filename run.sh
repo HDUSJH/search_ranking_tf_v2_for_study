@@ -7,8 +7,12 @@ pip3 install pyyaml=='5.3.1' --user -i http://pypi.vip.vip.com/simple --trusted-
 pip3 install absl-py=='0.11.0' --user -i http://pypi.vip.vip.com/simple --trusted-host pypi.vip.vip.com
 pip3 install pyarrow=='5.0.0' --user -i http://pypi.vip.vip.com/simple --trusted-host pypi.vip.vip.com
 pip3 install arrow=='1.2.0' --user -i http://pypi.vip.vip.com/simple --trusted-host pypi.vip.vip.com
+#改成自己的oa name
+oa_user_name=""
 
-train_path=/home/mlp/notebooks/tom.zhou/code_exp_modify_train_newest/search_ranking_tf_v2
+#改成你自己的地址
+train_path=/home/mlp/notebooks/${oa_user_name}/xxx/search_ranking_tf_v2
+
 
 export PYTHONPATH=${train_path}
 
