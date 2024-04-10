@@ -64,9 +64,9 @@ def parse_fn_export_gpu(serialized, conf_parser):
     return tf.io.parse_example(serialized, features)
 
 
-def input_fn(paths, conf_parser, old_version=False):
+def input_fn(paths, conf_parser, dataset_key, old_version=False):
     batch_size = conf_parser.task_yaml['batch_size']
-    dataset = ts.data.FileFeederDataset(paths)
+    dataset = ts.data.FileFeederDataset(paths, file_handle=dataset_key)
     dataset = dataset.flat_map(lambda filename: tf.data.TFRecordDataset(
         filename, compression_type="GZIP", buffer_size=100 * 1024 * 1024))
     dataset = dataset.prefetch(batch_size * 4)

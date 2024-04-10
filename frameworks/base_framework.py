@@ -375,7 +375,7 @@ class BaseFramework:
             self.conf_parser.train_ts = parse_to_ts(date_arr[0])
             # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
             # logging.info("debug for date_arr : date_arr[0] : {}".format(date_arr[0]))
-            estimator.train(lambda: dataset_utils.input_fn(train_files[0], self.conf_parser),
+            estimator.train(lambda: dataset_utils.input_fn(train_files[0], self.conf_parser, str(date_arr[0])+"_train"),
                             params=self.conf_parser,
                             keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
                             save_every_n_seconds=4320000,
@@ -389,7 +389,7 @@ class BaseFramework:
             self.conf_parser.train_ts = parse_to_ts(date_arr[0])
             # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
             # logging.info("debug for date_arr : date_arr[0] : {}".format(date_arr[0]))
-            estimator.train(lambda: dataset_utils.input_fn(train_files[0], self.conf_parser),
+            estimator.train(lambda: dataset_utils.input_fn(train_files[0], self.conf_parser, str(date_arr[0])+"_train"),
                             params=self.conf_parser,
                             keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
                             save_every_n_seconds=4320000,
@@ -403,7 +403,7 @@ class BaseFramework:
             self.conf_parser.train_ts = parse_to_ts(date_arr[1])
             # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
             # logging.info("debug for date_arr : date_arr[1] : {}".format(date_arr[1]))
-            estimator.train(lambda: dataset_utils.input_fn(train_files[1], self.conf_parser),
+            estimator.train(lambda: dataset_utils.input_fn(train_files[1], self.conf_parser, str(date_arr[1])+"_train"),
                             params=self.conf_parser,
                             keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
                             save_every_n_seconds=4320000,
@@ -419,7 +419,7 @@ class BaseFramework:
                 logging.info("debug for train_ts : self.conf_parser.train_ts : {}, idx={}".format(self.conf_parser.train_ts, idx))
                 if idx == 0:
                     # 第一天：restore，不保存
-                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
+                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx])+"_train"),
                                     params=self.conf_parser,
                                     keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
                                     save_every_n_seconds=4320000,
@@ -430,7 +430,7 @@ class BaseFramework:
                 elif idx == len(train_files) - 1:
                     self.warmup_part = None
                     # 最后一天：不restore，保存
-                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
+                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx])+"_train"),
                                     params=self.conf_parser,
                                     keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
                                     save_every_n_seconds=4320000,
@@ -441,7 +441,7 @@ class BaseFramework:
                 else:
                     # 中间态：既不保存也不restore
                     self.warmup_part = None
-                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser),
+                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx])+"_train"),
                                     params=self.conf_parser,
                                     keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
                                     save_every_n_seconds=4320000,
@@ -450,7 +450,7 @@ class BaseFramework:
                                     warm_start_config=None
                                     )
 
-    def predict(self, eval_files=None, remote_save_dir=None):
+    def predict(self, eval_files=None, remote_save_dir=None, one_date=None):
         if eval_files is None and remote_save_dir is None:
             predict_out = self.task_yaml["predict_out"]
             dates_arr_list = self.get_train_dates()
@@ -520,7 +520,7 @@ class BaseFramework:
             hdfs_rm(remote_save_dir)
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
         estimator.predict(
-            input_fn=lambda: dataset_utils.input_fn(eval_files, self.conf_parser),
+            input_fn=lambda: dataset_utils.input_fn(eval_files, self.conf_parser, one_date+"_predict"),
             restore_dir=self.task_restore_dir,  # 模型恢复路径，如指定，训练前从该路径恢复参数
             params=self.conf_parser,  # 模型配置，作为 model_fn 的 params 参数传入
             loop_fn=loop_fn
@@ -596,8 +596,8 @@ class BaseFramework:
                 return
             remote_save_dir_eval = eval_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
             remote_save_dir_train = train_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
-            self.predict(eval_files, remote_save_dir_eval)
-            self.predict(train_files, remote_save_dir_train)
+            self.predict(eval_files, remote_save_dir_eval, str(one_date)+"_eval_files")
+            self.predict(train_files, remote_save_dir_train, str(one_date)+"_train_files")
             dthm = dates_arr_list[0] + '_' + one_date
 
     def export_model(self):
