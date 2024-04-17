@@ -10,8 +10,7 @@ summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yue03.wu/{task
 #小杰/tom，qf+long_seq版本
 data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_query_rt_unified_tfrecord/dt={}/tfrecord/part-r-*
 data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_query_rt_unified_cvr_request_tfrecord/dt={}/tfrecord/part-r-*
-
-data.path.features_importance: hdfs://bipcluster08/ai/vip_searecap_sea/rank/tess/groundtruth/tom.zhou/ranking_qf_long_replace_userrt_with_context_revert_longseq_and_userrt_consumer_user_query_rt/{}/match_1/fepie_tf/data/part-r-000*.gz
+data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_query_rt_unified_tfrecord/dt={}/tfrecord/part-r-*
 hdfs_fs: bipcluster08
 sample_rate: 1.0
 pred_sample_rate: 0.05
