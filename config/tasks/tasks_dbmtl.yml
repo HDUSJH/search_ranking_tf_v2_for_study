@@ -14,7 +14,7 @@ data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searec
 hdfs_fs: bipcluster08
 sample_rate: 1.0
 pred_sample_rate: 0.05
-label_version: v1
+label_version: unified
 
 ts_version: 2.6.0
 is_debug: False
