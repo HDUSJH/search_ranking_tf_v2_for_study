@@ -154,7 +154,7 @@ class BaseFramework:
                 )
 
             ## warm up embeding + mlp
-            elif self.warmup_part == 'v2':
+            '''elif self.warmup_part == 'v2':
                 logging.info("warmup v2")
                 warmup_part_v2 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",")
                 warm_start_config = ts.WarmStartConfig(
@@ -173,7 +173,7 @@ class BaseFramework:
                     ckpt_to_initialize_from=self.args.warmup_path,
                     var_name_to_prev_var_name=None,
                     vars_to_warm_start=warmup_part_v3
-                )
+                )'''
 
             elif self.warmup_part == 'custom':
                 logging.info("warmup custom")
