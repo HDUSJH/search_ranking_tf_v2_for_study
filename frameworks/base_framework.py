@@ -450,7 +450,7 @@ class BaseFramework:
                                     warm_start_config=None
                                     )
 
-    def predict(self, eval_files=None, remote_save_dir=None, one_date=None):
+    def predict(self, eval_files=None, remote_save_dir=None, one_date=""):
         if eval_files is None and remote_save_dir is None:
             predict_out = self.task_yaml["predict_out"]
             dates_arr_list = self.get_train_dates()
