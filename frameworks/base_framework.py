@@ -154,27 +154,27 @@ class BaseFramework:
                 )
 
             ## warm up embeding + mlp
-            '''elif self.warmup_part == 'v2':
-                logging.info("warmup v2")
-                warmup_part_v2 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",")
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v2
-                )
+            #elif self.warmup_part == 'v2':
+            #    logging.info("warmup v2")
+            #    warmup_part_v2 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",")
+            #    warm_start_config = ts.WarmStartConfig(
+            #        ckpt_to_initialize_from=self.args.warmup_path,
+            #        var_name_to_prev_var_name=None,
+            #        vars_to_warm_start=warmup_part_v2
+            #    )
 
             ## warm up embeding + mlp + mmoe
-            elif self.warmup_part == 'v3':
-                logging.info("warmup v3")
-                warmup_part_v3 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
-                    ",") + 'expert_.*'.split(",") + '.*_expert'.split(
-                    ",") + ctr_expert_bn + car_expert_bn + cvr_expert_bn
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v3
-                )'''
-
+            #elif self.warmup_part == 'v3':
+            #    logging.info("warmup v3")
+            #    warmup_part_v3 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
+            #        ",") + 'expert_.*'.split(",") + '.*_expert'.split(
+            #        ",") + ctr_expert_bn + car_expert_bn + cvr_expert_bn
+            #    warm_start_config = ts.WarmStartConfig(
+            #        ckpt_to_initialize_from=self.args.warmup_path,
+            #        var_name_to_prev_var_name=None,
+            #        vars_to_warm_start=warmup_part_v3
+            #    )
+            
             elif self.warmup_part == 'custom':
                 logging.info("warmup custom")
                 warmup_part_custom = 'emb_variable.*'.split(",") +'FeWeight.*'.split(",")+'mlp_out_mlp_0/b.*'.split(",")+'expert_.*'.split(",")+'.*_expert'.split(",")+ctr_expert_bn+car_expert_bn+cvr_expert_bn
