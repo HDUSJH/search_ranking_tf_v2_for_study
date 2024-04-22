@@ -154,27 +154,27 @@ class BaseFramework:
                 )
 
             ## warm up embeding + mlp
-            elif self.warmup_part == 'v2':
-                logging.info("warmup v2")
-                warmup_part_v2 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",")
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v2
-                )
+            #elif self.warmup_part == 'v2':
+            #    logging.info("warmup v2")
+            #    warmup_part_v2 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",")
+            #    warm_start_config = ts.WarmStartConfig(
+            #        ckpt_to_initialize_from=self.args.warmup_path,
+            #        var_name_to_prev_var_name=None,
+            #        vars_to_warm_start=warmup_part_v2
+            #    )
 
             ## warm up embeding + mlp + mmoe
-            elif self.warmup_part == 'v3':
-                logging.info("warmup v3")
-                warmup_part_v3 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
-                    ",") + 'expert_.*'.split(",") + '.*_expert'.split(
-                    ",") + ctr_expert_bn + car_expert_bn + cvr_expert_bn
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v3
-                )
-
+            #elif self.warmup_part == 'v3':
+            #    logging.info("warmup v3")
+            #    warmup_part_v3 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
+            #        ",") + 'expert_.*'.split(",") + '.*_expert'.split(
+            #        ",") + ctr_expert_bn + car_expert_bn + cvr_expert_bn
+            #    warm_start_config = ts.WarmStartConfig(
+            #        ckpt_to_initialize_from=self.args.warmup_path,
+            #        var_name_to_prev_var_name=None,
+            #        vars_to_warm_start=warmup_part_v3
+            #    )
+            
             elif self.warmup_part == 'custom':
                 logging.info("warmup custom")
                 warmup_part_custom = 'emb_variable.*'.split(",") +'FeWeight.*'.split(",")+'mlp_out_mlp_0/b.*'.split(",")+'expert_.*'.split(",")+'.*_expert'.split(",")+ctr_expert_bn+car_expert_bn+cvr_expert_bn
@@ -450,7 +450,7 @@ class BaseFramework:
                                     warm_start_config=None
                                     )
 
-    def predict(self, eval_files=None, remote_save_dir=None, one_date=None):
+    def predict(self, eval_files=None, remote_save_dir=None, one_date=""):
         if eval_files is None and remote_save_dir is None:
             predict_out = self.task_yaml["predict_out"]
             dates_arr_list = self.get_train_dates()
@@ -556,11 +556,11 @@ class BaseFramework:
             remote_save_dir_eval = predict_out_gauc.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
 
             logging.info("开始预测训练集合日期:%s "%one_date)
-            self.predict(train_files, remote_save_dir_train)
+            self.predict(train_files, remote_save_dir_train, str(one_date)+"_train_files")
             logging.info("完成预测训练集合日期:%s "%one_date)
 
             logging.info("开始预测全量不采样集合日期:%s "%one_date)
-            self.predict(eval_files, remote_save_dir_eval)
+            self.predict(eval_files, remote_save_dir_eval, str(one_date)+"_eval_files")
             logging.info("完成预测全量不采样集合日期:%s "%one_date)
             dthm = ckp_start + '_' + one_date
 
