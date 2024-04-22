@@ -556,11 +556,11 @@ class BaseFramework:
             remote_save_dir_eval = predict_out_gauc.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
 
             logging.info("开始预测训练集合日期:%s "%one_date)
-            self.predict(train_files, remote_save_dir_train)
+            self.predict(train_files, remote_save_dir_train, str(one_date)+"_train_files")
             logging.info("完成预测训练集合日期:%s "%one_date)
 
             logging.info("开始预测全量不采样集合日期:%s "%one_date)
-            self.predict(eval_files, remote_save_dir_eval)
+            self.predict(eval_files, remote_save_dir_eval, str(one_date)+"_eval_files")
             logging.info("完成预测全量不采样集合日期:%s "%one_date)
             dthm = ckp_start + '_' + one_date
 
