@@ -114,9 +114,7 @@ def model_fn(features, mode, params):
         sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1_4_csr(features,
                                                                                                  emb_variables, params,
                                                                                                  mode, IMG_FEATURE_LIST,
-                                                                                                 use_gpu=True)
-    logging.info("debug>>> ------ build attn feature -------")
-    
+                                                                                                 use_gpu=True)    
 
     logging.info("debug>>> ------ build dense feature -------")
   #  dense_fc_inputs = get_dense_feature_input(features, params)
@@ -156,7 +154,11 @@ def model_fn(features, mode, params):
     ############################################################################
 
     logging.info("debug>>> ------ build labels -------")
-    has_label = True if 'is_spu_addcart' in features else False
+    if task_yaml['label_version'] == 'unified':
+        has_label = True if 'is_click' in features else False
+    else:
+        has_label = True if 'is_clk' in features else False
+    
     tower2label = {}
     valid_towers = task_yaml["valid_towers"]
     valid_img_towers = task_yaml['img_task_names']
@@ -383,15 +385,6 @@ def model_fn(features, mode, params):
             for tower in Constants.ALL_TOWERS:
                 label = tower2label[tower] if tower in tower2label else tf.ones_like(features[goods_id_sparse_id],
                                                                                      dtype=tf.float32)
-                outputs.update({'labels_' + tower: tf.reshape(label, shape=[-1, 1])})
-            if 'is_switch'in features:
-                outputs['label_is_switch']=tf.reshape(features["is_switch"],shape=[-1,1])
-                outputs['label_is_search_first_spu_order']=tf.reshape(features["is_search_first_spu_order"],shape=[-1,1])
-                outputs['label_is_opt_neg']=tf.reshape(features["is_opt_neg"],shape=[-1,1])   
-                outputs['label_extra_scene']=tf.reshape(features["extra_scene"],shape=[-1,1])
-                outputs['label_is_extra_clk_after_qr']=tf.reshape(features["is_extra_clk_after_qr"],shape=[-1,1])
-                outputs['label_is_extra_clk']=tf.reshape(features["is_extra_clk"],shape=[-1,1])
-                outputs['label_is_extra_addcart']=tf.reshape(features["is_extra_addcart"],shape=[-1,1])
 
         return outputs
 

@@ -184,7 +184,7 @@ level_1:
     - dense_692
     - dense_2031
   dense_seq:
-    - dense_seq_2017
+    - dense_seq_2017:64
   sparse:
     - sparse_601:24
     - sparse_602:24
