@@ -385,6 +385,7 @@ def model_fn(features, mode, params):
             for tower in Constants.ALL_TOWERS:
                 label = tower2label[tower] if tower in tower2label else tf.ones_like(features[goods_id_sparse_id],
                                                                                      dtype=tf.float32)
+                outputs.update({'labels_' + tower: tf.reshape(label, shape=[-1, 1])})
 
         return outputs
 
