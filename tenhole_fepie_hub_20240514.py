@@ -8,7 +8,6 @@ from schema.UserEntity import UserSchema
 from schema.QueryFeedback import QueryFeedbackSchema
 from schema.suggest_query import SuggestQuerySchema
 from schema.context import ContextSchema
-from schema.ItemEntity import ItemSchema as ISchema
 from schema.ItemEntitySearch import ItemSchema
 from schema.ItemRT import ItemRTSchema
 #特征处理
@@ -21,10 +20,8 @@ from features.context_20240514 import create_context_features
 from features.item_features_20240514 import create_item_features
 from features.item_rt_features_20240514 import create_item_rt_features
 from features.user_cross_20240514 import (
-    create_user_cross_query_feedback,
-    create_user_rt_cross_query_feedback,
-    create_user_cross_suggest_query,
-    create_user_rt_cross_suggest_query
+    create_user_cross_query_feedback,create_user_rt_cross_query_feedback,
+    create_user_cross_suggest_query,create_user_rt_cross_suggest_query
 )
 def tenhole_fepie_v1(fe_name) -> FeatureExtract:
     fe = FeatureExtract(fe_name, hash_type=FepieHashType.FEPIE_HASH_LEGACY)
