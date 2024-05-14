@@ -7,6 +7,7 @@ tesseract.py compile \
   --proto ./idls/UserEntity.proto \
   --proto ./idls/userRT.proto \
   --proto ./idls/item_info.proto \
+  --proto suggest_query.proto \
   --service ./conf/service/service.yml \
   --resource ./conf/service/resource.yml \
   --extra-file ./conf/service/gnp.conf.xml \
