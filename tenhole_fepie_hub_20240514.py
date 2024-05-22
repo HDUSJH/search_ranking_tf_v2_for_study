@@ -27,11 +27,11 @@ from features.user_cross_20240514 import (
 def tenhole_fepie_v1(fe_name) -> FeatureExtract:
     fe = FeatureExtract(fe_name, hash_type=FepieHashType.FEPIE_HASH_LEGACY)
     #entity使用
-    user = UserSchema.entity_of(level=0, did=10000)
+    # user = UserSchema.entity_of(level=0, did=10000)
     user = UserSchema.entity_of(level=0, did=10060)
-    user_v2 = UserSchema.entity_of(level=0, did=10061)
+    # user_v2 = UserSchema.entity_of(level=0, did=10061)
     context = ContextSchema.entity_of(level=0, did=10049)
-    user_query_rt_v2 = UserQueryInfoV2Schema.entity_of(level=0, did=10075)
+    # user_query_rt_v2 = UserQueryInfoV2Schema.entity_of(level=0, did=10075)
     feedback = QueryFeedbackSchema.entity_of(level=1, did=10002)
     query = SuggestQuerySchema.entity_of(level=1, did=10006)
     item_rt = ItemRTSchema.entity_of(level=1, did=10068)
