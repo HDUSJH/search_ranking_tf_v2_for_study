@@ -12,5 +12,6 @@ fepie init \
     --proto QueryFeedback.proto \
     --proto search_item_extra.proto \
     --proto suggest_query.proto \
+    --proto UserQueryInfoV2.proto \
     --proto ItemRT.proto
 
