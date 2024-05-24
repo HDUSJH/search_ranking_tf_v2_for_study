@@ -18,7 +18,7 @@ from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
 from layers.senet import build_senet
 from utils.constants import Constants
-from utils.model_utils_fix import get_optimizer, get_sample_logits_v2, RestoreVariableHookFromVariable, SaveVariableHook
+from utils.model_utils import get_optimizer, get_sample_logits_v2, RestoreVariableHookFromVariable_v2, SaveVariableHook_v2
 from tensorps_tf.python.training import distributed_utils
 
 
@@ -233,6 +233,9 @@ def model_fn(features, mode, params):
     logging.info("Debug >>>>>>>>>>>> upsert_seq_feat_p3_map end")
 
     ############################################################################
+
+    #将所有map结构存进一个dict 将这个字典送进save和warmup的hook
+
 
     logging.info("debug>>> ------ build labels -------")
     if task_yaml['label_version'] == 'unified':
@@ -543,7 +546,7 @@ def model_fn(features, mode, params):
                                                  summary_writer=None)
 
         ## save hook
-        save_variable_hook = SaveVariableHook(var_split_map=var_split_map, sparse_24_map=sparse_max_emb_size_map,
+        save_variable_hook = SaveVariableHook_v2(var_split_map=var_split_map, sparse_24_map=sparse_max_emb_size_map,
                                               sparse_12_map=sparse_min_emb_size_map,
                                               sparse_seq_map=sparse_seq_map, 
                                               upsert_feat_map = upsert_feat_map,
@@ -567,7 +570,7 @@ def model_fn(features, mode, params):
 
         if args.warmup_part == 'v2' or args.warmup_part == 'v3' or args.warmup_part == 'custom' or args.warmup_part == 'v5' or args.warmup_part == 'v6' or args.warmup_part == 'v7':
             ## restore hook
-            restore_var_hook = RestoreVariableHookFromVariable(var_split_map=var_split_map,
+            restore_var_hook = RestoreVariableHookFromVariable_v2(var_split_map=var_split_map,
                                                                sparse_24_map=sparse_max_emb_size_map,
                                                                sparse_12_map=sparse_min_emb_size_map,
                                                                sparse_seq_map=sparse_seq_map,
