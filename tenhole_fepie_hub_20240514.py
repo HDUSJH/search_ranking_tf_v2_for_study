@@ -32,8 +32,11 @@ def tenhole_fepie_v1(fe_name) -> FeatureExtract:
     # user_v2 = UserSchema.entity_of(level=0, did=10061)
     context = ContextSchema.entity_of(level=0, did=10049)
     # user_query_rt_v2 = UserQueryInfoV2Schema.entity_of(level=0, did=10075)
-    feedback = QueryFeedbackSchema.entity_of(level=1, did=10002)
-    query = SuggestQuerySchema.entity_of(level=1, did=10006)
+    # feedback = QueryFeedbackSchema.entity_of(level=1, did=10002)
+    # query = SuggestQuerySchema.entity_of(level=1, did=10006)
+    #20240524 change entity
+    feedback = QueryFeedbackSchema.entity_of(level=1, did=10121)
+    query = SuggestQuerySchema.entity_of(level=1, did=10122)
     item_rt = ItemRTSchema.entity_of(level=1, did=10068)
     item = ItemSchema.entity_of(level=1, did=10078)
     #特征操作
