@@ -194,8 +194,8 @@ class RestoreVariableHookFromVariable(tf.estimator.SessionRunHook):
                         self._kernel_initializer) if self._kernel_initializer else None)
             self._feat_weight.append(feature_weight)
 
-            if feat_name == 'sparse_601':
-                self._test_weight = feature_weight
+            # if feat_name == 'sparse_601':
+            #     self._test_weight = feature_weight
             #   self._print_op = tf.compat.v1.Print(self._test_weight, [self._test_weight])
 
         for feat_name, (begin, end) in self._sparse_seq_map.items():

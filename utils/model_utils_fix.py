@@ -55,7 +55,6 @@ class SaveVariableHook(tf.estimator.SessionRunHook):
     def begin(self):
 
         # 遍历特征目前所有使用的24、12、24特征
-        # 
         for feat_name, (begin, end) in self._sparse_24_map.items():
             with tf.compat.v1.variable_scope("FeWeight_{}".format(feat_name), reuse=tf.compat.v1.AUTO_REUSE):
                 feature_weight = tf.compat.v1.get_variable(
@@ -242,7 +241,6 @@ class RestoreVariableHookFromVariable(tf.estimator.SessionRunHook):
         self._upsert_seq_feat_p3_map = upsert_seq_feat_p3_map
         self._feat_weight = []
         self._mlp_weight = None
-        self._new_tensor = None
         self._mlp_nums = _mlp_nums
         self._l2_reg = _l2_reg
         self._test_weight = None
@@ -347,25 +345,9 @@ class RestoreVariableHookFromVariable(tf.estimator.SessionRunHook):
 
         # 将所有weight concat起来
         self._mlp_weight = tf.concat(self._feat_weight, axis=0)
-        
-        logging.info("debug >>>>before concat, the self._mlp_weight concat shape is {}".format(self._mlp_weight))
-        # # tensor_shape = [408,512]
-        # # tensor_shape = [64,512] # v1版本
-        # # tensor_shape = [896,512] # v2版本 v3版本 大模型序列特征进emb
-        # # tensor_shape = [376,512] # v4版本 大模型emb作为attention weights 加入模型
-        # tensor_shape = [688,512] # v21版本 v23大模型emb模型融合
-        # # tensor_shape = [1000,512] # v22版本 大模型emb模型融合
-        # # tensor_shape = [1048,512] #v5版本 大力出奇迹
-        # # tensor_shape = []
-        # self._new_tensor = tf.random.normal(shape=tensor_shape, mean=0.0, stddev=1.0)
-        # self._mlp_weight = tf.concat([self._mlp_weight, self._new_tensor], axis=0)
-        self._mlp_weight = tf.concat(self._feat_weight, axis=0)
-        logging.info("debug >>>>after concat, the self._mlp_weight concat shape is {}".format(self._mlp_weight))
-        
 
         logging.info("debug >>>> the self._feat_weight is {}".format(self._feat_weight))
         logging.info("debug >>> the concat shape is {}".format(self._mlp_weight))
-
 
         # mlp权重
         var_list = [
@@ -382,7 +364,6 @@ class RestoreVariableHookFromVariable(tf.estimator.SessionRunHook):
             placeholder = tf.compat.v1.placeholder(shape=v.shape, dtype=v.dtype)
             self._assign_dict[_op_name(v.name)] = (placeholder, v,
                                                    v.assign(placeholder))
-        # self._assign_dict
 
     def after_create_session(self, session, coord):
         with coord.stop_on_exception():
@@ -396,15 +377,10 @@ class RestoreVariableHookFromVariable(tf.estimator.SessionRunHook):
                 _mlp_weight_value = session.run(self._mlp_weight)
 
                 # a = session.run(self._print_op)
-                b = session.run(self._test_weight)
+                #    b = session.run(self._test_weight)
                 session.run(assign_op, feed_dict={placeholder: _mlp_weight_value})
 
-            #新增一小部分tensor
-            # _new_tensor_value = session.run(self._new_tensor)
-            # session.run(assign_op, feed_dict={placeholder: _new_tensor_value})
-            
-
-        logging.info("restore sample: the sparse_602_llm feature weight is {}".format(b[:,:]))
+        # logging.info("restore sample: the sparse_602_llm feature weight is {}".format(b[:,:]))
 
         # 同步 variable 到 PS 上
         session.run(self._sync_var)
