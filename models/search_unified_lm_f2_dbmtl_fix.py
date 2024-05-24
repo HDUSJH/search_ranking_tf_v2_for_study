@@ -12,7 +12,7 @@ import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
 from datetime import timedelta, datetime
-from frameworks.inputs_fix import get_sparse_embedded, get_sparse_seq_embedded_v3, get_dense_feature_input, \
+from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v3, get_dense_feature_input, \
     get_dense_seq_feature_input,label_handler
 from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
