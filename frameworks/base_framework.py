@@ -11,6 +11,7 @@ import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
 import os
+import re
 from data import dataset_utils
 from utils.constants import Constants
 from utils.hdfs import hdfs_exist, hdfs_ls, hdfs_rm, hdfs_put, remove_invalid_dir, hdfs_mkdir, run_cmd
@@ -18,7 +19,6 @@ from utils.constants import Constants
 from utils.date_utils import parse_to_ts
 from tensorps_tf.python.training import distributed_utils
 import pyarrow as pa
-# from frameworks.inputs import WarmupHandle
 from frameworks.feature_config import FeatureConfig
 from frameworks.warmup import WarmupHandle
 import requests
@@ -80,7 +80,10 @@ class BaseFramework:
         elif self.args.restore_dthm != '':
             if self.args.dt !='':
                 logging.info("self.args.dt {}".format(self.args.dt))
-                last_restore_date = (datetime.strptime(self.args.dt, '%Y%m%d')+timedelta(days=-1)).strftime('%Y%m%d')
+                if self.args.task_steps == "upsert":
+                    last_restore_date = (datetime.strptime(self.args.dt, '%Y%m%d')).strftime('%Y%m%d')
+                else:
+                    last_restore_date = (datetime.strptime(self.args.dt, '%Y%m%d')+timedelta(days=-1)).strftime('%Y%m%d')
                 
                 logging.info("debug>>>>> last_restore_date is {}".format(last_restore_date))
                 
@@ -154,27 +157,38 @@ class BaseFramework:
                 )
 
             ## warm up embeding + mlp
-            #elif self.warmup_part == 'v2':
-            #    logging.info("warmup v2")
-            #    warmup_part_v2 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",")
-            #    warm_start_config = ts.WarmStartConfig(
-            #        ckpt_to_initialize_from=self.args.warmup_path,
-            #        var_name_to_prev_var_name=None,
-            #        vars_to_warm_start=warmup_part_v2
-            #    )
+            elif self.warmup_part == 'v2':
+                logging.info("warmup v2")
+                warmup_part_v2 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",")
+                warm_start_config = ts.WarmStartConfig(
+                    ckpt_to_initialize_from=self.args.warmup_path,
+                    var_name_to_prev_var_name=None,
+                    vars_to_warm_start=warmup_part_v2
+                )
 
             ## warm up embeding + mlp + mmoe
-            #elif self.warmup_part == 'v3':
-            #    logging.info("warmup v3")
-            #    warmup_part_v3 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
-            #        ",") + 'expert_.*'.split(",") + '.*_expert'.split(
-            #        ",") + ctr_expert_bn + car_expert_bn + cvr_expert_bn
-            #    warm_start_config = ts.WarmStartConfig(
-            #        ckpt_to_initialize_from=self.args.warmup_path,
-            #        var_name_to_prev_var_name=None,
-            #        vars_to_warm_start=warmup_part_v3
-            #    )
-            
+            elif self.warmup_part == 'v3':
+                logging.info("warmup v3")
+                warmup_part_v3 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
+                    ",") + 'expert_.*'.split(",") + '.*_expert'.split(
+                    ",") + ctr_expert_bn + car_expert_bn + cvr_expert_bn
+                warm_start_config = ts.WarmStartConfig(
+                    ckpt_to_initialize_from=self.args.warmup_path,
+                    var_name_to_prev_var_name=None,
+                    vars_to_warm_start=warmup_part_v3
+                )
+            ## warm up embeding + mlp + mmoe+no_head
+            elif self.warmup_part == 'v7':
+                logging.info("warmup v7")
+                warmup_part_v7 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
+                    ",") + 'expert_.*'.split(",") + '.*_expert'.split(
+                    ",")
+                warm_start_config = ts.WarmStartConfig(
+                    ckpt_to_initialize_from=self.args.warmup_path,
+                    var_name_to_prev_var_name=None,
+                    vars_to_warm_start=warmup_part_v7
+                )
+
             elif self.warmup_part == 'custom':
                 logging.info("warmup custom")
                 warmup_part_custom = 'emb_variable.*'.split(",") +'FeWeight.*'.split(",")+'mlp_out_mlp_0/b.*'.split(",")+'expert_.*'.split(",")+'.*_expert'.split(",")+ctr_expert_bn+car_expert_bn+cvr_expert_bn
@@ -198,6 +212,23 @@ class BaseFramework:
             ckp_start = self.restore_dthm.split('_')[0]
         else:
             ckp_start = self.start_date.strftime("%Y%m%d")
+        self.save_dthm = ckp_start + '_' + end
+        self.save_dir = self.checkpoint_path.format(task=self.args.task_name, dthm=self.save_dthm)
+        logging.info("self.save_dir:" + self.save_dir)
+
+    #函数功能:自动获取 self.save_dir self.save_dthm
+    #这里支持了读取restore_path、restore_dthm、start-end模式的读取方式
+    #restore_path方式支持读取到路径的初始start，如"xxx/xxx/xxx/start_end"会获取"start" 拼接函数输入的"end" 作为最终的save_dthm
+    #restore_dthm方式支持读取到路径的初始start，如"start_end"会获取"start" 拼接函数输入的"end" 作为最终的save_dthm
+    #start-end模式 直接获取start
+    def get_save_dir_v2(self, end):
+        if self.args.restore_dthm != '':
+            ckp_start = self.restore_dthm.split('_')[0]
+        elif self.args.restore_path != '':
+            ckp_start = re.split(r'(?<!/)/(?!/)', self.args.restore_path)[-1].split('_')[0]
+        else:
+            ckp_start = self.start_date.strftime("%Y%m%d")
+
         self.save_dthm = ckp_start + '_' + end
         self.save_dir = self.checkpoint_path.format(task=self.args.task_name, dthm=self.save_dthm)
         logging.info("self.save_dir:" + self.save_dir)
@@ -277,6 +308,23 @@ class BaseFramework:
             self.train([test_files], [one_date], is_load_save_dir=True)
             if ts.is_chief():
                 self.clean_ckp()
+    def daily_train_pure(self, date_arr=None):
+        self.warmup_path = None
+        if date_arr is None:
+            date_arr = self.date_arr
+        logging.info("the daily train data : {}".format(date_arr))
+        for one_date in date_arr:
+            if self.save_dir is not None:
+                self.task_restore_dir = self.save_dir
+            self.get_save_dir(one_date)
+            logging.info("save_dir: {}".format(self.save_dir))
+            logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
+            train_path = self.task_yaml["data.path.train"].format(one_date)
+            logging.info("train_files: {}".format(train_path))
+            self.train([train_path], [one_date])
+            self.task_restore_dir = self.save_dir
+            logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
+
     
     def batch_train(self):
         train_files = []
@@ -475,16 +523,7 @@ class BaseFramework:
                     sample_pred_ctr = pred["sample_p_ctr"]
                     sample_pred_car = pred["sample_p_car"]
                     sample_pred_cvr = pred["sample_p_cvr"]
-
-                    ##### 添加创意的输出
-                    img_pred_ctr = pred["p_img_ctr"] #离线,45% ctr
-                    img_pred_car = pred["p_img_car"] #离线 加购/点击 (loss的时候需要pred_ctr*pred_car变成pvcar)
-                    img_pred_cvr = pred["p_img_cvr"]
-
-                    sample_img_p_ctr = pred["sample_p_img_ctr"]
-                    sample_img_p_car = pred["sample_p_img_car"]
-                    sample_img_p_cvr = pred["sample_p_img_cvr"]
-                    res="%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n"%(
+                    res="%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n"%(
                                   str(logid[0],'utf-8'),
                                   label_ctr[0],
                                   label_car[0],
@@ -496,13 +535,6 @@ class BaseFramework:
                                   sample_pred_car[0],
                                   sample_pred_cvr[0],
 
-                                  img_pred_ctr[0],
-                                  img_pred_car[0],
-                                  img_pred_cvr[0],
-
-                                  sample_img_p_ctr[0], 
-                                  sample_img_p_car[0],
-                                  sample_img_p_cvr[0],
                     )
 
                     if index % 10000 == 0:
@@ -812,16 +844,8 @@ class BaseFramework:
                     sample_pred_car = pred["sample_p_car"]
                     sample_pred_cvr = pred["sample_p_cvr"]
 
-                    ##### 添加创意的输出
-                    img_pred_ctr = pred["p_img_ctr"]  # 离线,45% ctr
-                    img_pred_car = pred["p_img_car"]  # 离线 加购/点击 (loss的时候需要pred_ctr*pred_car变成pvcar)
-                    img_pred_cvr = pred["p_img_cvr"]
-
-                    sample_img_p_ctr = pred["sample_p_img_ctr"]
-                    sample_img_p_car = pred["sample_p_img_car"]
-                    sample_img_p_cvr = pred["sample_p_img_cvr"]
-                    res = "%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n" % (
-                        str(logid[0], 'utf-8'),
+                    res="%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n"%(
+                                  str(logid[0],'utf-8'),
                         label_ctr[0],
                         label_car[0],
                         label_cvr[0],
@@ -831,14 +855,6 @@ class BaseFramework:
                         sample_pred_ctr[0],
                         sample_pred_car[0],
                         sample_pred_cvr[0],
-
-                        img_pred_ctr[0],
-                        img_pred_car[0],
-                        img_pred_cvr[0],
-
-                        sample_img_p_ctr[0],
-                        sample_img_p_car[0],
-                        sample_img_p_cvr[0],
                     )
 
                     if index % 10000 == 0:
@@ -884,8 +900,35 @@ class BaseFramework:
         saved_model_hdfs = export_dir
         convert_type = "GPU"
         warm_max_bath_size = 300
-        report_addr = f"http://odin-serving.ai.vip.com/odin/report?name={thor_domain}&version={version}&hdfsAddr={saved_model_hdfs}&type=full&mode=atreus&convert_type={convert_type}&trt_max_batch_size={warm_max_bath_size}"
+        convert_addr = "converter-v2-serving.ai.vip.com"
+        report_addr = f"http://odin-serving.ai.vip.com/odin/report?name={thor_domain}&version={version}&hdfsAddr={saved_model_hdfs}&type=full&mode=atreus&convert_type={convert_type}&trt_max_batch_size={warm_max_bath_size}&convert_addr={convert_addr}"
         resp = requests.get(report_addr)
         logging.info(f"update response: {resp}")
         return resp
 
+    def upsert_v2(self):
+
+        upsert_files = self.task_yaml["data.path.upsert"].format(self.args.dt)
+        # 判断地址
+        restore_model_dir =self.task_restore_dir
+        self.get_save_dir_v2(self.args.dt)
+        save_dir = self.save_dir
+
+        logging.info("[DEBUG] restore model dir: {}".format(restore_model_dir))
+        logging.info("[DEBUG] save_dir: {}".format(save_dir))
+        logging.info("[DEBUG] upsert files: {}".format(upsert_files))
+
+        trainer = ts.estimator.Estimator(
+            model_fn=self.model_fn
+        )
+        trainer.train(
+            lambda: dataset_utils.upsert_fn_lm(paths=upsert_files),
+            params=self.conf_parser,
+            save_dir=save_dir,
+            restore_dir=restore_model_dir,
+            save_every_n_steps=43200,
+            keep_checkpoint_max=1
+        )
+        ts.barrier("UPSERT_DONE", timeout_sec=3600)
+
+        logging.info("[DEBUG] UPSERT END")
