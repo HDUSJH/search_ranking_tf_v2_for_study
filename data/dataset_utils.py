@@ -132,3 +132,21 @@ def input_fn_serving_4_csr(conf_parser):
     for feat in conf_parser.feature_conf.dense_seq_feat:
         features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
     return features
+
+def parse_fn_lm(serialized):
+    feature_description = {
+        'hashid': tf.io.FixedLenFeature([1], tf.int64),
+        'dense_seq_lm64_emb': tf.io.FixedLenFeature([64], tf.float32),
+    }
+    return tf.io.parse_example(serialized, feature_description)
+
+
+def upsert_fn_lm(paths):
+    batch_size = 2048
+    dataset = ts.data.FileFeederDataset(paths)
+    dataset = dataset.flat_map(lambda filename: tf.data.TFRecordDataset(
+        filename, compression_type="GZIP", buffer_size=100 * 1024 * 1024))
+    dataset = dataset.prefetch(batch_size * 4)
+    dataset = dataset.map(lambda serialized: parse_fn_lm(serialized), num_parallel_calls=20)
+    dataset = dataset.batch(batch_size)
+    return dataset
