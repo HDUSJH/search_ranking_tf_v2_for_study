@@ -613,8 +613,7 @@ class BaseFramework:
         dthm = dates_arr_list[0] + "_" + batch_dates[-1]
         for one_date in daily_dates:  # [20230904,20230905,20230906,20230907,20230908]
             # 加载模型
-            if self.args.restore_path == '':
-                self.task_restore_dir = self.get_restore_dir(dthm)
+            self.task_restore_dir = self.get_restore_dir(dthm)
             logging.info('load_model_dir={}, eval_day={}'.format(self.task_restore_dir, one_date))
             eval_files = [self.task_yaml["data.path.eval"].format(one_date)]
             train_files = [self.task_yaml["data.path.train"].format(one_date)]
