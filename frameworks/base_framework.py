@@ -681,10 +681,10 @@ class BaseFramework:
                                           outputs=[
                                               'p_ctr',
                                               'p_car',
-                                              'p_cvr',
-                                              'p_img_ctr',
-                                              'p_img_car',
-                                              'p_img_cvr',
+                                              'p_cvr'
+                                              # 'p_img_ctr',
+                                              # 'p_img_car',
+                                              # 'p_img_cvr',
                                           ],
                                           out_file=warmup_requests_file)
 
