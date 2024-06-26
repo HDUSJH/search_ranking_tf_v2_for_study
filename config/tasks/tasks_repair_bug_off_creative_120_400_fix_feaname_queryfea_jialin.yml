@@ -1,0 +1,139 @@
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/train/{task}/{dthm}
+export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
+predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/predict_out/{task}/{dthm}
+test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/test_predict_out/{task}/{dthm}
+eval_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/eval_sample_out/{task}/{dthm}
+train_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/train_sample_out/{task}/{dthm}
+feature_importance_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/feature_importance_sample_out/{task}/{dthm}
+tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/tensorboard/search/{task}/{dthm}
+summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/summary_log
+#小杰/tom，qf+long_seq版本
+#data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/prop_brand_query_feature/dt={}/tfrecord/part-r-*.gz
+#data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/prop_brand_query_feature_eval/dt={}/tfrecord/part-r-*.gz
+#data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/prop_brand_query_feature_eval/dt={}/tfrecord/part-r-*.gz
+#data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/ranking_user_query_rt_v2_property_queyfea/dt={}/tfrecord/part-r-*.gz
+#data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/ranking_user_query_rt_v2_property_queyfea_eval/dt={}/tfrecord/part-r-*.gz
+#data.path.upsert: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/tfrecord/search_llm_emb_{}/part-r-*
+#data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/ranking_user_query_rt_v2_property_queyfea_eval/dt={}/tfrecord/part-r-*.gz
+#### 佳林特征
+data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/ranking_user_query_rt_v2_property_queyfea_jialin/dt={}/tfrecord/part-r-*.gz
+data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/ranking_user_query_rt_v2_property_queyfea_jialin_eval/dt={}/tfrecord/part-r-*.gz
+data.path.upsert: hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/tfrecord/search_llm_emb_{}/part-r-*
+data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/ranking_user_query_rt_v2_property_queyfea_jialin_eval/dt={}/tfrecord/part-r-*.gz
+
+hdfs_fs: bipcluster08
+
+sample_rate: 1.0
+pred_sample_rate: 0.05
+label_version: unified
+
+ts_version: 2.6.0
+is_debug: True
+log_steps: 1000
+summary_steps: 50000
+keep_checkpoint_max: 1
+save_every_n_seconds: 43200
+
+batch_size: 2048
+optimizer: Adam
+learning_rate: 0.0001
+l2_reg: 0.0001
+use_bn: True
+sparse_seq_len: 50
+dense_seq_len: 64
+hidden_units: [ 512 ]
+model_cvr_hidden_units: [ 512 ]
+model_ctr_hidden_units: [ 512, 512, 512 ]
+dropouts: [ 0.5, 0.5, 0.5 ]
+
+#DCN结构
+enable_dcn: True
+dcn_index: [0,2,3]
+dcn_layer_num: 2
+
+#除了base的120个之外，再把这次设计的特征加到里面去
+#DCN_SEQ : [
+#  #上次挑选的120个
+#'sparse_602', 'sparse_seq_query_seg_lst', 'sparse_seq_cat3_query_seg_lst', 'sparse_672', 'sparse_753', 'sparse_seq_1h_clk_cat3id', 'sparse_601', 'sparse_1', 'sparse_same_mainwords_cate3_imp_bot_not_click_seq_ct3_id_v2_cross_cat3_one_session', 'sparse_seq_1h_clk_cross_brand', 'sparse_1002', 'sparse_seq_1h_addcart_cross_cat2', 'sparse_seq_query_cat_cross_order_timestamp', 'sparse_seq_1h_clk_brandid', 'sparse_seq_1h_clk_spuid', 'sparse_seq_same_mainword_click_seq_48h_ct3_id_cross_cat3', 'sparse_seq_clk_samecat3_spu_rt', 'sparse_seq_clk_samecat3_spu_long', 'sparse_1001', 'sparse_seq_same_cat3_imp_bot_not_click_seq_brand_id_cross_brand_one_session', 'sparse_seq_same_mainword_imp_bot_not_click_seq_brand_id_cross_brand_one_session', 'sparse_863', 'sparse_seq_1h_clk_cat2id', 'sparse_seq_same_cat3_click_seq_48h_ct3_id_cross_cat3', 'sparse_seq_query_brand_seg_list', 'sparse_seq_query_feedback_same_cat3_clk_gid', 'sparse_seq_rt_clk_cat3_brandsn_brandsn', 'sparse_seq_1h_clk_cat3_cross_brand', 'sparse_seq_size', 'sparse_seq_addcart_interval', 'sparse_seq_clkrt_b', 'sparse_seq_clk_cat3_brandsn_brandsn_long', 'sparse_seq_1h_addcart_cat2id', 'sparse_seq_prefer_cat3', 'sparse_seq_clk_samebrandsn_spu_long', 'sparse_seq_color', 'sparse_323', 'sparse_seq_ord_cat3_long', 'sparse_822', 'sparse_seq_rt_clk_cat3_cat3', 'sparse_seq_query_feedback_same_cat3_clk_brand', 'sparse_101', 'sparse_732', 'sparse_seq_cart_cat3_brandsn_brandsn_long', 'sparse_seq_cat3_prop_lst', 'sparse_seq_same_query_click_seq_48h_goods_id', 'sparse_seq_same_query_click_seq_48h_ct3_id', 'sparse_seq_same_mainword_click_seq_ct3_id_cross_cat3_one_session', 'sparse_seq_addcart_rt_interval', 'sparse_seq_spu_gender', 'sparse_seq_same_mainwords_cate3_click_seq_48h_ct3_id', 'sparse_seq_fb_clkrt_b_male', 'sparse_seq_rt_cart_cat3_cat3', 'sparse_seq_same_query_click_seq_48h_ct3_id_cross_cat3', 'sparse_1112', 'sparse_seq_query_feedback_same_cat2_cart_spu', 'sparse_seq_fb_clkrt_s', 'sparse_seq_fb_clkrt_b', 'sparse_327', 'sparse_seq_same_mainword_click_seq_48h_goods_filter_by_cat3', 'sparse_seq_clk_interval', 'sparse_seq_clk_samebrandsn_cat3_rt', 'sparse_seq_query_feedback_same_cat2_clk_spu', 'sparse_seq_cart_samebrandsn_cat3_long', 'sparse_seq_rt_cart_brandsn_brandsn', 'sparse_seq_clk_rt_interval', 'sparse_1033', 'sparse_seq_main_prod', 'sparse_seq_ord_brsn_long', 'sparse_seq_same_cat3_click_seq_48h_brand_filter_by_cat3', 'sparse_seq_addcart_same_qcat3_interval', 'sparse_seq_clk_samebrandsn_cat3_long', 'sparse_seq_order_cat3_cat3_long', 'sparse_seq_clk_samecat3_brandsn_rt', 'sparse_seq_same_cat3_click_seq_48h_brand_id_cross_brand', 'sparse_seq_1h_clk_goodid', 'sparse_seq_ord_spuid_long', 'sparse_seq_cart_brsn_long', 'sparse_1035', 'sparse_seq_return_cat3_cat3_long', 'sparse_seq_same_query_click_seq_ct3_id_one_session', 'sparse_seq_clkrt_c', 'sparse_seq_query_cat_cross_addcart_timestamp', 'sparse_seq_same_query_click_seq_48h_cat3_filter_by_brand', 'sparse_seq_click_comment_cat3_id', 'sparse_seq_fb_clkrt_g', 'sparse_seq_clk_samecat3_brandsn_long', 'sparse_seq_click_comment_goods_id', 'sparse_seq_same_cat3_click_seq_48h_brand_id', 'sparse_seq_same_mainwords_cate3_click_seq_spu_id_one_session', 'sparse_seq_query_feedback_same_cat2_lik_brand', 'sparse_seq_same_mainword_imp_bot_not_click_seq_goods_id_one_session', 'sparse_seq_same_cat3_click_seq_48h_cat3_filter_by_brand', 'sparse_seq_switch_color_goods_id', 'sparse_seq_same_mainword_imp_bot_not_click_seq_ct3_id_cross_cat3_one_session', 'sparse_seq_same_cat3_click_seq_goods_id_one_session', 'sparse_seq_click_large_pic_brand_id', 'sparse_seq_click_comment_brand_id', 'sparse_seq_same_query_click_seq_spu_id_one_session', 'sparse_seq_same_mainword_click_seq_48h_brand_id', 'sparse_seq_click_question_answer_cat3_id', 'sparse_seq_same_cat3_imp_bot_not_click_seq_ct3_id_one_session', 'sparse_seq_same_cat3_imp_bot_not_click_seq_brand_filter_by_cat3_cross_brand_one_session', 'sparse_seq_clk_brsn_long', 'sparse_seq_same_mainword_imp_bot_not_click_seq_brand_filter_by_cat3_one_session', 'sparse_seq_same_mainwords_cate3_click_seq_ct3_id_one_session', 'sparse_seq_click_large_pic_goods_id', 'sparse_seq_same_cat3_click_seq_48h_goods_id', 'sparse_seq_same_cat3_click_seq_48h_spu_id', 'sparse_seq_same_mainword_click_seq_cat3_filter_by_brand_cross_cat3_one_session', 'sparse_seq_same_cat3_click_seq_ct3_id_one_session', 'sparse_seq_same_query_click_seq_48h_spuids_filter_by_cat3', 'sparse_seq_cart_brandsn_brandsn_long', 'sparse_seq_switch_color_samecat3_brandsn_long', 'sparse_seq_same_query_click_seq_ct3_id_cross_cat3_one_session', 'sparse_seq_same_query_click_seq_48h_brand_id_cross_brand', 'sparse_seq_same_cat3_addcart_seq_48h_ct3_id', 'sparse_seq_same_mainword_addcart_seq_ct3_id_cross_cat3_one_session', 'sparse_seq_same_mainword_click_seq_48h_brand_filter_by_cat3_cross_brand', 'sparse_seq_same_cat3_click_seq_cat3_filter_by_brand_cross_cat3_one_session',
+#  ########这次新增的一些
+#  ###### 4、process_query-query、processed_query的分词特征
+#  'sparse_2892',
+#  ###### 1、query词序列
+#  'sparse_seq_same_cat3_addcart_seq_48h_query','sparse_seq_same_cat3_click_seq_48h_query','sparse_seq_same_cat3_exposure_seq_48h_query','sparse_seq_same_mainword_addcart_seq_48h_query','sparse_seq_same_mainword_click_seq_48h_query','sparse_seq_same_mainword_exposure_seq_48h_query','sparse_seq_same_mainwords_cate3_addcart_seq_48h_query','sparse_seq_same_mainwords_cate3_click_seq_48h_query','sparse_seq_same_mainwords_cate3_exposure_seq_48h_query',
+#  ###### 2、上述词序列，减去当前query词，可以体现出来用户在当前词变化的“意向”（反过来也一样）
+#'sparse_seq_same_cat3_addcart_seq_48h_query_diff','sparse_seq_same_cat3_addcart_seq_48h_query_diff_v2','sparse_seq_same_cat3_click_seq_48h_query_diff','sparse_seq_same_cat3_click_seq_48h_query_diff_v2','sparse_seq_same_cat3_exposure_seq_48h_query_diff','sparse_seq_same_cat3_exposure_seq_48h_query_diff_v2','sparse_seq_same_mainword_addcart_seq_48h_query_diff','sparse_seq_same_mainword_addcart_seq_48h_query_diff_v2','sparse_seq_same_mainword_click_seq_48h_query_diff','sparse_seq_same_mainword_click_seq_48h_query_diff_v2','sparse_seq_same_mainword_exposure_seq_48h_query_diff','sparse_seq_same_mainword_exposure_seq_48h_query_diff_v2','sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_diff','sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_diff_v2','sparse_seq_same_mainwords_cate3_click_seq_48h_query_diff','sparse_seq_same_mainwords_cate3_click_seq_48h_query_diff_v2','sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_diff','sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_diff_v2',
+####### 4、process_query-query、processed_query的分词特征
+#  'sparse_seq_process_query_seg_list',
+#  ###### 7、process_query的bigram（N=2）、trigram(N=3)
+#  'sparse_seq_process_query_bigram', 'sparse_seq_process_query_trigram',
+#  ###### 1、query词序列对应的交叉特征
+#  'sparse_seq_same_cat3_addcart_seq_48h_query_cross_brand','sparse_seq_same_cat3_addcart_seq_48h_query_cross_cat3','sparse_seq_same_cat3_click_seq_48h_query_cross_brand','sparse_seq_same_cat3_click_seq_48h_query_cross_cat3','sparse_seq_same_cat3_exposure_seq_48h_query_cross_brand','sparse_seq_same_cat3_exposure_seq_48h_query_cross_cat3','sparse_seq_same_mainword_addcart_seq_48h_query_cross_brand','sparse_seq_same_mainword_addcart_seq_48h_query_cross_cat3','sparse_seq_same_mainword_click_seq_48h_query_cross_brand','sparse_seq_same_mainword_click_seq_48h_query_cross_cat3','sparse_seq_same_mainword_exposure_seq_48h_query_cross_brand','sparse_seq_same_mainword_exposure_seq_48h_query_cross_cat3','sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_cross_brand','sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_cross_cat3','sparse_seq_same_mainwords_cate3_click_seq_48h_query_cross_brand','sparse_seq_same_mainwords_cate3_click_seq_48h_query_cross_cat3','sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_cross_brand','sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_cross_cat3',
+####### 3、query分词(最好能用process_query，但是没有这个的分词。但是把process_query-query得到的结果，补进去就可以了)，和item title分词，做交集
+#  'sparse_seq_query_item_participle_intersection_seq',
+#  ###### 5、item属性(要和item cat2交叉)、item相似品牌
+#  'sparse_seq_item_properties_use','sparse_seq_item_similar_brand_list',
+#  ###### 6、query属性（qp.query_process_result.ner_property_words）和item之间属性（item.properties_use），是否相交，交集内容等。还有笛卡尔积的交叉
+#  'sparse_seq_query_item_prop_intersection_seq','sparse_seq_query_item_prop_cross_seq'
+#]
+
+DCN_SEQ : [
+  #我那版120个
+  'sparse_seq_1h_clk_cat3id','sparse_seq_rt_clk_cat3_cat3','sparse_602','sparse_seq_query_cat_cross_order_timestamp','sparse_601','sparse_seq_1h_clk_cross_brand','sparse_seq_1h_clk_brandid','sparse_1','sparse_672','sparse_753','sparse_seq_rt_clk_cat3_brandsn_brandsn','sparse_seq_clk_cat3_brandsn_brandsn_long','sparse_seq_clk_samecat3_spu_rt','sparse_seq_1h_clk_spuid','sparse_1002','sparse_seq_clkrt_b','sparse_seq_item_properties_use','sparse_seq_query_feedback_same_cat3_clk_brand','sparse_seq_1h_addcart_cross_cat2','sparse_seq_same_cat3_click_seq_48h_ct3_id_cross_cat3','sparse_seq_cat3_query_seg_lst','sparse_seq_addcart_interval','sparse_seq_cart_brandsn_brandsn_long','sparse_seq_1h_clk_goodid','sparse_seq_clk_samecat3_brandsn_rt','sparse_seq_query_feedback_same_cat3_clk_gid','sparse_seq_query_brand_seg_list','sparse_seq_cart_cat3_brandsn_brandsn_long','sparse_seq_1h_addcart_cat2id','sparse_1001','sparse_seq_clk_rt_interval','sparse_seq_cat3_prop_lst','sparse_863','sparse_seq_ord_cat3_long','sparse_seq_1h_clk_cat2id','sparse_seq_1h_clk_cat3_cross_brand','sparse_seq_fb_clkrt_s','sparse_seq_size','sparse_seq_clk_samecat3_spu_long','sparse_seq_order_cat3_cat3_long','sparse_seq_fb_clkrt_g','sparse_seq_same_query_click_seq_48h_ct3_id_cross_cat3','sparse_seq_clk_samebrandsn_spu_long','sparse_seq_rt_cart_brandsn_brandsn','sparse_323','sparse_seq_same_mainword_exposure_seq_48h_query','sparse_seq_addcart_rt_interval','sparse_seq_same_query_click_seq_48h_goods_id','sparse_seq_same_mainword_click_seq_ct3_id_cross_cat3_one_session','sparse_seq_same_cat3_exposure_seq_48h_query_cross_cat3','sparse_seq_click_question_answer_cat3_id','sparse_seq_rt_cart_cat3_cat3','sparse_seq_spu_gender','sparse_seq_same_mainword_exposure_seq_48h_query_diff','sparse_732','sparse_seq_query_seg_lst','sparse_seq_prefer_cat3','sparse_seq_query_feedback_same_cat2_cart_spu','sparse_seq_item_similar_brand_list','sparse_seq_query_feedback_same_cat2_clk_spu','sparse_327','sparse_seq_clkrt_c','sparse_seq_cart_brsn_long','sparse_seq_ord_brsn_long','sparse_seq_same_cat3_exposure_seq_48h_query_cross_brand','sparse_seq_same_mainwords_cate3_click_seq_spu_id_one_session','sparse_seq_same_query_click_seq_spu_id_one_session','sparse_seq_clk_interval','sparse_seq_clk_brsn_long','sparse_seq_click_comment_cat3_id','sparse_seq_return_cat3_cat3_long','sparse_1112','sparse_seq_same_query_click_seq_48h_ct3_id','sparse_101','sparse_seq_clk_samebrandsn_cat3_rt','sparse_seq_same_cat3_click_seq_48h_brand_id_cross_brand','sparse_seq_same_cat3_click_seq_goods_id_one_session','sparse_seq_same_query_click_seq_ct3_id_one_session','sparse_seq_ord_spuid_long','sparse_seq_same_mainword_exposure_seq_48h_query_diff_v2','sparse_seq_addcart_same_qcat3_interval','sparse_seq_click_comment_goods_id','sparse_seq_same_mainword_click_seq_48h_brand_filter_by_cat3_cross_brand','sparse_seq_color','sparse_seq_same_cat3_click_seq_ct3_id_one_session','sparse_seq_main_prod','sparse_seq_cart_samebrandsn_cat3_long','sparse_seq_process_query_trigram','sparse_seq_clk_samebrandsn_cat3_long','sparse_seq_switch_color_goods_id','sparse_seq_same_query_click_seq_48h_brand_id_cross_brand','sparse_822','sparse_seq_fb_clkrt_b','sparse_1033','sparse_seq_click_large_pic_goods_id','sparse_seq_click_large_pic_brand_id','sparse_seq_same_mainword_click_seq_48h_goods_filter_by_cat3','sparse_seq_query_item_prop_cross_seq','sparse_1035','sparse_seq_same_query_click_seq_ct3_id_cross_cat3_one_session','sparse_seq_same_query_click_seq_48h_spuids_filter_by_cat3','sparse_seq_query_item_participle_intersection_seq','sparse_seq_same_cat3_exposure_seq_48h_query_diff','sparse_seq_same_query_click_seq_48h_cat3_filter_by_brand','sparse_seq_same_mainwords_cate3_click_seq_48h_query','sparse_seq_query_cat_cross_addcart_timestamp','sparse_seq_same_mainword_imp_bot_not_click_seq_goods_id_one_session','sparse_seq_same_cat3_imp_bot_not_click_seq_brand_id_cross_brand_one_session','sparse_seq_process_query_bigram','sparse_seq_same_mainword_click_seq_48h_brand_id','sparse_seq_same_cat3_addcart_seq_48h_ct3_id','sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_cross_cat3','sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_cross_cat3','sparse_2892','sparse_seq_same_mainwords_cate3_addcart_seq_48h_query','sparse_seq_same_cat3_exposure_seq_48h_query','sparse_seq_click_comment_brand_id','sparse_seq_same_cat3_imp_bot_not_click_seq_brand_filter_by_cat3_cross_brand_one_session','sparse_seq_same_cat3_click_seq_48h_spu_id','sparse_seq_same_mainword_imp_bot_not_click_seq_ct3_id_cross_cat3_one_session',
+  #佳林的
+  'sparse_seq_title_seg_lst', 'sparse_seq_prop_title_inner_res',
+  'sparse_seq_search_seq_RT_imp_ct2_id_1h', 'sparse_seq_all_seq_RT_imp_ct3_id_1h',
+  'sparse_seq_all_seq_RT_imp_spu_id_1h', 'sparse_seq_c_seq_RT_imp_cat3_id_filter_by_clickbrand'
+#  'sparse_seq_all_seq_RT_imp_goods_id_filter_by_clickbrand'
+]
+
+
+LM_SPU_KEY : ['sparse_602']
+
+## sparse_seq_lkert_s这个特征本身是被注释掉的，因为LM中用到了，所以去掉注释
+LM_SEQ : ['sparse_seq_cart_spuid_long',
+          'sparse_seq_col_spuid_long',
+          'sparse_seq_ord_spuid_long',
+          'sparse_seq_clk_spuid_long',
+          'sparse_seq_cart_samecat3_spu_long',
+          'sparse_seq_cart_samebrandsn_spu_long',
+          'sparse_seq_clk_samecat3_spu_long',
+          'sparse_seq_clk_samebrandsn_spu_long',
+          'sparse_seq_clk_samecat3_spu_rt',
+          'sparse_seq_clk_samebrandsn_spu_rt',
+          'sparse_seq_1h_clk_spuid',
+          'sparse_seq_clkrt_s',
+          'sparse_seq_lkert_s']
+
+#SENET结构
+enable_senet: True
+senet_sqz_ratio: 8
+
+#创意模型图片塔结构
+image_layers: [256,128,64]
+#image_task_layers: [64, 16, 1]
+#确保我们“自己组”（区别创意组做的那版）的塔的底层特征，没有创意级别的，这个list用于过滤
+#img_feature_list: ["sparse_2001", "sparse_2002", "sparse_2003", "sparse_2004", "sparse_2005", "sparse_2006", "sparse_2007", "sparse_2008", "sparse_2009", "sparse_2010", "sparse_2011", "sparse_2012", "sparse_2013", "sparse_2014", "sparse_2015",
+#                   #     "dense_seq_2017",
+#                        "sparse_2101", "sparse_2103","sparse_2104","sparse_2106","sparse_2107","sparse_2109","sparse_2110",
+#                        "sparse_2112","sparse_2113","sparse_2115","sparse_2116","sparse_2118","sparse_2119",
+#                        "sparse_2201","sparse_2202","sparse_2203","sparse_2204","sparse_2205","sparse_2206","sparse_2207","sparse_2208","sparse_2211"]
+
+valid_towers: [ "ctr", "car", "cvr" ]
+#img_task_names:  ["img_ctr", "img_car", "img_cvr" ]
+expert_layers: [ [ 512, 256 ], [ 256, 128 ], [ 128, 64 ], [ 64, 32 ], [ 32, 16 ] ]
+expert_dim: 496
+kernel_initializer: ""
+ctr_head_layers: [ 256, 64 ]
+car_head_layers: [ 256, 64 ]
+cvr_head_layers: [ 256, 64 ]
+weight_ctr: 1.0
+weight_cvr: 1.0
+weight_car: 1.0
+afm_emb_size: [ 24, 12 ]
+lm_emb_size: 64
+skip_days: [ ]
+
+pic_sample_only: True
+
+
+
