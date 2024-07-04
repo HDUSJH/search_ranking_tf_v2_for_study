@@ -47,7 +47,8 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
             embedding = ts.embedding_lookup_ops.embedding_lookup(
                 params=emb_variable,
                 ids=fea_ids,
-                name="sparse_embedding_lookup_%s" % feat)
+                name="sparse_embedding_lookup_%s" % feat,
+                ts=features['dense_ts'][0])
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
@@ -270,8 +271,8 @@ def get_sparse_seq_embedded_v1_4_csr(features, emb_variables, conf_parser, mode,
 
     return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map
 
-def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_list = []):
 
+def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_list=[]):
     task_yaml = conf_parser.task_yaml
     sparse_seq_map = collections.OrderedDict()
     dcn_seq_feat_map = collections.OrderedDict()
@@ -286,49 +287,49 @@ def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_
     upsert_seq_feat_part3_map = collections.OrderedDict()
     upsert_seq_feat_part3_dcn_map = collections.OrderedDict()
     upsert_seq_part3_emb = []
-    
-    feature_conf = conf_parser.feature_conf
-    #计算feat在mlp和dcn中的位置 用来计算feat_map
-    max_emb_size = max(task_yaml['afm_emb_size'])  #afm的24dim
-    min_emb_size = min(task_yaml['afm_emb_size'])  #afm的12dim
-    sparse_max_size_len = len([x for x in feature_conf.sparse_feat[max_emb_size] if x not in back_list]) #afm的24dim对应的feats
-    sparse_min_size_len = len([x for x in feature_conf.sparse_feat[min_emb_size] if x not in back_list]) #afm的12dim对应的feats
-    sparse_seq_size_len = len([x for x in feature_conf.sparse_seq_feat if x not in back_list]) #sparse seq 特征对应的feats
 
-    
+    feature_conf = conf_parser.feature_conf
+    # 计算feat在mlp和dcn中的位置 用来计算feat_map
+    max_emb_size = max(task_yaml['afm_emb_size'])  # afm的24dim
+    min_emb_size = min(task_yaml['afm_emb_size'])  # afm的12dim
+    sparse_max_size_len = len([x for x in feature_conf.sparse_feat[max_emb_size] if x not in back_list])  # afm的24dim对应的feats
+    sparse_min_size_len = len([x for x in feature_conf.sparse_feat[min_emb_size] if x not in back_list])  # afm的12dim对应的feats
+    sparse_seq_size_len = len([x for x in feature_conf.sparse_seq_feat if x not in back_list])  # sparse seq 特征对应的feats
+
     ## 获取线上的batch size
     goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
     batch_size = tf.shape(features[goods_id_sparse_id])[0]
- 
+
     logging.info('the max size len is {}'.format(sparse_max_size_len))
     logging.info('the min size len is {}'.format(sparse_min_size_len))
     logging.info('the sparse seq size len is {}'.format(sparse_seq_size_len))
-    
+
     # Sparse 序列特征
     task_yaml = conf_parser.task_yaml
     feature_yaml = conf_parser.feature_conf.feature_yaml
     seq_feat2emb = []
 
     level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
-    
+
     seq_list = conf_parser.feature_conf.sparse_seq_feat
     seq_list = [x for x in seq_list if x not in back_list]
+    logging.info('seq_list {}'.format(seq_list))
 
-    #获取用到的大模型embdding_size
+    # 获取用到的大模型embdding_size
     lm_embedding_size = task_yaml['lm_emb_size']
 
-    #获取lm_feat_list中非序列特征的feat_name
+    # 获取lm_feat_list中非序列特征的feat_name
     lm_feat_list = task_yaml['LM_SPU_KEY']
     lm_feat_list = [x for x in lm_feat_list if x not in back_list]
     logging.info("debug>>> lm_feat_list: {}".format(lm_feat_list))
 
-    #获取lm_feat_list中序列特征的feat_name
+    # 获取lm_feat_list中序列特征的feat_name
     lm_seq_feat_list = task_yaml['LM_SEQ']
     lm_seq_feat_list = [x for x in lm_seq_feat_list if x not in back_list]
     lm_seq_feat_list_len = len(lm_seq_feat_list)
     logging.info("debug>>> lm_seq_feat_list: {}".format(lm_seq_feat_list))
 
-    #读取当前item的 大模型emb 
+    # 读取当前item的 大模型emb
     for i, feat in enumerate(lm_feat_list):
         fea_ids = features[feat]
         if mode == "serving":
@@ -337,142 +338,155 @@ def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_
             params=emb_variables[lm_embedding_size],
             ids=fea_ids,
             name="lm_embedding_lookup_%s" % feat)
-        upsert_feat_map[feat] = ((sparse_max_size_len+sparse_seq_size_len)*max_emb_size+sparse_min_size_len*min_emb_size+i*lm_embedding_size, 
-                         (sparse_max_size_len+sparse_seq_size_len)*max_emb_size+sparse_min_size_len*min_emb_size+(i+1)*lm_embedding_size)
+        upsert_feat_map[feat] = ((sparse_max_size_len + sparse_seq_size_len) * max_emb_size + sparse_min_size_len * min_emb_size + i * lm_embedding_size,
+                                 (sparse_max_size_len + sparse_seq_size_len) * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * lm_embedding_size)
         upsert_feat_dcn_map[feat] = i
-        
+
     lm_emb_64 = tf.stop_gradient(lm_embedding)
     logging.info("debug>>> lm_emb_64_shape {}".format(lm_emb_64.shape))
-    lm_emb_64_t50 = tf.tile(lm_emb_64,[1, 50, 1])
+    lm_emb_64_t50 = tf.tile(lm_emb_64, [1, 50, 1])
     logging.info("debug>>> lm_emb_64_t50_shape {}".format(lm_emb_64_t50.shape))
 
     lm_feat_idx = 0
-    #加载seq特征 如果有特征在lm_seq里面，那么会使用attw替代原有特征
+    # 加载seq特征 如果有特征在lm_seq里面，那么会使用attw替代原有特征
     for i, feat in enumerate(sorted(seq_list)):
-        
-        #逻辑:若特征在大模型attw命中的序列特征集合中，则使用attw对序列进行加权
+
+        # 逻辑:若特征在大模型attw命中的序列特征集合中，则使用attw对序列进行加权
         if feat in lm_seq_feat_list:
 
-            #step1:逻辑:look up序列特征的大模型emb 去计算cos值
+            # step1:逻辑:look up序列特征的大模型emb 去计算cos值
             if mode == "serving":
                 # 逻辑:推理时将ids转化成csr格式的fea_ids
                 fea_ids = SimpleCSRFeature(
-                                            features[f"{feat}{CSR_INDEX_POSTFIX}"],
-                                            features[f"{feat}{CSR_OFFSET_POSTFIX}"])
-                #大模型的emb
+                    features[f"{feat}{CSR_INDEX_POSTFIX}"],
+                    features[f"{feat}{CSR_OFFSET_POSTFIX}"])
+                # 大模型的emb
                 lm_embedding = ts.embedding_lookup(
                     params=emb_variables[lm_embedding_size],
                     ids=fea_ids,
-                    padding_cols = task_yaml['sparse_seq_len'],
+                    padding_cols=task_yaml['sparse_seq_len'],
                     name="lm_seq_embedding_lookup_%s" % feat)
                 if feat in level0_feats:
                     lm_embedding = tf.tile(lm_embedding, [batch_size, 1, 1])
-                #真实emb
+                # 真实emb
                 embedding_real = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
-                    padding_cols = task_yaml['sparse_seq_len'],
+                    padding_cols=task_yaml['sparse_seq_len'],
                     name="sparse_seq_embedding_lookup_%s" % feat)
                 if feat in level0_feats:
                     embedding_real = tf.tile(embedding_real, [batch_size, 1, 1])
             else:
                 # 逻辑:非推理时将ids回退成普通格式的fea_ids
                 fea_ids = features[feat]
+
                 lm_embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[lm_embedding_size],
                     ids=fea_ids,
+                    padding_cols=task_yaml['sparse_seq_len'],
                     name="lm_seq_embedding_lookup_%s" % feat)
                 embedding_real = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
-                    name="sparse_seq_embedding_lookup_%s" % feat)
-            lm_embedding= tf.stop_gradient(lm_embedding)
+                    padding_cols=task_yaml['sparse_seq_len'],
+                    name="sparse_seq_embedding_lookup_%s" % feat,
+                    ts=features['dense_ts'][0]
+                )
+                # logging.info("i={},feat={},fea_ids={},lm_embedding={},embedding_real={}".format(i, feat, fea_ids, lm_embedding,embedding_real))
+            lm_embedding = tf.stop_gradient(lm_embedding)
 
+            # 逻辑:计算给定emb和emb序列之间的相似度,分桶转int64
+            cos_round = tf.cast(tf.round(-tf.keras.losses.cosine_similarity(lm_emb_64_t50, lm_embedding, axis=-1) * 200), dtype=tf.int64)
 
-            #逻辑:计算给定emb和emb序列之间的相似度,分桶转int64
-            cos_round = tf.cast(tf.round(-tf.keras.losses.cosine_similarity(lm_emb_64_t50, lm_embedding, axis=-1)*200),dtype=tf.int64) 
-
-            #step2:逻辑:用计算出来的分桶look up 一张1维的emb table 作为attw
+            # step2:逻辑:用计算出来的分桶look up 一张1维的emb table 作为attw
             embedding_cos = ts.embedding_lookup_ops.embedding_lookup(
                 params=emb_variables[1],
                 ids=cos_round,
-                name="cos_seq_embedding_lookup_%s" % feat)
-            cos_value = tf.tile(embedding_cos,[1,1,max_emb_size])
+                name="cos_seq_embedding_lookup_%s" % feat,
+                ts=features['dense_ts'][0]
+            )
+            cos_value = tf.tile(embedding_cos, [1, 1, max_emb_size])
 
-            #step3:逻辑: 融合 计算attw之后的序列特征作为输出
+            # step3:逻辑: 融合 计算attw之后的序列特征作为输出
             embedding = embedding_real * cos_value
             embedding = tf.math.reduce_sum(embedding, axis=1, keepdims=True)
+            # logging.info("i={},feat={},cos_round={},embedding_cos={},cos_value={},embedding={}".format(i, feat, cos_round, embedding_cos, cos_value,embedding))
 
-            #step4:逻辑: look up 24 维的emb特征直接做sum pooling 和max pooling
+            # step4:逻辑: look up 24 维的emb特征直接做sum pooling 和max pooling
             embedding_sim = ts.embedding_lookup_ops.embedding_lookup(
                 params=emb_variables[max_emb_size],
                 ids=cos_round,
-                name="embedding_sim_lookup_%s" % feat)
+                name="embedding_sim_lookup_%s" % feat,
+                ts=features['dense_ts'][0]
+            )
             embedding_cos_sum = tf.math.reduce_sum(embedding_sim, axis=1, keepdims=True)
             embedding_cos_max = tf.math.reduce_max(embedding_sim, axis=1, keepdims=True)
 
             # 将part2特征收集起来
             upsert_seq_part2_emb.append(embedding_cos_sum)
-            upsert_seq_feat_part2_map[feat] = ((sparse_max_size_len+sparse_seq_size_len)*max_emb_size+sparse_min_size_len*min_emb_size+lm_embedding_size+lm_feat_idx*max_emb_size, 
-                            (sparse_max_size_len+sparse_seq_size_len)*max_emb_size+sparse_min_size_len*min_emb_size+lm_embedding_size+(lm_feat_idx+1)*max_emb_size)
+            upsert_seq_feat_part2_map[feat] = ((sparse_max_size_len + sparse_seq_size_len) * max_emb_size + sparse_min_size_len * min_emb_size + lm_embedding_size + lm_feat_idx * max_emb_size,
+                                               (sparse_max_size_len + sparse_seq_size_len) * max_emb_size + sparse_min_size_len * min_emb_size + lm_embedding_size + (lm_feat_idx + 1) * max_emb_size)
 
             upsert_seq_feat_part2_dcn_map[feat] = lm_feat_idx
 
-            #将part3特征收集起来
+            # 将part3特征收集起来
             upsert_seq_part3_emb.append(embedding_cos_max)
-            upsert_seq_feat_part3_map[feat] = ((sparse_max_size_len+sparse_seq_size_len+lm_seq_feat_list_len)*max_emb_size+sparse_min_size_len*min_emb_size+lm_embedding_size+lm_feat_idx*max_emb_size, 
-                            (sparse_max_size_len+sparse_seq_size_len+lm_seq_feat_list_len)*max_emb_size+sparse_min_size_len*min_emb_size+lm_embedding_size+(lm_feat_idx+1)*max_emb_size)
+            upsert_seq_feat_part3_map[feat] = ((sparse_max_size_len + sparse_seq_size_len + lm_seq_feat_list_len) * max_emb_size + sparse_min_size_len * min_emb_size + lm_embedding_size + lm_feat_idx * max_emb_size,
+                                               (sparse_max_size_len + sparse_seq_size_len + lm_seq_feat_list_len) * max_emb_size + sparse_min_size_len * min_emb_size + lm_embedding_size + (lm_feat_idx + 1) * max_emb_size)
 
             upsert_seq_feat_part3_dcn_map[feat] = lm_feat_idx
-            lm_feat_idx = lm_feat_idx+1
+            lm_feat_idx = lm_feat_idx + 1
 
-        #逻辑:若特征不在大模型attw命中的序列特征集合中，直接lookup
+        # 逻辑:若特征不在大模型attw命中的序列特征集合中，直接lookup
         else:
             # 逻辑:推理时将ids转化成csr格式的fea_ids 区别于运用大模型结构的severing 这里直接使用ps内置的sum提速
             if mode == "serving":
-                fea_ids = SimpleCSRFeature(
-                                            features[f"{feat}{CSR_INDEX_POSTFIX}"],
-                                            features[f"{feat}{CSR_OFFSET_POSTFIX}"])
+                fea_ids = SimpleCSRFeature(features[f"{feat}{CSR_INDEX_POSTFIX}"],
+                                           features[f"{feat}{CSR_OFFSET_POSTFIX}"])
                 embedding = ts.embedding_lookup(params=emb_variables[max_emb_size],
-                                            ids=fea_ids,
-                                            reduce_combiner="sum")
+                                                ids=fea_ids,
+                                                reduce_combiner="sum")
                 # 因为之前 reduce_keep_dims 是 True，所以这里还需要 reshape
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
             else:
                 fea_ids = features[feat]
+                ## 在csr格式下，reduce_keep_dims=True这个参数不生效，所以这样执行后的embedding shape是(None,24)
                 embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
                     reduce_axis=1,
                     reduce_combiner='sum',
                     reduce_keep_dims=True,
-                    name="sparse_seq_embedding_lookup_%s" % feat)
+                    name="sparse_seq_embedding_lookup_%s" % feat,
+                    ts=features['dense_ts'][0]
+                )
+                embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
         seq_feat2emb.append(embedding)
-        sparse_seq_map[feat] = (sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+i*max_emb_size, sparse_max_size_len*max_emb_size+sparse_min_size_len*min_emb_size+(i+1)*max_emb_size)
+        sparse_seq_map[feat] = (sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size, sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * max_emb_size)
         if feat in task_yaml['DCN_SEQ']:
             dcn_seq_feat_map[feat] = i
-        
-        
+
+    # logging.info("seq_feat2emb: {}".format(seq_feat2emb))
     sparse_seq_fc_input = tf.concat(seq_feat2emb,
                                     axis=1,
                                     name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
-    
+
     lm_p2_seq_fc_input = tf.concat(upsert_seq_part2_emb,
-                                    axis=1,
-                                    name='lm_p2_seq_fc_input')
-    
+                                   axis=1,
+                                   name='lm_p2_seq_fc_input')
+
     lm_p3_seq_fc_input = tf.concat(upsert_seq_part3_emb,
-                                    axis=1,
-                                    name='lm_p3_seq_fc_input')
-    
+                                   axis=1,
+                                   name='lm_p3_seq_fc_input')
+
     logging.info("the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
-    
+
     logging.info("the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
-    
-    return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map,lm_emb_64,upsert_feat_map,upsert_feat_dcn_map,lm_p2_seq_fc_input,upsert_seq_feat_part2_map,upsert_seq_feat_part2_dcn_map,lm_p3_seq_fc_input,upsert_seq_feat_part3_map,upsert_seq_feat_part3_dcn_map
+
+    return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map, lm_emb_64, upsert_feat_map, upsert_feat_dcn_map, lm_p2_seq_fc_input, upsert_seq_feat_part2_map, upsert_seq_feat_part2_dcn_map, lm_p3_seq_fc_input, upsert_seq_feat_part3_map, upsert_seq_feat_part3_dcn_map
 
 
 def get_dense_feature_input(features, conf_parser):

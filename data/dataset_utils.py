@@ -18,8 +18,14 @@ def parse_fn(serialized, conf_parser):
             features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.int64, default_value=[0])
 
     for feat in conf_parser.feature_conf.sparse_seq_feat:
-        features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,
-                                               default_value=[0] * sparse_seq_len)
+        # 非csr方式
+        # features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,
+        #                                        default_value=[0] * sparse_seq_len)
+        # csr方式
+        features[feat] = ts.io.SimpleCSRFeatureConfig(value_name=f"{feat}_index",
+                                                      offset_name=f"{feat}_offset",
+                                                      value_dtype=tf.int64,
+                                                      offset_dtype=tf.int64)
 
     for feat in conf_parser.feature_conf.dense_feat:
         features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
@@ -32,7 +38,8 @@ def parse_fn(serialized, conf_parser):
         features[label] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32)
 
     features["logid"] = tf.io.FixedLenFeature(shape=[1], dtype=tf.string, default_value="")
-    return tf.io.parse_example(serialized, features)
+    # return tf.io.parse_example(serialized, features)
+    return ts.io.parse_thor_example(serialized, features)
 
 def parse_fn_export_gpu(serialized, conf_parser):
     feat_params = conf_parser.feature_conf.feature_yaml
