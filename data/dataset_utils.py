@@ -18,11 +18,21 @@ def parse_fn(serialized, conf_parser):
             features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.int64, default_value=[0])
 
     for feat in conf_parser.feature_conf.sparse_seq_feat:
-        features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,
-                                               default_value=[0] * sparse_seq_len)
+        #非csr方式
+        # features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,
+        #                                        default_value=[0] * sparse_seq_len)
+        #csr方式
+        features[feat] = ts.io.SimpleCSRFeatureConfig(value_name=f"{feat}_index",
+                                     offset_name=f"{feat}_offset",
+                                     value_dtype=tf.int64,
+                                     offset_dtype=tf.int64)
 
     for feat in conf_parser.feature_conf.dense_feat:
-        features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
+        if(feat == 'dense_ts'):
+            #如果是dense_ts，就用int64去接收，同时要修改成uint32（会杰让这样写的，没有尝试过不写会不会有bug）
+            features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.int64, default_value=[0])
+        else:
+            features[feat] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
 
     for feat in conf_parser.feature_conf.dense_seq_feat:
         features[feat] = tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,
@@ -32,7 +42,8 @@ def parse_fn(serialized, conf_parser):
         features[label] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32)
 
     features["logid"] = tf.io.FixedLenFeature(shape=[1], dtype=tf.string, default_value="")
-    return tf.io.parse_example(serialized, features)
+    # return tf.io.parse_example(serialized, features)
+    return ts.io.parse_thor_example(serialized, features)
 
 def parse_fn_export_gpu(serialized, conf_parser):
     feat_params = conf_parser.feature_conf.feature_yaml
@@ -70,8 +81,8 @@ def input_fn(paths, conf_parser, dataset_key, old_version=False):
     dataset = dataset.flat_map(lambda filename: tf.data.TFRecordDataset(
         filename, compression_type="GZIP", buffer_size=100 * 1024 * 1024))
     dataset = dataset.prefetch(batch_size * 4)
-    dataset = dataset.map(lambda serialized: parse_fn(serialized, conf_parser), num_parallel_calls=20)
     dataset = dataset.batch(batch_size)
+    dataset = dataset.map(lambda serialized: parse_fn(serialized, conf_parser), num_parallel_calls=20)
     if old_version:
         return tf.compat.v1.data.make_one_shot_iterator(dataset).get_next()
     else:
