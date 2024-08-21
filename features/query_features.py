@@ -28,9 +28,7 @@ def create_query_features(qp: QPSchema, qe: QESchema, fe: FeatureExtract):
         "sparse_seq_qry_int_ext_prod": sparse_seq(qp.query_proc_intent.ext_prod_lst, col_id=207, fixed_length=20),  # 扩展产品意图
         "sparse_seq_qry_int_props": sparse_seq(qp.query_proc_intent.prop_lst, col_id=208, fixed_length=20),  # 属性词意图
         "sparse_seq_qry_int_brand": sparse_seq(qp.query_proc_intent.brandsn, col_id=209, fixed_length=20),  # 品牌意图
-
         "sparse_seq_qry_res_crowd": sparse_seq(qp.query_process_result.crowd, col_id=210, fixed_length=20),  # 适用人群
-
         "sparse_seq_qry_res_cat3": sparse_seq(qp.query_process_result.cat3, col_id=305, fixed_length=20),  # 全局反馈三级类目
         "sparse_seq_qry_res_cat3_fm": sparse_seq(qp.query_process_result.cat3_female, col_id=212, fixed_length=20),  # 女性反馈三级类目
         "sparse_seq_qry_res_cat3_m": sparse_seq(qp.query_process_result.cat3_male, col_id=213, fixed_length=20),  # 男性反馈三级类目

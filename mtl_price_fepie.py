@@ -9,6 +9,9 @@ from schema.UserQueryInfoV2 import UserQueryInfoSchema as UserQueryInfoV2Schema
 from schema.query_process_info import QueryProcessInfoSchema
 from schema.QueryFeedback import QueryFeedbackSchema
 from schema.UserEntity import UserSchema
+from schema.UserPrice import UserPriceSchema
+from schema.QueryPrice import QueryPriceSchema
+from schema.QueryAvgPrice import QueryAvgPriceSchema
 # 特征处理
 from features.qp_did10050 import create_qp_features
 from features.query_feedback_did10002 import create_query_feedback_features
@@ -19,7 +22,9 @@ from features.user_query_rt_did10075 import create_user_query_rt
 # 特征交叉处理
 from features.qf_cross_user import qf_cross_user,qf_cross_user_v2,qf_cross_user_rt
 from features.user_cross_qp_cross_qf import create_u_qp_qf
-
+# 新建特征处理
+from features.user_price_did10186 import create_user_price_feature
+from features.query_price_did10187 import create_query_price_feature
 def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     fe = FeatureExtract(fe_name, hash_type=FepieHashType.FEPIE_HASH_LEGACY)
     #
@@ -49,6 +54,13 @@ def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     user_query_rt_v2 = UserQueryInfoV2Schema.entity_of(level=0, did=10075)
     create_user_query_rt(user_query_rt_v2, qp, context, fe)
     # user_query_rt_v2 的 col_id 在301-331
+    # 新建特征处理
+    query_avg_price = QueryAvgPriceSchema.entity_of(level=0, did=10193)
+    user_price = UserPriceSchema.entity_of(level=0, did=10186)
+    create_user_price_feature(user_price, feedback, qp, fe)
+    query_price = QueryPriceSchema.entity_of(level=0, did=10187)
+    create_query_price_feature(query_price, feedback, qp, query_avg_price, fe)
+
 
     return fe
 
