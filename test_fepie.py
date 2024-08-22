@@ -25,14 +25,17 @@ msg1.feed(
     }
 )
 msg2.feed(
-    {
-        "price_list_14": [11,22],
+    {   #map<int,struct<price_list:array<float>>>
+        "main_price_list_map_14": {  "da":{'price_list':[111,1111]},
+                                  "li":{'price_list':[222,2222]},
+                                },
 
     }
 )
 msg3.feed(
     {
         "query_seq_id_lst": [101,102],
+        "query_seg_lst": ["da","li"]
 
     }
 )
@@ -49,20 +52,21 @@ list_4 = loop(msg3.query_seq_id_lst, lambda i: logical_and(i < 50, i < msg3.quer
               lambda i: tmp_list_4.append(
                   msg1.query_cat3_price_14.get(msg3.query_seq_id_lst[i])
               ))
+
+# map<int,struct<price_list:array<float>>>
+
+elist1=F32List.variable([])
+e1 = loop(msg3.query_seg_lst, lambda i: logical_and(i < 50, i < msg3.query_seg_lst.size()),
+          lambda i: elist1.extend(msg2.main_price_list_map_14.get(msg3.query_seg_lst[i]).price_list))
+
 fe = FeatureExtract(fe_name="fe")
-fe.save('b',bb)
-fe.save('a',aa)
-fe.save("cc", cc)
-fe.save("list_4", list_4)
-fe.save("sparse_list_4", sparse_seq(list_4[:50],col_id=2,  fixed_length=50))
-fe.save("sparse_list_4_", sparse_seq(list_4,col_id=2,  fixed_length=50))
 
-
-# list_4_ = loop(qp_cat3_uint32_list, lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),
-#                lambda i: tmp_list_4_.append(
-#                    segment(query_price.query_cat3_price_14.get(qp_cat3_uint32_list[i]), query_cat3_price_14_bucket,
-#                            start=-1)
-#                ))
+fe.save('a',e1)
+# fe.save('a',aa)
+# fe.save("cc", cc)
+# fe.save("list_4", list_4)
+# fe.save("sparse_list_4", sparse_seq(list_4[:50],col_id=2,  fixed_length=50))
+# fe.save("sparse_list_4_", sparse_seq(list_4,col_id=2,  fixed_length=50))
 
 # 方式二：提供 pb 反序列化数据
 # from schema.msg2_pb2 import Msg2

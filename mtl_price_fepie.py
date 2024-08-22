@@ -56,10 +56,11 @@ def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     # user_query_rt_v2 的 col_id 在301-331
     # 新建特征处理
     query_avg_price = QueryAvgPriceSchema.entity_of(level=0, did=10193)
-    user_price = UserPriceSchema.entity_of(level=0, did=10186)
-    create_user_price_feature(user_price, feedback, qp, fe)
     query_price = QueryPriceSchema.entity_of(level=0, did=10187)
     create_query_price_feature(query_price, feedback, qp, query_avg_price, fe)
+    user_price = UserPriceSchema.entity_of(level=0, did=10186)
+    create_user_price_feature(user_price, feedback, qp, query_avg_price, fe)
+
 
 
     return fe
