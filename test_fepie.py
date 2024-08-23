@@ -13,9 +13,10 @@ msg3 = QueryProcessInfoSchema.entity_of(1, 0)
 # 如果 op 有使用 msg 字段，需提供测试数据
 # 方式一：按需提供字典数据，key 需要与 proto 字段名一致。字段可以少不能错
 msg1.feed(
-    {
+    {   #map<uint32,float> query_cat1_price_14 = 2;
+
         "processed_query": 'dadada',
-        "query_cat3_price_14":{101:1.0,102:2.0},
+        "query_cat1_price_14":{101:1.0,102:2.0},
         "query_prop_price_14":{"aaa":1.0,"bbb":2.0},
     }
 )
@@ -29,39 +30,25 @@ msg2.feed(
 msg3.feed(
     {
         "query_seq_id_lst": [101,102],
+        "cat1": 101,
         "query_seg_lst": ["da","li"]
 
     }
 )
 
-# tmp_list_4 = F32List.variable()
-# #UI32
-# bb = msg3.query_seq_id_lst[1]
-# #F32
-# aa = msg1.query_cat3_price_14.get(bb)
-# #UI32
-# cc = msg3.query_seq_id_lst.size()
-# # tmp_list_4=tmp_list_4.append(aa)
-# list_4 = loop(msg3.query_seq_id_lst, lambda i: logical_and(i < 50, i < msg3.query_seq_id_lst.size()),
-#               lambda i: tmp_list_4.append(
-#                   msg1.query_cat3_price_14.get(msg3.query_seq_id_lst[i])
-#               ))
-#
-# elist1=F32List.variable([])
-# e1 = loop(msg3.query_seg_lst, lambda i: logical_and(i < 50, i < msg3.query_seg_lst.size()),
-#           lambda i: elist1.extend(msg2.main_price_list_map_14.get(msg3.query_seg_lst[i]).price_list))
 
 
-a = UI32List.variable(size=3)
-# blist = UI32List.variable([1,2,3,4])
-blist = UI32List.variable([1])
-b = a.extend(blist)
-c = b.padding(UI32.constant(0),3)
+
+a = msg1.query_cat1_price_14
+# qp_cat1_uint32 = qp.query_proc_intent.cate1
+
+# # 编号数字看pb定义
+# float_2 = query_price.query_cat1_price_14.get(qp_cat1_uint32)
 
 fe = FeatureExtract(fe_name="fe")
 fe.save('a',a)
-fe.save('b',b)
-fe.save('c',c)
+
+
 
 
 # fe.save('a',aa)
