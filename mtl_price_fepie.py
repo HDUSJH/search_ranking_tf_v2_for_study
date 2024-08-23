@@ -60,9 +60,6 @@ def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     create_query_price_feature(query_price, feedback, qp, query_avg_price, fe)
     user_price = UserPriceSchema.entity_of(level=0, did=10186)
     create_user_price_feature(user_price, feedback, qp, query_avg_price, fe)
-
-
-
     return fe
 
 if __name__ == '__main__':
