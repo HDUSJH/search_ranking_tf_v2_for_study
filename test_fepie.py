@@ -52,9 +52,12 @@ msg3.feed(
 #           lambda i: elist1.extend(msg2.main_price_list_map_14.get(msg3.query_seg_lst[i]).price_list))
 
 
-a = UI32List.variable(size=50)
-b = a.padding(UI32.constant(1),10)
-c = b.append(UI32.constant(2))
+a = UI32List.variable(size=3)
+# blist = UI32List.variable([1,2,3,4])
+blist = UI32List.variable([1])
+b = a.extend(blist)
+c = b.padding(UI32.constant(0),3)
+
 fe = FeatureExtract(fe_name="fe")
 fe.save('a',a)
 fe.save('b',b)
