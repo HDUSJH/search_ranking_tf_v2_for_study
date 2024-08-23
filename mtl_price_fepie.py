@@ -51,8 +51,8 @@ def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     # qf_cross_user 的 col_id 在221-281
     create_u_qp_qf(user, qp, feedback, fe)
     # u_cross_qp_cross_qf的 col_id 在282-297
-    # user_query_rt_v2 = UserQueryInfoV2Schema.entity_of(level=0, did=10075)
-    # create_user_query_rt(user_query_rt_v2, qp, context, fe)
+    user_query_rt_v2 = UserQueryInfoV2Schema.entity_of(level=0, did=10075)
+    create_user_query_rt(user_query_rt_v2, qp, context, fe)
     # user_query_rt_v2 的 col_id 在301-331
     # 新建特征处理
     query_avg_price = QueryAvgPriceSchema.entity_of(level=0, did=10193)
