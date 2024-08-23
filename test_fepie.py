@@ -1,15 +1,15 @@
 from fepie.frontend.api.op import loop, cond, sparse
 from fepie.frontend.api import *
 from fepie.frontend.ast.repeated import I32List, UI32List, F32List
-from fepie.frontend.ast.primitive import UI32
+from fepie.frontend.ast.primitive import UI32,UI64
 from fepie.frontend.ast.save import FeatureExtract
 from schema.QueryPrice import QueryPriceSchema
 from schema.UserPrice import UserPriceSchema
 from schema.query_process_info import QueryProcessInfoSchema
 
-msg1 = QueryPriceSchema.entity_of(1, 0)
-msg2 = UserPriceSchema.entity_of(1, 0)
-msg3 = QueryProcessInfoSchema.entity_of(1, 0)
+msg1 = QueryPriceSchema.entity_of(1,0)
+msg2 = UserPriceSchema.entity_of(2, 0)
+msg3 = QueryProcessInfoSchema.entity_of(3, 0)
 # 如果 op 有使用 msg 字段，需提供测试数据
 # 方式一：按需提供字典数据，key 需要与 proto 字段名一致。字段可以少不能错
 msg1.feed(
@@ -37,12 +37,18 @@ msg3.feed(
 )
 
 
-
+# qp_cat1_uint32 =cast(qp_cat1_uint32,UI64)
+# b = cast(qp_cat1_uint32,UI64)
+# float_2 = a.get(qp_cat1_uint32)
+# float_2 = a.get(msg3.query_proc_intent.cate1)
 
 a = msg1.query_cat1_price_14
 qp_cat1_uint32 = msg3.query_proc_intent.cate1
 
+
 float_2 = a.get(qp_cat1_uint32)
+
+
 
 fe = FeatureExtract(fe_name="fe")
 fe.save('a',a)
