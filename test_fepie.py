@@ -51,14 +51,16 @@ msg3.feed(
 # e1 = loop(msg3.query_seg_lst, lambda i: logical_and(i < 50, i < msg3.query_seg_lst.size()),
 #           lambda i: elist1.extend(msg2.main_price_list_map_14.get(msg3.query_seg_lst[i]).price_list))
 
-alist = F32List.variable([1.0,2.0,3.0,4.0,5.0],size=10)
-# blist=F32List.variable([1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0])
-# c= alist.extend(blist)
-b=alist[:50]
 
+a = UI32List.variable(size=50)
+b = a.padding(UI32.constant(1),10)
+c = b.append(UI32.constant(2))
 fe = FeatureExtract(fe_name="fe")
+fe.save('a',a)
+fe.save('b',b)
+fe.save('c',c)
 
-fe.save('a',b)
+
 # fe.save('a',aa)
 # fe.save("cc", cc)
 # fe.save("list_4", list_4)

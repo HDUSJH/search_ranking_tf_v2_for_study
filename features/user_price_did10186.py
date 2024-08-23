@@ -21,7 +21,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     a1 = user_price.price_list_14[:50]
     a2 = user_price.price_list_30[:50]
     a3 = user_price.price_list_90[:50]
-    alist4,alist5,alist6,alist7,alist8,alist9=F32List.variable(50), F32List.variable(50), F32List.variable(50),I32List.variable(50), I32List.variable(50), I32List.variable(50)
+    alist4,alist5,alist6,alist7,alist8,alist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     a4 = loop(a1,lambda i: logical_and(i < 50, i < a1.size()),lambda i: alist4.append(get_ratio_and_norm_user(a1[i])))
     a5 = loop(a2,lambda i: logical_and(i < 50, i < a2.size()),lambda i: alist5.append(get_ratio_and_norm_user(a2[i])))
     a6 = loop(a3,lambda i: logical_and(i < 50, i < a3.size()),lambda i: alist6.append(get_ratio_and_norm_user(a3[i])))
@@ -67,7 +67,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     b2 = loop(qp_brandsn_uint64_list,lambda i: logical_and(i < 50, i < qp_brandsn_uint64_list.size()),lambda i: blist2.extend(user_price.brandid_price_list_map_30.get(qp_brandsn_uint64_list[i]).price_list))
     b3 = loop(qp_brandsn_uint64_list,lambda i: logical_and(i < 50, i < qp_brandsn_uint64_list.size()),lambda i: blist3.extend(user_price.brandid_price_list_map_90.get(qp_brandsn_uint64_list[i]).price_list))
     b1,b2,b3 = b1[:200],b2[:200],b3[:200]
-    blist4,blist5,blist6,blist7,blist8,blist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    blist4,blist5,blist6,blist7,blist8,blist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     b4 = loop(b1,lambda i: logical_and(i<200,i < b1.size()),lambda i: blist4.append(get_ratio_and_norm(b1[i])))
     b5 = loop(b2,lambda i: logical_and(i<200,i < b2.size()),lambda i: blist5.append(get_ratio_and_norm(b2[i])))
     b6 = loop(b3,lambda i: logical_and(i<200,i < b3.size()),lambda i: blist6.append(get_ratio_and_norm(b3[i])))
@@ -98,7 +98,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     c2 = loop(qp_prop_string_list,lambda i: logical_and(i < 50, i < qp_prop_string_list.size()),lambda i: clist2.extend(user_price.prop_price_list_map_30.get(qp_prop_string_list[i]).price_list))
     c3 = loop(qp_prop_string_list,lambda i: logical_and(i < 50, i < qp_prop_string_list.size()),lambda i: clist3.extend(user_price.prop_price_list_map_90.get(qp_prop_string_list[i]).price_list))
     c1,c2,c3 = c1[:200],c2[:200],c3[:200]
-    clist4,clist5,clist6,clist7,clist8,clist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    clist4,clist5,clist6,clist7,clist8,clist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     c4 = loop(c1,lambda i: logical_and(i<200,i < c1.size()),lambda i: clist4.append(get_ratio_and_norm(c1[i])))
     c5 = loop(c2,lambda i: logical_and(i<200,i < c2.size()),lambda i: clist5.append(get_ratio_and_norm(c2[i])))
     c6 = loop(c3,lambda i: logical_and(i<200,i < c3.size()),lambda i: clist6.append(get_ratio_and_norm(c3[i])))
@@ -129,7 +129,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     d2 = loop(qp_seg_string_list,lambda i: logical_and(i < 50, i < qp_seg_string_list.size()),lambda i: dlist2.extend(user_price.seg_price_list_map_30.get(qp_seg_string_list[i]).price_list))
     d3 = loop(qp_seg_string_list,lambda i: logical_and(i < 50, i < qp_seg_string_list.size()),lambda i: dlist3.extend(user_price.seg_price_list_map_90.get(qp_seg_string_list[i]).price_list))
     d1,d2,d3 = d1[:200],d2[:200],d3[:200]
-    dlist4,dlist5,dlist6,dlist7,dlist8,dlist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    dlist4,dlist5,dlist6,dlist7,dlist8,dlist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     d4 = loop(d1,lambda i: logical_and(i<200,i < d1.size()),lambda i: dlist4.append(get_ratio_and_norm(d1[i])))
     d5 = loop(d2,lambda i: logical_and(i<200,i < d2.size()),lambda i: dlist5.append(get_ratio_and_norm(d2[i])))
     d6 = loop(d3,lambda i: logical_and(i<200,i < d3.size()),lambda i: dlist6.append(get_ratio_and_norm(d3[i])))
@@ -160,7 +160,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     e2 = loop(qp_main_string_list,lambda i: logical_and(i < 50, i < qp_main_string_list.size()),lambda i: elist2.extend(user_price.main_price_list_map_30.get(qp_main_string_list[i]).price_list))
     e3 = loop(qp_main_string_list,lambda i: logical_and(i < 50, i < qp_main_string_list.size()),lambda i: elist3.extend(user_price.main_price_list_map_90.get(qp_main_string_list[i]).price_list))
     e1,e2,e3 = e1[:200],e2[:200],e3[:200]
-    elist4,elist5,elist6,elist7,elist8,elist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    elist4,elist5,elist6,elist7,elist8,elist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     e4 = loop(e1,lambda i: logical_and(i<200,i < e1.size()),lambda i: elist4.append(get_ratio_and_norm(e1[i])))
     e5 = loop(e2,lambda i: logical_and(i<200,i < e2.size()),lambda i: elist5.append(get_ratio_and_norm(e2[i])))
     e6 = loop(e3,lambda i: logical_and(i<200,i < e3.size()),lambda i: elist6.append(get_ratio_and_norm(e3[i])))
@@ -191,7 +191,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     f2 = loop(qp_ext_string_list,lambda i: logical_and(i < 50, i < qp_ext_string_list.size()),lambda i: flist2.extend(user_price.ext_price_list_map_30.get(qp_ext_string_list[i]).price_list))
     f3 = loop(qp_ext_string_list,lambda i: logical_and(i < 50, i < qp_ext_string_list.size()),lambda i: flist3.extend(user_price.ext_price_list_map_90.get(qp_ext_string_list[i]).price_list))
     f1,f2,f3 = f1[:200],f2[:200],f3[:200]
-    flist4,flist5,flist6,flist7,flist8,flist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    flist4,flist5,flist6,flist7,flist8,flist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     f4 = loop(f1,lambda i: logical_and(i<200,i < f1.size()),lambda i: flist4.append(get_ratio_and_norm(f1[i])))
     f5 = loop(f2,lambda i: logical_and(i<200,i < f2.size()),lambda i: flist5.append(get_ratio_and_norm(f2[i])))
     f6 = loop(f3,lambda i: logical_and(i<200,i < f3.size()),lambda i: flist6.append(get_ratio_and_norm(f3[i])))
@@ -222,7 +222,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     g2 = loop(qp_ner_string_list,lambda i: logical_and(i < 50, i < qp_ner_string_list.size()),lambda i: glist2.extend(user_price.nerw_price_list_map_30.get(qp_ner_string_list[i]).price_list))
     g3 = loop(qp_ner_string_list,lambda i: logical_and(i < 50, i < qp_ner_string_list.size()),lambda i: glist3.extend(user_price.nerw_price_list_map_90.get(qp_ner_string_list[i]).price_list))
     g1,g2,g3 = g1[:200],g2[:200],g3[:200]
-    glist4,glist5,glist6,glist7,glist8,glist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    glist4,glist5,glist6,glist7,glist8,glist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     g4 = loop(g1,lambda i: logical_and(i<200,i < g1.size()),lambda i: glist4.append(get_ratio_and_norm(g1[i])))
     g5 = loop(g2,lambda i: logical_and(i<200,i < g2.size()),lambda i: glist5.append(get_ratio_and_norm(g2[i])))
     g6 = loop(g3,lambda i: logical_and(i<200,i < g3.size()),lambda i: glist6.append(get_ratio_and_norm(g3[i])))
@@ -253,7 +253,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     h2 = loop(qp_nerm_string_list,lambda i: logical_and(i < 50, i < qp_nerm_string_list.size()),lambda i: hlist2.extend(user_price.nerm_price_list_map_30.get(qp_nerm_string_list[i]).price_list))
     h3 = loop(qp_nerm_string_list,lambda i: logical_and(i < 50, i < qp_nerm_string_list.size()),lambda i: hlist3.extend(user_price.nerm_price_list_map_90.get(qp_nerm_string_list[i]).price_list))
     h1,h2,h3 = h1[:200],h2[:200],h3[:200]
-    hlist4,hlist5,hlist6,hlist7,hlist8,hlist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    hlist4,hlist5,hlist6,hlist7,hlist8,hlist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     h4 = loop(h1,lambda i: logical_and(i<200,i < h1.size()),lambda i: hlist4.append(get_ratio_and_norm(h1[i])))
     h5 = loop(h2,lambda i: logical_and(i<200,i < h2.size()),lambda i: hlist5.append(get_ratio_and_norm(h2[i])))
     h6 = loop(h3,lambda i: logical_and(i<200,i < h3.size()),lambda i: hlist6.append(get_ratio_and_norm(h3[i])))
@@ -287,7 +287,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     i3 = loop(qp_nerp_string_list,lambda i: logical_and(i < 50, i < qp_nerp_string_list.size()),
                      lambda i: ilist3.extend(user_price.nerm_price_list_map_90.get(qp_nerp_string_list[i]).price_list))
     i1,i2,i3 = i1[:200],i2[:200],i3[:200]
-    ilist4,ilist5,ilist6,ilist7,ilist8,ilist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    ilist4,ilist5,ilist6,ilist7,ilist8,ilist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     i4 = loop(i1,lambda i: logical_and(i<200,i < i1.size()),lambda i: ilist4.append(get_ratio_and_norm(i1[i])))
     i5 = loop(i2,lambda i: logical_and(i<200,i < i2.size()),lambda i: ilist5.append(get_ratio_and_norm(i2[i])))
     i6 = loop(i3,lambda i: logical_and(i<200,i < i3.size()),lambda i: ilist6.append(get_ratio_and_norm(i3[i])))
@@ -317,7 +317,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     j2 = user_price.qpcat1_price_list_map_30.get(qp_cat1_uint32).price_list
     j3 = user_price.qpcat1_price_list_map_90.get(qp_cat1_uint32).price_list
     j1,j2,j3 = j1[:50],j2[:50],j3[:50]
-    jlist4, jlist5, jlist6, jlist7, jlist8, jlist9 = F32List.variable(50), F32List.variable(50), F32List.variable(50), I32List.variable(50), I32List.variable(50), I32List.variable(50)
+    jlist4, jlist5, jlist6, jlist7, jlist8, jlist9 = F32List.variable(), F32List.variable(), F32List.variable(), I32List.variable(), I32List.variable(), I32List.variable()
     j4 = loop(j1,lambda i: logical_and(i < 50, i < j1.size()),lambda i: jlist4.append(get_ratio_and_norm(j1[i])))
     j5 = loop(j2,lambda i: logical_and(i < 50, i < j2.size()),lambda i: jlist5.append(get_ratio_and_norm(j2[i])))
     j6 = loop(j3,lambda i: logical_and(i < 50, i < j3.size()),lambda i: jlist6.append(get_ratio_and_norm(j3[i])))
@@ -347,7 +347,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     k2 = user_price.qpcat2_price_list_map_30.get(qp_cat2_uint32).price_list
     k3 = user_price.qpcat2_price_list_map_90.get(qp_cat2_uint32).price_list
     k1,k2,k3 = k1[:50],k2[:50],k3[:50]
-    klist4, klist5, klist6, klist7, klist8, klist9 = F32List.variable(50), F32List.variable(50), F32List.variable(50), I32List.variable(50), I32List.variable(50), I32List.variable(50)
+    klist4, klist5, klist6, klist7, klist8, klist9 = F32List.variable(), F32List.variable(), F32List.variable(), I32List.variable(), I32List.variable(), I32List.variable()
     k4 = loop(k1,lambda i: logical_and(i < 50, i < k1.size()),lambda i: klist4.append(get_ratio_and_norm(k1[i])))
     k5 = loop(k2,lambda i: logical_and(i < 50, i < k2.size()),lambda i: klist5.append(get_ratio_and_norm(k2[i])))
     k6 = loop(k3,lambda i: logical_and(i < 50, i < k3.size()),lambda i: klist6.append(get_ratio_and_norm(k3[i])))
@@ -381,7 +381,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     l3 = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),
                      lambda i: llist3.extend(user_price.qpcat3_price_list_map_90.get(qp_cat3_uint32_list[i]).price_list))
     l1,l2,l3 = l1[:200],l2[:200],l3[:200]
-    llist4,llist5,llist6,llist7,llist8,llist9=F32List.variable(200), F32List.variable(200), F32List.variable(200),I32List.variable(200), I32List.variable(200), I32List.variable(200)
+    llist4,llist5,llist6,llist7,llist8,llist9=F32List.variable(), F32List.variable(), F32List.variable(),I32List.variable(), I32List.variable(), I32List.variable()
     l4 = loop(l1,lambda i: logical_and(i<200,i < l1.size()),lambda i: llist4.append(get_ratio_and_norm(l1[i])))
     l5 = loop(l2,lambda i: logical_and(i<200,i < l2.size()),lambda i: llist5.append(get_ratio_and_norm(l2[i])))
     l6 = loop(l3,lambda i: logical_and(i<200,i < l3.size()),lambda i: llist6.append(get_ratio_and_norm(l3[i])))
@@ -411,7 +411,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     m2 = user_price.qfcat2_price_list_map_30.get(qf_cat2_uint32).price_list
     m3 = user_price.qfcat2_price_list_map_90.get(qf_cat2_uint32).price_list
     m1,m2,m3 = l1[:50],l2[:50],l3[:50]
-    mlist4, mlist5, mlist6, mlist7, mlist8, mlist9 = F32List.variable(50), F32List.variable(50), F32List.variable(50), I32List.variable(50), I32List.variable(50), I32List.variable(50)
+    mlist4, mlist5, mlist6, mlist7, mlist8, mlist9 = F32List.variable(), F32List.variable(), F32List.variable(), I32List.variable(), I32List.variable(), I32List.variable()
     m4 = loop(m1,lambda i: logical_and(i < 50, i < m1.size()),lambda i: mlist4.append(get_ratio_and_norm(m1[i])))
     m5 = loop(m2,lambda i: logical_and(i < 50, i < m2.size()),lambda i: mlist5.append(get_ratio_and_norm(m2[i])))
     m6 = loop(m3,lambda i: logical_and(i < 50, i < m3.size()),lambda i: mlist6.append(get_ratio_and_norm(m3[i])))
@@ -441,7 +441,7 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     n2 = user_price.qfcat3_price_list_map_30.get(qf_cat3_uint32).price_list
     n3 = user_price.qfcat3_price_list_map_90.get(qf_cat3_uint32).price_list
     n1,n2,n3 = n1[:50],n2[:50],n3[:50]
-    nlist4, nlist5, nlist6, nlist7, nlist8, nlist9 = F32List.variable(50), F32List.variable(50), F32List.variable(50), I32List.variable(50), I32List.variable(50), I32List.variable(50)
+    nlist4, nlist5, nlist6, nlist7, nlist8, nlist9 = F32List.variable(), F32List.variable(), F32List.variable(), I32List.variable(), I32List.variable(), I32List.variable()
     n4 = loop(n1,lambda i: logical_and(i < 50, i < n1.size()),lambda i: nlist4.append(get_ratio_and_norm(n1[i])))
     n5 = loop(n2,lambda i: logical_and(i < 50, i < n2.size()),lambda i: nlist5.append(get_ratio_and_norm(n2[i])))
     n6 = loop(n3,lambda i: logical_and(i < 50, i < n3.size()),lambda i: nlist6.append(get_ratio_and_norm(n3[i])))
