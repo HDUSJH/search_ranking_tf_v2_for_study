@@ -63,7 +63,7 @@ def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     return fe
 
 if __name__ == '__main__':
-    task_name = 'mtl_price_fepie_hub_v1'
+    task_name = 'mtl_price_fepie'
     GenerateAgent(
         fe_nodes=[mtl_price_fepie_v1(fe_name=task_name)],
         idl_base="./idls",
