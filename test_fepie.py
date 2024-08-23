@@ -30,7 +30,7 @@ msg2.feed(
 msg3.feed(
     {
         "query_seq_id_lst": [101,102],
-        "cat1": 101,
+        "query_proc_intent": {'cate1':101},
         "query_seg_lst": ["da","li"]
 
     }
@@ -40,13 +40,17 @@ msg3.feed(
 
 
 a = msg1.query_cat1_price_14
-# qp_cat1_uint32 = qp.query_proc_intent.cate1
+qp_cat1_uint32 = msg3.query_proc_intent.cate1
 
-# # 编号数字看pb定义
-# float_2 = query_price.query_cat1_price_14.get(qp_cat1_uint32)
+float_2 = a.get(qp_cat1_uint32)
 
 fe = FeatureExtract(fe_name="fe")
 fe.save('a',a)
+fe.save('b',qp_cat1_uint32)
+fe.save("c",float_2)
+
+
+
 
 
 
