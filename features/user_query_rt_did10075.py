@@ -91,52 +91,52 @@ def create_user_query_rt(user_query_rt_v2: UserQueryInfoV2Schema, qp: QueryProce
 
     query_seq_fea = {
         # 1、query词序列
-        "10075_sparse_seq_same_mainwords_cate3_click_seq_48h_query": sparse_seq(same_mainwords_cate3_click_seq_48h_query[:50], 301, fixed_length=50),
-        "10075_sparse_seq_same_mainwords_cate3_addcart_seq_48h_query": sparse_seq(same_mainwords_cate3_addcart_seq_48h_query[:50], 302, fixed_length=50),
-        "10075_sparse_seq_same_mainwords_cate3_exposure_seq_48h_query": sparse_seq(same_mainwords_cate3_exposure_seq_48h_query[:50], 303, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_click_seq_48h_query": sparse_seq(same_mainwords_cate3_click_seq_48h_query[:50], 301, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_addcart_seq_48h_query": sparse_seq(same_mainwords_cate3_addcart_seq_48h_query[:50], 302, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_exposure_seq_48h_query": sparse_seq(same_mainwords_cate3_exposure_seq_48h_query[:50], 303, fixed_length=50),
 
-        "10075_sparse_seq_same_cat3_click_seq_48h_query": sparse_seq(same_cat3_click_seq_48h_query[:50], 304, fixed_length=50),
-        "10075_sparse_seq_same_cat3_addcart_seq_48h_query": sparse_seq(same_cat3_addcart_seq_48h_query[:50], 305, fixed_length=50),
-        "10075_sparse_seq_same_cat3_exposure_seq_48h_query": sparse_seq(same_cat3_exposure_seq_48h_query[:50], 306, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_click_seq_48h_query": sparse_seq(same_cat3_click_seq_48h_query[:50], 304, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_addcart_seq_48h_query": sparse_seq(same_cat3_addcart_seq_48h_query[:50], 305, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_exposure_seq_48h_query": sparse_seq(same_cat3_exposure_seq_48h_query[:50], 306, fixed_length=50),
 
-        "10075_sparse_seq_same_mainword_click_seq_48h_query": sparse_seq(same_mainword_click_seq_48h_query[:50], 307, fixed_length=50),
-        "10075_sparse_seq_same_mainword_addcart_seq_48h_query": sparse_seq(same_mainword_addcart_seq_48h_query[:50], 308, fixed_length=50),
-        "10075_sparse_seq_same_mainword_exposure_seq_48h_query": sparse_seq(same_mainword_exposure_seq_48h_query[:50], 309, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_click_seq_48h_query": sparse_seq(same_mainword_click_seq_48h_query[:50], 307, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_addcart_seq_48h_query": sparse_seq(same_mainword_addcart_seq_48h_query[:50], 308, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_exposure_seq_48h_query": sparse_seq(same_mainword_exposure_seq_48h_query[:50], 309, fixed_length=50),
 
         # 2、上述词序列，减去当前query词，可以体现出来用户在当前词变化的“意向”（反过来也一样）
         # 差集序列 - v1
-        "10075_sparse_seq_same_mainwords_cate3_click_seq_48h_query_diff": sparse_seq(same_mainwords_cate3_click_seq_48h_query_diff[:50], 310, fixed_length=50),
-        "10075_sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_diff": sparse_seq(same_mainwords_cate3_addcart_seq_48h_query_diff[:50], 311, fixed_length=50),
-        "10075_sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_diff": sparse_seq(same_mainwords_cate3_exposure_seq_48h_query_diff[:50], 312, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_click_seq_48h_query_diff": sparse_seq(same_mainwords_cate3_click_seq_48h_query_diff[:50], 310, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_diff": sparse_seq(same_mainwords_cate3_addcart_seq_48h_query_diff[:50], 311, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_diff": sparse_seq(same_mainwords_cate3_exposure_seq_48h_query_diff[:50], 312, fixed_length=50),
 
-        "10075_sparse_seq_same_cat3_click_seq_48h_query_diff": sparse_seq(same_cat3_click_seq_48h_query_diff[:50], 313, fixed_length=50),
-        "10075_sparse_seq_same_cat3_addcart_seq_48h_query_diff": sparse_seq(same_cat3_addcart_seq_48h_query_diff[:50], 314, fixed_length=50),
-        "10075_sparse_seq_same_cat3_exposure_seq_48h_query_diff": sparse_seq(same_cat3_exposure_seq_48h_query_diff[:50], 315, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_click_seq_48h_query_diff": sparse_seq(same_cat3_click_seq_48h_query_diff[:50], 313, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_addcart_seq_48h_query_diff": sparse_seq(same_cat3_addcart_seq_48h_query_diff[:50], 314, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_exposure_seq_48h_query_diff": sparse_seq(same_cat3_exposure_seq_48h_query_diff[:50], 315, fixed_length=50),
 
-        "10075_sparse_seq_same_mainword_click_seq_48h_query_diff": sparse_seq(same_mainword_click_seq_48h_query_diff[:50], 316, fixed_length=50),
-        "10075_sparse_seq_same_mainword_addcart_seq_48h_query_diff": sparse_seq(same_mainword_addcart_seq_48h_query_diff[:50], 317, fixed_length=50),
-        "10075_sparse_seq_same_mainword_exposure_seq_48h_query_diff": sparse_seq(same_mainword_exposure_seq_48h_query_diff[:50], 318, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_click_seq_48h_query_diff": sparse_seq(same_mainword_click_seq_48h_query_diff[:50], 316, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_addcart_seq_48h_query_diff": sparse_seq(same_mainword_addcart_seq_48h_query_diff[:50], 317, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_exposure_seq_48h_query_diff": sparse_seq(same_mainword_exposure_seq_48h_query_diff[:50], 318, fixed_length=50),
 
         # 差集序列 - v2
-        "10075_sparse_seq_same_mainwords_cate3_click_seq_48h_query_diff_v2": sparse_seq(same_mainwords_cate3_click_seq_48h_query_diff_v2[:50], 319, fixed_length=50),
-        "10075_sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_diff_v2": sparse_seq(same_mainwords_cate3_addcart_seq_48h_query_diff_v2[:50], 320, fixed_length=50),
-        "10075_sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_diff_v2": sparse_seq(same_mainwords_cate3_exposure_seq_48h_query_diff_v2[:50], 321, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_click_seq_48h_query_diff_v2": sparse_seq(same_mainwords_cate3_click_seq_48h_query_diff_v2[:50], 319, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_diff_v2": sparse_seq(same_mainwords_cate3_addcart_seq_48h_query_diff_v2[:50], 320, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_diff_v2": sparse_seq(same_mainwords_cate3_exposure_seq_48h_query_diff_v2[:50], 321, fixed_length=50),
 
-        "10075_sparse_seq_same_cat3_click_seq_48h_query_diff_v2": sparse_seq(same_cat3_click_seq_48h_query_diff_v2[:50], 322, fixed_length=50),
-        "10075_sparse_seq_same_cat3_addcart_seq_48h_query_diff_v2": sparse_seq(same_cat3_addcart_seq_48h_query_diff_v2[:50], 323, fixed_length=50),
-        "10075_sparse_seq_same_cat3_exposure_seq_48h_query_diff_v2": sparse_seq(same_cat3_exposure_seq_48h_query_diff_v2[:50], 324, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_click_seq_48h_query_diff_v2": sparse_seq(same_cat3_click_seq_48h_query_diff_v2[:50], 322, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_addcart_seq_48h_query_diff_v2": sparse_seq(same_cat3_addcart_seq_48h_query_diff_v2[:50], 323, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_cat3_exposure_seq_48h_query_diff_v2": sparse_seq(same_cat3_exposure_seq_48h_query_diff_v2[:50], 324, fixed_length=50),
 
-        "10075_sparse_seq_same_mainword_click_seq_48h_query_diff_v2": sparse_seq(same_mainword_click_seq_48h_query_diff_v2[:50], 325, fixed_length=50),
-        "10075_sparse_seq_same_mainword_addcart_seq_48h_query_diff_v2": sparse_seq(same_mainword_addcart_seq_48h_query_diff_v2[:50], 326, fixed_length=50),
-        "10075_sparse_seq_same_mainword_exposure_seq_48h_query_diff_v2": sparse_seq(same_mainword_exposure_seq_48h_query_diff_v2[:50], 327, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_click_seq_48h_query_diff_v2": sparse_seq(same_mainword_click_seq_48h_query_diff_v2[:50], 325, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_addcart_seq_48h_query_diff_v2": sparse_seq(same_mainword_addcart_seq_48h_query_diff_v2[:50], 326, fixed_length=50),
+        "uqrt_10075_sparse_seq_same_mainword_exposure_seq_48h_query_diff_v2": sparse_seq(same_mainword_exposure_seq_48h_query_diff_v2[:50], 327, fixed_length=50),
 
         # 4、process_query-query、processed_query的分词特征
-        "10075_sparse_process_query_sub_query": sparse(process_query_sub_query, col_id=328),
-        "10075_sparse_seq_process_query_seg_list": sparse_seq(qp_words_add_process_query[:50], 329, fixed_length=50),
+        "uqrt_10075_sparse_process_query_sub_query": sparse(process_query_sub_query, col_id=328),
+        "uqrt_10075_sparse_seq_process_query_seg_list": sparse_seq(qp_words_add_process_query[:50], 329, fixed_length=50),
 
         # 7、process_query的bigram（N=2）、trigram(N=3)
-        "10075_sparse_seq_process_query_bigram": sparse_seq(process_query_bigram[:50], 330, fixed_length=50),
-        "10075_sparse_seq_process_query_trigram": sparse_seq(process_query_trigram[:50], 331, fixed_length=50),
+        "uqrt_10075_sparse_seq_process_query_bigram": sparse_seq(process_query_bigram[:50], 330, fixed_length=50),
+        "uqrt_10075_sparse_seq_process_query_trigram": sparse_seq(process_query_trigram[:50], 331, fixed_length=50),
     }
 
 

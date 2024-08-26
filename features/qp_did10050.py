@@ -8,28 +8,28 @@ def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
     fe.save_by_dict(
         {
             # 搜索词
-            "10050_sparse_query": sparse(qp.query, col_id=101),
+            "qp_10050_sparse_query": sparse(qp.query, col_id=101),
             # 搜索词文本分词列表
-            "10050_sparse_seq_query_seg_lst": sparse_seq(qp.query_seg_lst[:50], 102, fixed_length=50),
+            "qp_10050_sparse_seq_query_seg_lst": sparse_seq(qp.query_seg_lst[:50], 102, fixed_length=50),
             # 搜索词意图-主产品意图
-            "10050_sparse_seq_main_prod": sparse_seq(qp.query_proc_intent.main_prod[:50], 103, fixed_length=50),
+            "qp_10050_sparse_seq_main_prod": sparse_seq(qp.query_proc_intent.main_prod[:50], 103, fixed_length=50),
             # 搜索词意图-品牌
-            "10050_sparse_seq_brandsn": sparse_seq(qp.query_proc_intent.brandsn[:50], col_id=104, fixed_length=50),
-            "10050_sparse_cate1": sparse(qp.query_proc_intent.cate1, col_id=105),
-            "10050_sparse_cate2": sparse(qp.query_proc_intent.cate2, col_id=106),
-            "10050_sparse_seq_cate3": sparse_seq(qp.query_proc_intent.cate3[:50], col_id=107, fixed_length=50),
+            "qp_10050_sparse_seq_brandsn": sparse_seq(qp.query_proc_intent.brandsn[:50], col_id=104, fixed_length=50),
+            "qp_10050_sparse_cate1": sparse(qp.query_proc_intent.cate1, col_id=105),
+            "qp_10050_sparse_cate2": sparse(qp.query_proc_intent.cate2, col_id=106),
+            "qp_10050_sparse_seq_cate3": sparse_seq(qp.query_proc_intent.cate3[:50], col_id=107, fixed_length=50),
             # 搜索词意图-属性词列表
-            "10050_sparse_seq_prop_lst": sparse_seq(qp.query_proc_intent.prop_lst[:50], col_id=108,fixed_length=50),
+            "qp_10050_sparse_seq_prop_lst": sparse_seq(qp.query_proc_intent.prop_lst[:50], col_id=108,fixed_length=50),
             # qp理解结果-适用人群
-            "10050_sparse_seq_crowd": sparse_seq(qp.query_process_result.crowd[:50], col_id=109, fixed_length=50),
+            "qp_10050_sparse_seq_crowd": sparse_seq(qp.query_process_result.crowd[:50], col_id=109, fixed_length=50),
             # qp理解结果-适用性别
-            "10050_sparse_seq_gender": sparse_seq(qp.query_process_result.gender[:50], col_id=110, fixed_length=50),
+            "qp_10050_sparse_seq_gender": sparse_seq(qp.query_process_result.gender[:50], col_id=110, fixed_length=50),
             # query 统计数据-热门 goodsid 列表
-            "10050_sparse_seq_hot_goods": sparse_seq(qp.query_proc_stat.hot_goodsid_lst[:50], col_id=111, fixed_length=50),
+            "qp_10050_sparse_seq_hot_goods": sparse_seq(qp.query_proc_stat.hot_goodsid_lst[:50], col_id=111, fixed_length=50),
             # query 统计数据-热门三级品类列表
-            "10050_sparse_seq_hot_cate3": sparse_seq(qp.query_proc_stat.hot_cate3_lst[:50], col_id=112, fixed_length=50),
+            "qp_10050_sparse_seq_hot_cate3": sparse_seq(qp.query_proc_stat.hot_cate3_lst[:50], col_id=112, fixed_length=50),
             # query 统计数据-热门品牌列表
-            "10050_sparse_seq_hot_brandsn": sparse_seq(qp.query_proc_stat.hot_brandsn_lst[:50], col_id=113, fixed_length=50),
+            "qp_10050_sparse_seq_hot_brandsn": sparse_seq(qp.query_proc_stat.hot_brandsn_lst[:50], col_id=113, fixed_length=50),
 
         }
     )
