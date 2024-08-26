@@ -19,6 +19,7 @@ from features.user_did10060 import create_user_feautres,create_user_feautres_v2
 from features.user_rt_did10063 import create_user_rt_feature
 from features.context_did10049 import create_context_features
 from features.user_query_rt_did10075 import create_user_query_rt
+from features.user_rt_price import create_user_rt_price
 # 特征交叉处理
 from features.qf_cross_user import qf_cross_user,qf_cross_user_v2,qf_cross_user_rt
 from features.user_cross_qp_cross_qf import create_u_qp_qf
@@ -54,6 +55,7 @@ def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     user_query_rt_v2 = UserQueryInfoV2Schema.entity_of(level=0, did=10075)
     create_user_query_rt(user_query_rt_v2, qp, context, fe)
     # user_query_rt_v2 的 col_id 在301-331
+    create_user_rt_price(user, user_v2, user_rt, context, fe)
     # 新建特征处理
     query_avg_price = QueryAvgPriceSchema.entity_of(level=0, did=10193)
     query_price = QueryPriceSchema.entity_of(level=0, did=10187)

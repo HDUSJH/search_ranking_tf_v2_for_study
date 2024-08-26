@@ -106,14 +106,14 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             res = truncate(tmp,0.1,3)
             return res
     def get_ratio_and_norm_user(input):
-        if input < 0.1:
+        if input < 0.01:
             return 0.0
         else:
             tmp = input/109.77
             res = truncate(tmp,0.09,6)
             return res
 
-    alist1,alist2,alist3,alist4,alist5,alist6,alist7,alist8,alist9 = (F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50), F32List.variable(size=50),I32List.variable(size=50), I32List.variable(size=50), I32List.variable(size=50))
+    alist1,alist2,alist3,alist4,alist5,alist6,alist7,alist8,alist9 = F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50), F32List.variable(size=50),I32List.variable(size=50), I32List.variable(size=50), I32List.variable(size=50)
     alist1_=alist1.extend(user_price.price_list_14)
     alist2_=alist2.extend(user_price.price_list_14)
     alist3_=alist3.extend(user_price.price_list_14)
@@ -161,20 +161,20 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     qf_brand_uint32 = feedback.v3_max_score_brandsn
     #
 
-    blist1, blist2, blist3, blist4, blist5, blist6, blist7, blist8, blist9 = F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200), \
-    F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    blist1, blist2, blist3, blist4, blist5, blist6, blist7, blist8, blist9 = F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100), \
+    F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     blist1_ = loop(qp_brandsn_uint64_list,lambda i: logical_and(i < 50, i < qp_brandsn_uint64_list.size()),lambda i: blist1.extend(user_price.brandid_price_list_map_14.get(qp_brandsn_uint64_list[i]).price_list))
     blist2_ = loop(qp_brandsn_uint64_list,lambda i: logical_and(i < 50, i < qp_brandsn_uint64_list.size()),lambda i: blist2.extend(user_price.brandid_price_list_map_30.get(qp_brandsn_uint64_list[i]).price_list))
     blist3_ = loop(qp_brandsn_uint64_list,lambda i: logical_and(i < 50, i < qp_brandsn_uint64_list.size()),lambda i: blist3.extend(user_price.brandid_price_list_map_90.get(qp_brandsn_uint64_list[i]).price_list))
-    b1=blist1_.padding(F32.constant(0.0),200)
-    b2=blist2_.padding(F32.constant(0.0),200)
-    b3=blist3_.padding(F32.constant(0.0),200)
-    b4 = loop(b1,lambda i: logical_and(i<200,i < b1.size()),lambda i: blist4.append(get_ratio_and_norm(b1[i])))
-    b5 = loop(b2,lambda i: logical_and(i<200,i < b2.size()),lambda i: blist5.append(get_ratio_and_norm(b2[i])))
-    b6 = loop(b3,lambda i: logical_and(i<200,i < b3.size()),lambda i: blist6.append(get_ratio_and_norm(b3[i])))
-    b7 = loop(b1,lambda i: logical_and(i<200,i < b1.size()),lambda i: blist7.append(segment(b1[i],brand_price_14_bucket,start=-1)))
-    b8 = loop(b2,lambda i: logical_and(i<200,i < b2.size()),lambda i: blist8.append(segment(b2[i],brand_price_30_bucket,start=-1)))
-    b9 = loop(b3,lambda i: logical_and(i<200,i < b3.size()),lambda i: blist9.append(segment(b3[i],brand_price_90_bucket,start=-1)))
+    b1=blist1_.padding(F32.constant(0.0),100)
+    b2=blist2_.padding(F32.constant(0.0),100)
+    b3=blist3_.padding(F32.constant(0.0),100)
+    b4 = loop(b1,lambda i: logical_and(i<100,i < b1.size()),lambda i: blist4.append(get_ratio_and_norm(b1[i])))
+    b5 = loop(b2,lambda i: logical_and(i<100,i < b2.size()),lambda i: blist5.append(get_ratio_and_norm(b2[i])))
+    b6 = loop(b3,lambda i: logical_and(i<100,i < b3.size()),lambda i: blist6.append(get_ratio_and_norm(b3[i])))
+    b7 = loop(b1,lambda i: logical_and(i<100,i < b1.size()),lambda i: blist7.append(segment(b1[i],brand_price_14_bucket,start=-1)))
+    b8 = loop(b2,lambda i: logical_and(i<100,i < b2.size()),lambda i: blist8.append(segment(b2[i],brand_price_30_bucket,start=-1)))
+    b9 = loop(b3,lambda i: logical_and(i<100,i < b3.size()),lambda i: blist9.append(segment(b3[i],brand_price_90_bucket,start=-1)))
     b10 = max_value(b1,-1.0)
     b11 = max_value(b2,-1.0)
     b12 = max_value(b3,-1.0)
@@ -194,20 +194,20 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     b26 = segment(b17,brand_price_30_bucket,start=-1)
     b27 = segment(b18,brand_price_90_bucket,start=-1)
     #
-    clist1, clist2, clist3, clist4, clist5, clist6, clist7, clist8, clist9 = F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200), \
-        F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    clist1, clist2, clist3, clist4, clist5, clist6, clist7, clist8, clist9 = F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100), \
+        F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     clist1_ = loop(qp_prop_string_list,lambda i: logical_and(i < 50, i < qp_prop_string_list.size()),lambda i: clist1.extend(user_price.prop_price_list_map_14.get(qp_prop_string_list[i]).price_list))
     clist2_ = loop(qp_prop_string_list,lambda i: logical_and(i < 50, i < qp_prop_string_list.size()),lambda i: clist2.extend(user_price.prop_price_list_map_30.get(qp_prop_string_list[i]).price_list))
     clist3_ = loop(qp_prop_string_list,lambda i: logical_and(i < 50, i < qp_prop_string_list.size()),lambda i: clist3.extend(user_price.prop_price_list_map_90.get(qp_prop_string_list[i]).price_list))
-    c1 = clist1_.padding(F32.constant(0.0), 200)
-    c2 = clist2_.padding(F32.constant(0.0), 200)
-    c3 = clist3_.padding(F32.constant(0.0), 200)
-    c4 = loop(c1,lambda i: logical_and(i<200,i < c1.size()),lambda i: clist4.append(get_ratio_and_norm(c1[i])))
-    c5 = loop(c2,lambda i: logical_and(i<200,i < c2.size()),lambda i: clist5.append(get_ratio_and_norm(c2[i])))
-    c6 = loop(c3,lambda i: logical_and(i<200,i < c3.size()),lambda i: clist6.append(get_ratio_and_norm(c3[i])))
-    c7 = loop(c1,lambda i: logical_and(i<200,i < c1.size()),lambda i: clist7.append(segment(c1[i],prop_price_14_bucket,start=-1)))
-    c8 = loop(c2,lambda i: logical_and(i<200,i < c2.size()),lambda i: clist8.append(segment(c2[i],prop_price_30_bucket,start=-1)))
-    c9 = loop(c3,lambda i: logical_and(i<200,i < c3.size()),lambda i: clist9.append(segment(c3[i],prop_price_90_bucket,start=-1)))
+    c1 = clist1_.padding(F32.constant(0.0), 100)
+    c2 = clist2_.padding(F32.constant(0.0), 100)
+    c3 = clist3_.padding(F32.constant(0.0), 100)
+    c4 = loop(c1,lambda i: logical_and(i<100,i < c1.size()),lambda i: clist4.append(get_ratio_and_norm(c1[i])))
+    c5 = loop(c2,lambda i: logical_and(i<100,i < c2.size()),lambda i: clist5.append(get_ratio_and_norm(c2[i])))
+    c6 = loop(c3,lambda i: logical_and(i<100,i < c3.size()),lambda i: clist6.append(get_ratio_and_norm(c3[i])))
+    c7 = loop(c1,lambda i: logical_and(i<100,i < c1.size()),lambda i: clist7.append(segment(c1[i],prop_price_14_bucket,start=-1)))
+    c8 = loop(c2,lambda i: logical_and(i<100,i < c2.size()),lambda i: clist8.append(segment(c2[i],prop_price_30_bucket,start=-1)))
+    c9 = loop(c3,lambda i: logical_and(i<100,i < c3.size()),lambda i: clist9.append(segment(c3[i],prop_price_90_bucket,start=-1)))
     c10 = max_value(c1,-1.0)
     c11 = max_value(c2,-1.0)
     c12 = max_value(c3,-1.0)
@@ -227,19 +227,19 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     c26 = segment(c17,prop_price_30_bucket,start=-1)
     c27 = segment(c18,prop_price_90_bucket,start=-1)
     #
-    dlist1,dlist2,dlist3,dlist4,dlist5,dlist6,dlist7,dlist8,dlist9=F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    dlist1,dlist2,dlist3,dlist4,dlist5,dlist6,dlist7,dlist8,dlist9=F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     dlist1_ = loop(qp_seg_string_list,lambda i: logical_and(i < 50, i < qp_seg_string_list.size()),lambda i: dlist1.extend(user_price.seg_price_list_map_14.get(qp_seg_string_list[i]).price_list))
     dlist2_ = loop(qp_seg_string_list,lambda i: logical_and(i < 50, i < qp_seg_string_list.size()),lambda i: dlist2.extend(user_price.seg_price_list_map_30.get(qp_seg_string_list[i]).price_list))
     dlist3_ = loop(qp_seg_string_list,lambda i: logical_and(i < 50, i < qp_seg_string_list.size()),lambda i: dlist3.extend(user_price.seg_price_list_map_90.get(qp_seg_string_list[i]).price_list))
-    d1 = dlist1_.padding(F32.constant(0.0), 200)
-    d2 = dlist2_.padding(F32.constant(0.0), 200)
-    d3 = dlist3_.padding(F32.constant(0.0), 200)
-    d4 = loop(d1,lambda i: logical_and(i<200,i < d1.size()),lambda i: dlist4.append(get_ratio_and_norm(d1[i])))
-    d5 = loop(d2,lambda i: logical_and(i<200,i < d2.size()),lambda i: dlist5.append(get_ratio_and_norm(d2[i])))
-    d6 = loop(d3,lambda i: logical_and(i<200,i < d3.size()),lambda i: dlist6.append(get_ratio_and_norm(d3[i])))
-    d7 = loop(d1,lambda i: logical_and(i<200,i < d1.size()),lambda i: dlist7.append(segment(d1[i],seg_price_14_bucket,start=-1)))
-    d8 = loop(d2,lambda i: logical_and(i<200,i < d2.size()),lambda i: dlist8.append(segment(d2[i],seg_price_30_bucket,start=-1)))
-    d9 = loop(d3,lambda i: logical_and(i<200,i < d3.size()),lambda i: dlist9.append(segment(d3[i],seg_price_90_bucket,start=-1)))
+    d1 = dlist1_.padding(F32.constant(0.0), 100)
+    d2 = dlist2_.padding(F32.constant(0.0), 100)
+    d3 = dlist3_.padding(F32.constant(0.0), 100)
+    d4 = loop(d1,lambda i: logical_and(i<100,i < d1.size()),lambda i: dlist4.append(get_ratio_and_norm(d1[i])))
+    d5 = loop(d2,lambda i: logical_and(i<100,i < d2.size()),lambda i: dlist5.append(get_ratio_and_norm(d2[i])))
+    d6 = loop(d3,lambda i: logical_and(i<100,i < d3.size()),lambda i: dlist6.append(get_ratio_and_norm(d3[i])))
+    d7 = loop(d1,lambda i: logical_and(i<100,i < d1.size()),lambda i: dlist7.append(segment(d1[i],seg_price_14_bucket,start=-1)))
+    d8 = loop(d2,lambda i: logical_and(i<100,i < d2.size()),lambda i: dlist8.append(segment(d2[i],seg_price_30_bucket,start=-1)))
+    d9 = loop(d3,lambda i: logical_and(i<100,i < d3.size()),lambda i: dlist9.append(segment(d3[i],seg_price_90_bucket,start=-1)))
     d10 = max_value(d1,-1.0)
     d11 = max_value(d2,-1.0)
     d12 = max_value(d3,-1.0)
@@ -259,19 +259,19 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     d26 = segment(d17,seg_price_30_bucket,start=-1)
     d27 = segment(d18,seg_price_90_bucket,start=-1)
     #
-    elist1,elist2,elist3,elist4,elist5,elist6,elist7,elist8,elist9=F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    elist1,elist2,elist3,elist4,elist5,elist6,elist7,elist8,elist9=F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     elist1_ = loop(qp_main_string_list,lambda i: logical_and(i < 50, i < qp_main_string_list.size()),lambda i: elist1.extend(user_price.main_price_list_map_14.get(qp_main_string_list[i]).price_list))
     elist2_ = loop(qp_main_string_list,lambda i: logical_and(i < 50, i < qp_main_string_list.size()),lambda i: elist2.extend(user_price.main_price_list_map_30.get(qp_main_string_list[i]).price_list))
     elist3_ = loop(qp_main_string_list,lambda i: logical_and(i < 50, i < qp_main_string_list.size()),lambda i: elist3.extend(user_price.main_price_list_map_90.get(qp_main_string_list[i]).price_list))
-    e1 = elist1_.padding(F32.constant(0.0), 200)
-    e2 = elist2_.padding(F32.constant(0.0), 200)
-    e3 = elist3_.padding(F32.constant(0.0), 200)
-    e4 = loop(e1,lambda i: logical_and(i<200,i < e1.size()),lambda i: elist4.append(get_ratio_and_norm(e1[i])))
-    e5 = loop(e2,lambda i: logical_and(i<200,i < e2.size()),lambda i: elist5.append(get_ratio_and_norm(e2[i])))
-    e6 = loop(e3,lambda i: logical_and(i<200,i < e3.size()),lambda i: elist6.append(get_ratio_and_norm(e3[i])))
-    e7 = loop(e1,lambda i: logical_and(i<200,i < e1.size()),lambda i: elist7.append(segment(e1[i],main_price_14_bucket,start=-1)))
-    e8 = loop(e2,lambda i: logical_and(i<200,i < e2.size()),lambda i: elist8.append(segment(e2[i],main_price_30_bucket,start=-1)))
-    e9 = loop(e3,lambda i: logical_and(i<200,i < e3.size()),lambda i: elist9.append(segment(e3[i],main_price_90_bucket,start=-1)))
+    e1 = elist1_.padding(F32.constant(0.0), 100)
+    e2 = elist2_.padding(F32.constant(0.0), 100)
+    e3 = elist3_.padding(F32.constant(0.0), 100)
+    e4 = loop(e1,lambda i: logical_and(i<100,i < e1.size()),lambda i: elist4.append(get_ratio_and_norm(e1[i])))
+    e5 = loop(e2,lambda i: logical_and(i<100,i < e2.size()),lambda i: elist5.append(get_ratio_and_norm(e2[i])))
+    e6 = loop(e3,lambda i: logical_and(i<100,i < e3.size()),lambda i: elist6.append(get_ratio_and_norm(e3[i])))
+    e7 = loop(e1,lambda i: logical_and(i<100,i < e1.size()),lambda i: elist7.append(segment(e1[i],main_price_14_bucket,start=-1)))
+    e8 = loop(e2,lambda i: logical_and(i<100,i < e2.size()),lambda i: elist8.append(segment(e2[i],main_price_30_bucket,start=-1)))
+    e9 = loop(e3,lambda i: logical_and(i<100,i < e3.size()),lambda i: elist9.append(segment(e3[i],main_price_90_bucket,start=-1)))
     e10 = max_value(e1,-1.0)
     e11 = max_value(e2,-1.0)
     e12 = max_value(e3,-1.0)
@@ -291,19 +291,19 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     e26 = segment(e17,main_price_30_bucket,start=-1)
     e27 = segment(e18,main_price_90_bucket,start=-1)
     #
-    flist1,flist2,flist3,flist4,flist5,flist6,flist7,flist8,flist9=F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    flist1,flist2,flist3,flist4,flist5,flist6,flist7,flist8,flist9=F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     flist1_ = loop(qp_ext_string_list,lambda i: logical_and(i < 50, i < qp_ext_string_list.size()),lambda i: flist1.extend(user_price.ext_price_list_map_14.get(qp_ext_string_list[i]).price_list))
     flist2_ = loop(qp_ext_string_list,lambda i: logical_and(i < 50, i < qp_ext_string_list.size()),lambda i: flist2.extend(user_price.ext_price_list_map_30.get(qp_ext_string_list[i]).price_list))
     flist3_ = loop(qp_ext_string_list,lambda i: logical_and(i < 50, i < qp_ext_string_list.size()),lambda i: flist3.extend(user_price.ext_price_list_map_90.get(qp_ext_string_list[i]).price_list))
-    f1 = flist1_.padding(F32.constant(0.0), 200)
-    f2 = flist2_.padding(F32.constant(0.0), 200)
-    f3 = flist3_.padding(F32.constant(0.0), 200)
-    f4 = loop(f1,lambda i: logical_and(i<200,i < f1.size()),lambda i: flist4.append(get_ratio_and_norm(f1[i])))
-    f5 = loop(f2,lambda i: logical_and(i<200,i < f2.size()),lambda i: flist5.append(get_ratio_and_norm(f2[i])))
-    f6 = loop(f3,lambda i: logical_and(i<200,i < f3.size()),lambda i: flist6.append(get_ratio_and_norm(f3[i])))
-    f7 = loop(f1,lambda i: logical_and(i<200,i < f1.size()),lambda i: flist7.append(segment(f1[i],ext_price_14_bucket,start=-1)))
-    f8 = loop(f2,lambda i: logical_and(i<200,i < f2.size()),lambda i: flist8.append(segment(f2[i],ext_price_30_bucket,start=-1)))
-    f9 = loop(f3,lambda i: logical_and(i<200,i < f3.size()),lambda i: flist9.append(segment(f3[i],ext_price_90_bucket,start=-1)))
+    f1 = flist1_.padding(F32.constant(0.0), 100)
+    f2 = flist2_.padding(F32.constant(0.0), 100)
+    f3 = flist3_.padding(F32.constant(0.0), 100)
+    f4 = loop(f1,lambda i: logical_and(i<100,i < f1.size()),lambda i: flist4.append(get_ratio_and_norm(f1[i])))
+    f5 = loop(f2,lambda i: logical_and(i<100,i < f2.size()),lambda i: flist5.append(get_ratio_and_norm(f2[i])))
+    f6 = loop(f3,lambda i: logical_and(i<100,i < f3.size()),lambda i: flist6.append(get_ratio_and_norm(f3[i])))
+    f7 = loop(f1,lambda i: logical_and(i<100,i < f1.size()),lambda i: flist7.append(segment(f1[i],ext_price_14_bucket,start=-1)))
+    f8 = loop(f2,lambda i: logical_and(i<100,i < f2.size()),lambda i: flist8.append(segment(f2[i],ext_price_30_bucket,start=-1)))
+    f9 = loop(f3,lambda i: logical_and(i<100,i < f3.size()),lambda i: flist9.append(segment(f3[i],ext_price_90_bucket,start=-1)))
     f10 = max_value(f1,-1.0)
     f11 = max_value(f2,-1.0)
     f12 = max_value(f3,-1.0)
@@ -323,19 +323,19 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     f26 = segment(f17,ext_price_30_bucket,start=-1)
     f27 = segment(f18,ext_price_90_bucket,start=-1)
     #
-    glist1,glist2,glist3,glist4,glist5,glist6,glist7,glist8,glist9=F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    glist1,glist2,glist3,glist4,glist5,glist6,glist7,glist8,glist9=F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     glist1_ = loop(qp_ner_string_list,lambda i: logical_and(i < 50, i < qp_ner_string_list.size()),lambda i: glist1.extend(user_price.nerw_price_list_map_14.get(qp_ner_string_list[i]).price_list))
     glist2_ = loop(qp_ner_string_list,lambda i: logical_and(i < 50, i < qp_ner_string_list.size()),lambda i: glist2.extend(user_price.nerw_price_list_map_30.get(qp_ner_string_list[i]).price_list))
     glist3_ = loop(qp_ner_string_list,lambda i: logical_and(i < 50, i < qp_ner_string_list.size()),lambda i: glist3.extend(user_price.nerw_price_list_map_90.get(qp_ner_string_list[i]).price_list))
-    g1 = glist1_.padding(F32.constant(0.0), 200)
-    g2 = glist2_.padding(F32.constant(0.0), 200)
-    g3 = glist3_.padding(F32.constant(0.0), 200)
-    g4 = loop(g1,lambda i: logical_and(i<200,i < g1.size()),lambda i: glist4.append(get_ratio_and_norm(g1[i])))
-    g5 = loop(g2,lambda i: logical_and(i<200,i < g2.size()),lambda i: glist5.append(get_ratio_and_norm(g2[i])))
-    g6 = loop(g3,lambda i: logical_and(i<200,i < g3.size()),lambda i: glist6.append(get_ratio_and_norm(g3[i])))
-    g7 = loop(g1,lambda i: logical_and(i<200,i < g1.size()),lambda i: glist7.append(segment(g1[i],nerw_price_14_bucket,start=-1)))
-    g8 = loop(g2,lambda i: logical_and(i<200,i < g2.size()),lambda i: glist8.append(segment(g2[i],nerw_price_30_bucket,start=-1)))
-    g9 = loop(g3,lambda i: logical_and(i<200,i < g3.size()),lambda i: glist9.append(segment(g3[i],nerw_price_90_bucket,start=-1)))
+    g1 = glist1_.padding(F32.constant(0.0), 100)
+    g2 = glist2_.padding(F32.constant(0.0), 100)
+    g3 = glist3_.padding(F32.constant(0.0), 100)
+    g4 = loop(g1,lambda i: logical_and(i<100,i < g1.size()),lambda i: glist4.append(get_ratio_and_norm(g1[i])))
+    g5 = loop(g2,lambda i: logical_and(i<100,i < g2.size()),lambda i: glist5.append(get_ratio_and_norm(g2[i])))
+    g6 = loop(g3,lambda i: logical_and(i<100,i < g3.size()),lambda i: glist6.append(get_ratio_and_norm(g3[i])))
+    g7 = loop(g1,lambda i: logical_and(i<100,i < g1.size()),lambda i: glist7.append(segment(g1[i],nerw_price_14_bucket,start=-1)))
+    g8 = loop(g2,lambda i: logical_and(i<100,i < g2.size()),lambda i: glist8.append(segment(g2[i],nerw_price_30_bucket,start=-1)))
+    g9 = loop(g3,lambda i: logical_and(i<100,i < g3.size()),lambda i: glist9.append(segment(g3[i],nerw_price_90_bucket,start=-1)))
     g10 = max_value(g1,-1.0)
     g11 = max_value(g2,-1.0)
     g12 = max_value(g3,-1.0)
@@ -355,19 +355,19 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     g26 = segment(g17,nerw_price_30_bucket,start=-1)
     g27 = segment(g18,nerw_price_90_bucket,start=-1)
     #
-    hlist1,hlist2,hlist3,hlist4,hlist5,hlist6,hlist7,hlist8,hlist9=F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    hlist1,hlist2,hlist3,hlist4,hlist5,hlist6,hlist7,hlist8,hlist9=F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     hlist1_ = loop(qp_nerm_string_list,lambda i: logical_and(i < 50, i < qp_nerm_string_list.size()),lambda i: hlist1.extend(user_price.nerm_price_list_map_14.get(qp_nerm_string_list[i]).price_list))
     hlist2_ = loop(qp_nerm_string_list,lambda i: logical_and(i < 50, i < qp_nerm_string_list.size()),lambda i: hlist2.extend(user_price.nerm_price_list_map_30.get(qp_nerm_string_list[i]).price_list))
     hlist3_ = loop(qp_nerm_string_list,lambda i: logical_and(i < 50, i < qp_nerm_string_list.size()),lambda i: hlist3.extend(user_price.nerm_price_list_map_90.get(qp_nerm_string_list[i]).price_list))
-    h1 = hlist1_.padding(F32.constant(0.0), 200)
-    h2 = hlist2_.padding(F32.constant(0.0), 200)
-    h3 = hlist3_.padding(F32.constant(0.0), 200)
-    h4 = loop(h1,lambda i: logical_and(i<200,i < h1.size()),lambda i: hlist4.append(get_ratio_and_norm(h1[i])))
-    h5 = loop(h2,lambda i: logical_and(i<200,i < h2.size()),lambda i: hlist5.append(get_ratio_and_norm(h2[i])))
-    h6 = loop(h3,lambda i: logical_and(i<200,i < h3.size()),lambda i: hlist6.append(get_ratio_and_norm(h3[i])))
-    h7 = loop(h1,lambda i: logical_and(i<200,i < h1.size()),lambda i: hlist7.append(segment(h1[i],nerm_price_14_bucket,start=-1)))
-    h8 = loop(h2,lambda i: logical_and(i<200,i < h2.size()),lambda i: hlist8.append(segment(h2[i],nerm_price_30_bucket,start=-1)))
-    h9 = loop(h3,lambda i: logical_and(i<200,i < h3.size()),lambda i: hlist9.append(segment(h3[i],nerm_price_90_bucket,start=-1)))
+    h1 = hlist1_.padding(F32.constant(0.0), 100)
+    h2 = hlist2_.padding(F32.constant(0.0), 100)
+    h3 = hlist3_.padding(F32.constant(0.0), 100)
+    h4 = loop(h1,lambda i: logical_and(i<100,i < h1.size()),lambda i: hlist4.append(get_ratio_and_norm(h1[i])))
+    h5 = loop(h2,lambda i: logical_and(i<100,i < h2.size()),lambda i: hlist5.append(get_ratio_and_norm(h2[i])))
+    h6 = loop(h3,lambda i: logical_and(i<100,i < h3.size()),lambda i: hlist6.append(get_ratio_and_norm(h3[i])))
+    h7 = loop(h1,lambda i: logical_and(i<100,i < h1.size()),lambda i: hlist7.append(segment(h1[i],nerm_price_14_bucket,start=-1)))
+    h8 = loop(h2,lambda i: logical_and(i<100,i < h2.size()),lambda i: hlist8.append(segment(h2[i],nerm_price_30_bucket,start=-1)))
+    h9 = loop(h3,lambda i: logical_and(i<100,i < h3.size()),lambda i: hlist9.append(segment(h3[i],nerm_price_90_bucket,start=-1)))
     h10 = max_value(h1,-1.0)
     h11 = max_value(h2,-1.0)
     h12 = max_value(h3,-1.0)
@@ -387,19 +387,19 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     h26 = segment(h17,nerm_price_30_bucket,start=-1)
     h27 = segment(h18,nerm_price_90_bucket,start=-1)
     #
-    ilist1,ilist2,ilist3,ilist4,ilist5,ilist6,ilist7,ilist8,ilist9=F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    ilist1,ilist2,ilist3,ilist4,ilist5,ilist6,ilist7,ilist8,ilist9=F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     ilist1_ = loop(qp_nerp_string_list,lambda i: logical_and(i < 50, i < qp_nerp_string_list.size()),lambda i: ilist1.extend(user_price.nerm_price_list_map_14.get(qp_nerp_string_list[i]).price_list))
     ilist2_ = loop(qp_nerp_string_list,lambda i: logical_and(i < 50, i < qp_nerp_string_list.size()),lambda i: ilist2.extend(user_price.nerm_price_list_map_30.get(qp_nerp_string_list[i]).price_list))
     ilist3_ = loop(qp_nerp_string_list,lambda i: logical_and(i < 50, i < qp_nerp_string_list.size()),lambda i: ilist3.extend(user_price.nerm_price_list_map_90.get(qp_nerp_string_list[i]).price_list))
-    i1 = ilist1_.padding(F32.constant(0.0), 200)
-    i2 = ilist2_.padding(F32.constant(0.0), 200)
-    i3 = ilist3_.padding(F32.constant(0.0), 200)
-    i4 = loop(i1,lambda i: logical_and(i<200,i < i1.size()),lambda i: ilist4.append(get_ratio_and_norm(i1[i])))
-    i5 = loop(i2,lambda i: logical_and(i<200,i < i2.size()),lambda i: ilist5.append(get_ratio_and_norm(i2[i])))
-    i6 = loop(i3,lambda i: logical_and(i<200,i < i3.size()),lambda i: ilist6.append(get_ratio_and_norm(i3[i])))
-    i7 = loop(i1,lambda i: logical_and(i<200,i < i1.size()),lambda i: ilist7.append(segment(i1[i],nerp_price_14_bucket,start=-1)))
-    i8 = loop(i2,lambda i: logical_and(i<200,i < i2.size()),lambda i: ilist8.append(segment(i2[i],nerp_price_30_bucket,start=-1)))
-    i9 = loop(i3,lambda i: logical_and(i<200,i < i3.size()),lambda i: ilist9.append(segment(i3[i],nerp_price_90_bucket,start=-1)))
+    i1 = ilist1_.padding(F32.constant(0.0), 100)
+    i2 = ilist2_.padding(F32.constant(0.0), 100)
+    i3 = ilist3_.padding(F32.constant(0.0), 100)
+    i4 = loop(i1,lambda i: logical_and(i<100,i < i1.size()),lambda i: ilist4.append(get_ratio_and_norm(i1[i])))
+    i5 = loop(i2,lambda i: logical_and(i<100,i < i2.size()),lambda i: ilist5.append(get_ratio_and_norm(i2[i])))
+    i6 = loop(i3,lambda i: logical_and(i<100,i < i3.size()),lambda i: ilist6.append(get_ratio_and_norm(i3[i])))
+    i7 = loop(i1,lambda i: logical_and(i<100,i < i1.size()),lambda i: ilist7.append(segment(i1[i],nerp_price_14_bucket,start=-1)))
+    i8 = loop(i2,lambda i: logical_and(i<100,i < i2.size()),lambda i: ilist8.append(segment(i2[i],nerp_price_30_bucket,start=-1)))
+    i9 = loop(i3,lambda i: logical_and(i<100,i < i3.size()),lambda i: ilist9.append(segment(i3[i],nerp_price_90_bucket,start=-1)))
     i10 = max_value(i1,-1.0)
     i11 = max_value(i2,-1.0)
     i12 = max_value(i3,-1.0)
@@ -484,19 +484,19 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
     k26 = segment(k17,cat2_price_30_bucket,start=-1)
     k27 = segment(k18,cat2_price_90_bucket,start=-1)
     #
-    llist1,llist2,llist3,llist4,llist5,llist6,llist7,llist8,llist9=F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),F32List.variable(size=200), F32List.variable(size=200), F32List.variable(size=200),I32List.variable(size=200), I32List.variable(size=200), I32List.variable(size=200)
+    llist1,llist2,llist3,llist4,llist5,llist6,llist7,llist8,llist9=F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),F32List.variable(size=100), F32List.variable(size=100), F32List.variable(size=100),I32List.variable(size=100), I32List.variable(size=100), I32List.variable(size=100)
     llist1_ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: llist1.extend(user_price.qpcat3_price_list_map_14.get(qp_cat3_uint32_list[i]).price_list))
     llist2_ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: llist2.extend(user_price.qpcat3_price_list_map_30.get(qp_cat3_uint32_list[i]).price_list))
     llist3_ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: llist3.extend(user_price.qpcat3_price_list_map_90.get(qp_cat3_uint32_list[i]).price_list))
-    l1 = llist1_.padding(F32.constant(0.0), 200)
-    l2 = llist2_.padding(F32.constant(0.0), 200)
-    l3 = llist3_.padding(F32.constant(0.0), 200)
-    l4 = loop(l1,lambda i: logical_and(i<200,i < l1.size()),lambda i: llist4.append(get_ratio_and_norm(l1[i])))
-    l5 = loop(l2,lambda i: logical_and(i<200,i < l2.size()),lambda i: llist5.append(get_ratio_and_norm(l2[i])))
-    l6 = loop(l3,lambda i: logical_and(i<200,i < l3.size()),lambda i: llist6.append(get_ratio_and_norm(l3[i])))
-    l7 = loop(l1,lambda i: logical_and(i<200,i < l1.size()),lambda i: llist7.append(segment(l1[i],cat3_price_14_bucket,start=-1)))
-    l8 = loop(l2,lambda i: logical_and(i<200,i < l2.size()),lambda i: llist8.append(segment(l2[i],cat3_price_30_bucket,start=-1)))
-    l9 = loop(l3,lambda i: logical_and(i<200,i < l3.size()),lambda i: llist9.append(segment(l3[i],cat3_price_90_bucket,start=-1)))
+    l1 = llist1_.padding(F32.constant(0.0), 100)
+    l2 = llist2_.padding(F32.constant(0.0), 100)
+    l3 = llist3_.padding(F32.constant(0.0), 100)
+    l4 = loop(l1,lambda i: logical_and(i<100,i < l1.size()),lambda i: llist4.append(get_ratio_and_norm(l1[i])))
+    l5 = loop(l2,lambda i: logical_and(i<100,i < l2.size()),lambda i: llist5.append(get_ratio_and_norm(l2[i])))
+    l6 = loop(l3,lambda i: logical_and(i<100,i < l3.size()),lambda i: llist6.append(get_ratio_and_norm(l3[i])))
+    l7 = loop(l1,lambda i: logical_and(i<100,i < l1.size()),lambda i: llist7.append(segment(l1[i],cat3_price_14_bucket,start=-1)))
+    l8 = loop(l2,lambda i: logical_and(i<100,i < l2.size()),lambda i: llist8.append(segment(l2[i],cat3_price_30_bucket,start=-1)))
+    l9 = loop(l3,lambda i: logical_and(i<100,i < l3.size()),lambda i: llist9.append(segment(l3[i],cat3_price_90_bucket,start=-1)))
     l10 = max_value(l1,-1.0)
     l11 = max_value(l2,-1.0)
     l12 = max_value(l3,-1.0)
@@ -648,9 +648,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_b4": b4,
             "uprice_10186_dense_seq_b5": b5,
             "uprice_10186_dense_seq_b6": b6,
-            "uprice_10186_sparse_seq_b7": sparse_seq(b7, col_id=504, fixed_length=200),
-            "uprice_10186_sparse_seq_b8": sparse_seq(b8, col_id=505, fixed_length=200),
-            "uprice_10186_sparse_seq_b9": sparse_seq(b9, col_id=506, fixed_length=200),
+            "uprice_10186_sparse_seq_b7": sparse_seq(b7, col_id=504, fixed_length=100),
+            "uprice_10186_sparse_seq_b8": sparse_seq(b8, col_id=505, fixed_length=100),
+            "uprice_10186_sparse_seq_b9": sparse_seq(b9, col_id=506, fixed_length=100),
             "uprice_10186_dense_b10": b10,
             "uprice_10186_dense_b11": b11,
             "uprice_10186_dense_b12": b12,
@@ -675,9 +675,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_c4": c4,
             "uprice_10186_dense_seq_c5": c5,
             "uprice_10186_dense_seq_c6": c6,
-            "uprice_10186_sparse_seq_c7": sparse_seq(c7, col_id=507, fixed_length=200),
-            "uprice_10186_sparse_seq_c8": sparse_seq(c8, col_id=508, fixed_length=200),
-            "uprice_10186_sparse_seq_c9": sparse_seq(c9, col_id=509, fixed_length=200),
+            "uprice_10186_sparse_seq_c7": sparse_seq(c7, col_id=507, fixed_length=100),
+            "uprice_10186_sparse_seq_c8": sparse_seq(c8, col_id=508, fixed_length=100),
+            "uprice_10186_sparse_seq_c9": sparse_seq(c9, col_id=509, fixed_length=100),
             "uprice_10186_dense_c10": c10,
             "uprice_10186_dense_c11": c11,
             "uprice_10186_dense_c12": c12,
@@ -702,9 +702,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_d4": d4,
             "uprice_10186_dense_seq_d5": d5,
             "uprice_10186_dense_seq_d6": d6,
-            "uprice_10186_sparse_seq_d7": sparse_seq(d7, col_id=510, fixed_length=200),
-            "uprice_10186_sparse_seq_d8": sparse_seq(d8, col_id=511, fixed_length=200),
-            "uprice_10186_sparse_seq_d9": sparse_seq(d9, col_id=512, fixed_length=200),
+            "uprice_10186_sparse_seq_d7": sparse_seq(d7, col_id=510, fixed_length=100),
+            "uprice_10186_sparse_seq_d8": sparse_seq(d8, col_id=511, fixed_length=100),
+            "uprice_10186_sparse_seq_d9": sparse_seq(d9, col_id=512, fixed_length=100),
             "uprice_10186_dense_d10": d10,
             "uprice_10186_dense_d11": d11,
             "uprice_10186_dense_d12": d12,
@@ -729,9 +729,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_e4": e4,
             "uprice_10186_dense_seq_e5": e5,
             "uprice_10186_dense_seq_e6": e6,
-            "uprice_10186_sparse_seq_e7": sparse_seq(e7, col_id=513, fixed_length=200),
-            "uprice_10186_sparse_seq_e8": sparse_seq(e8, col_id=514, fixed_length=200),
-            "uprice_10186_sparse_seq_e9": sparse_seq(e9, col_id=515, fixed_length=200),
+            "uprice_10186_sparse_seq_e7": sparse_seq(e7, col_id=513, fixed_length=100),
+            "uprice_10186_sparse_seq_e8": sparse_seq(e8, col_id=514, fixed_length=100),
+            "uprice_10186_sparse_seq_e9": sparse_seq(e9, col_id=515, fixed_length=100),
             "uprice_10186_dense_e10": e10,
             "uprice_10186_dense_e11": e11,
             "uprice_10186_dense_e12": e12,
@@ -756,9 +756,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_f4": f4,
             "uprice_10186_dense_seq_f5": f5,
             "uprice_10186_dense_seq_f6": f6,
-            "uprice_10186_sparse_seq_f7": sparse_seq(f7, col_id=516, fixed_length=200),
-            "uprice_10186_sparse_seq_f8": sparse_seq(f8, col_id=517, fixed_length=200),
-            "uprice_10186_sparse_seq_f9": sparse_seq(f9, col_id=518, fixed_length=200),
+            "uprice_10186_sparse_seq_f7": sparse_seq(f7, col_id=516, fixed_length=100),
+            "uprice_10186_sparse_seq_f8": sparse_seq(f8, col_id=517, fixed_length=100),
+            "uprice_10186_sparse_seq_f9": sparse_seq(f9, col_id=518, fixed_length=100),
             "uprice_10186_dense_f10": f10,
             "uprice_10186_dense_f11": f11,
             "uprice_10186_dense_f12": f12,
@@ -783,9 +783,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_g4": g4,
             "uprice_10186_dense_seq_g5": g5,
             "uprice_10186_dense_seq_g6": g6,
-            "uprice_10186_sparse_seq_g7": sparse_seq(g7, col_id=519, fixed_length=200),
-            "uprice_10186_sparse_seq_g8": sparse_seq(g8, col_id=520, fixed_length=200),
-            "uprice_10186_sparse_seq_g9": sparse_seq(g9, col_id=521, fixed_length=200),
+            "uprice_10186_sparse_seq_g7": sparse_seq(g7, col_id=519, fixed_length=100),
+            "uprice_10186_sparse_seq_g8": sparse_seq(g8, col_id=520, fixed_length=100),
+            "uprice_10186_sparse_seq_g9": sparse_seq(g9, col_id=521, fixed_length=100),
             "uprice_10186_dense_g10": g10,
             "uprice_10186_dense_g11": g11,
             "uprice_10186_dense_g12": g12,
@@ -810,9 +810,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_h4": h4,
             "uprice_10186_dense_seq_h5": h5,
             "uprice_10186_dense_seq_h6": h6,
-            "uprice_10186_sparse_seq_h7": sparse_seq(h7, col_id=522, fixed_length=200),
-            "uprice_10186_sparse_seq_h8": sparse_seq(h8, col_id=523, fixed_length=200),
-            "uprice_10186_sparse_seq_h9": sparse_seq(h9, col_id=524, fixed_length=200),
+            "uprice_10186_sparse_seq_h7": sparse_seq(h7, col_id=522, fixed_length=100),
+            "uprice_10186_sparse_seq_h8": sparse_seq(h8, col_id=523, fixed_length=100),
+            "uprice_10186_sparse_seq_h9": sparse_seq(h9, col_id=524, fixed_length=100),
             "uprice_10186_dense_h10": h10,
             "uprice_10186_dense_h11": h11,
             "uprice_10186_dense_h12": h12,
@@ -837,9 +837,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_i4": i4,
             "uprice_10186_dense_seq_i5": i5,
             "uprice_10186_dense_seq_i6": i6,
-            "uprice_10186_sparse_seq_i7": sparse_seq(i7, col_id=525, fixed_length=200),
-            "uprice_10186_sparse_seq_i8": sparse_seq(i8, col_id=526, fixed_length=200),
-            "uprice_10186_sparse_seq_i9": sparse_seq(i9, col_id=527, fixed_length=200),
+            "uprice_10186_sparse_seq_i7": sparse_seq(i7, col_id=525, fixed_length=100),
+            "uprice_10186_sparse_seq_i8": sparse_seq(i8, col_id=526, fixed_length=100),
+            "uprice_10186_sparse_seq_i9": sparse_seq(i9, col_id=527, fixed_length=100),
             "uprice_10186_dense_i10": i10,
             "uprice_10186_dense_i11": i11,
             "uprice_10186_dense_i12": i12,
@@ -918,9 +918,9 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
             "uprice_10186_dense_seq_l4": l4,
             "uprice_10186_dense_seq_l5": l5,
             "uprice_10186_dense_seq_l6": l6,
-            "uprice_10186_sparse_seq_l7": sparse_seq(l7, col_id=534, fixed_length=200),
-            "uprice_10186_sparse_seq_l8": sparse_seq(l8, col_id=535, fixed_length=200),
-            "uprice_10186_sparse_seq_l9": sparse_seq(l9, col_id=536, fixed_length=200),
+            "uprice_10186_sparse_seq_l7": sparse_seq(l7, col_id=534, fixed_length=100),
+            "uprice_10186_sparse_seq_l8": sparse_seq(l8, col_id=535, fixed_length=100),
+            "uprice_10186_sparse_seq_l9": sparse_seq(l9, col_id=536, fixed_length=100),
             "uprice_10186_dense_l10": l10,
             "uprice_10186_dense_l11": l11,
             "uprice_10186_dense_l12": l12,

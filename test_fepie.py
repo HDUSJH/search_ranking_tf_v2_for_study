@@ -1,7 +1,7 @@
 from fepie.frontend.api.op import loop, cond, sparse
 from fepie.frontend.api import *
 from fepie.frontend.ast.repeated import I32List, UI32List, F32List
-from fepie.frontend.ast.primitive import UI32,UI64
+from fepie.frontend.ast.primitive import UI32,UI64,F32
 from fepie.frontend.ast.save import FeatureExtract
 from schema.QueryPrice import QueryPriceSchema
 from schema.UserPrice import UserPriceSchema
@@ -48,12 +48,16 @@ qp_cat1_uint32 = msg3.query_proc_intent.cate1
 
 float_2 = a.get(qp_cat1_uint32)
 
+a = F32List.variable([1.0,2.0,3.0])
+b = F32List.variable([1.0,2.0,3.0,4.0,5.0])
+
+a1=a.padding(F32.constant(0.0),4)
+b1=b.padding(F32.constant(0.0),4)
 
 
 fe = FeatureExtract(fe_name="fe")
-fe.save('a',a)
-fe.save('b',qp_cat1_uint32)
-fe.save("c",float_2)
+fe.save('a1',a1)
+fe.save('b1',b1)
 
 
 

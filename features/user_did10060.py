@@ -61,7 +61,7 @@ def create_user_feautres_v2(user: UserSchema, fe: FeatureExtract):
     fe.save_by_dict(
         {
             # user
-            "user_10061_sparse_seq_clk_spuid_long": sparse_seq(user.seq_click_v2[:50], 65, fixed_length=50, field_func=lambda x: x.spu_id),
+            # "user_10061_sparse_seq_clk_spuid_long": sparse_seq(user.seq_click_v2[:50], 65, fixed_length=50, field_func=lambda x: x.spu_id),
             "user_10061_sparse_seq_clk_cat3_long": sparse_seq(user.seq_click_v2[:50], 66, fixed_length=50, field_func=lambda x: x.ct3_id),
             "user_10061_sparse_seq_clk_brsn_long": sparse_seq(user.seq_click_v2[:50], 67, fixed_length=50, field_func=lambda x: x.brand_id),
         }
