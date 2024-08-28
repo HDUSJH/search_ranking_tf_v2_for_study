@@ -14,7 +14,8 @@ class Constants(object):
     PS_DIR = "hdfs://biphotdata/models/export"
     THORT_DIR = "hdfs://biphotdata/models/deploy"
 
-    ALL_TOWERS = ['ctr', 'car', 'cvr']  # order by cvr depth
+    # ALL_TOWERS = ['ctr', 'car', 'cvr']
+    ALL_TOWERS = ['ratio']
     TOWER2INDEX = {
         'ctr': 0,
         'car': 1,
@@ -42,4 +43,6 @@ class Constants(object):
         'ctr': 'is_click',
         'car': 'is_spu_addcart',
         'cvr': 'is_spu_order',
+        'ratio': 'ratio',
+
     }

@@ -8,6 +8,22 @@ from tensorps_tf.python.types.csr import SimpleCSRFeature
 CSR_INDEX_POSTFIX = "_index"
 CSR_OFFSET_POSTFIX = "_offset"
 
+
+def get_dense_feature(conf_parser):
+    dense_feature_list = conf_parser.feature_conf.dense_feat
+    # tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
+    dense_seq_feature_list = conf_parser.feature_conf.dense_seq_feat
+    # tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,default_value=[0] * dense_seq_len)
+    # feat2emb = []
+    # for one_feat in dense_feature_list:
+    #     one_feat = tf.reshape(one_feat, shape=[-1, 1])
+    #     feat2emb.append(one_feat)
+    # dense_fc_input = tf.concat(feat2emb, axis=1, name='dense_concat_fc_inputs')
+    dense_fc_input = tf.concat(dense_feature_list,axis=-1,name='dense_concat_fc_inputs')
+    dense_seq_fc_input = tf.concat(dense_seq_feature_list,axis=-1,name='dense_seq_concat_fc_inputs')
+    dense_feature_fc_input = tf.concat([dense_fc_input,dense_seq_fc_input],axis=-1,name='dense_feature_concat_fc_inputs')
+    return dense_feature_fc_input
+
 def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
     max_fe_map = collections.OrderedDict()
     min_fe_map = collections.OrderedDict()
