@@ -251,14 +251,18 @@ def model_fn(features, mode, params):
                                 scope='senet_sparse_' + str(idx))
         # 逻辑：如果是24维sparse特征，也和sparse_seq一样，根据配置筛选进入dcn的特征
         if idx == 0:
-            # dcn_emb = tf.gather(senet_emb, list(dcn_feat_map.values()), axis=1)
-            dcn_emb = tf.gather(senet_emb, axis=1)
+            a = dcn_feat_map.values()
+            b = list(a)
+            logging.info("map_list0829:{}....{}".format(a, b))
+            dcn_emb = tf.gather(senet_emb, list(dcn_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_emb is {}".format(datetime_now, dcn_emb))
 
         # 逻辑：旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
         if idx == 2:
-            # dcn_seq_emb = tf.gather(senet_emb, list(dcn_seq_feat_map.values()), axis=1)
-            dcn_seq_emb = tf.gather(senet_emb, axis=1)
+            a = dcn_seq_feat_map.values()
+            b = list(a)
+            logging.info("map_list0829:{}....{}".format(a, b))
+            dcn_seq_emb = tf.gather(senet_emb, list(dcn_seq_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_seq_emb is {}".format(datetime_now, dcn_seq_emb))
 
         senet_sparse_fc_inputs.append(senet_emb)

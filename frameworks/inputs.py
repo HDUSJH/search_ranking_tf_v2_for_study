@@ -46,8 +46,6 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
     # goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
     # batch_size = tf.shape(features[goods_id_sparse_id])[0]
     batch_size = conf_parser.task_yaml['batch_size']
-
-
     max_emb_size = max(task_yaml['afm_emb_size'])
 
     for idx, embedding_size in enumerate(task_yaml['afm_emb_size']):
@@ -93,8 +91,7 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
                 # if feat in task_yaml['DCN_SEQ']:
                 #     dcn_feat_map[feat] = i
 
-        sparse_fc_input = tf.concat(feat2emb, axis=1,
-                                    name='sparse_dim{}_fc_inputs'.format(embedding_size))
+        sparse_fc_input = tf.concat(feat2emb, axis=1,name='sparse_dim{}_fc_inputs'.format(embedding_size))
         sparse_fc_inputs.append(sparse_fc_input)
 
     logging.info("the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
