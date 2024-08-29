@@ -266,9 +266,9 @@ def model_fn(features, mode, params):
 
     logging.info("debug>>> ------ build first fc -------")
     deep_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in senet_sparse_fc_inputs]
-
+    logging.info("idx=1 tensor is {}".format(deep_feats))
     dcn_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in dcn_senet_sparse_fc_inputs]
-
+    logging.info("idx=1 tensor is {}".format(dcn_feats))
     fc_inputs = tf.concat([x for x in deep_feats if x is not None], axis=1)
 
     for idx, units in enumerate(task_yaml['hidden_units']):

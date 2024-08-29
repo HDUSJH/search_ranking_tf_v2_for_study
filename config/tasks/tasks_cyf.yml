@@ -124,6 +124,7 @@ kernel_initializer: ""
 ctr_head_layers: [ 256, 64 ]
 car_head_layers: [ 256, 64 ]
 cvr_head_layers: [ 256, 64 ]
+ratio_head_layers: [ 256, 64 ]
 weight_ctr: 1.0
 weight_cvr: 1.0
 weight_car: 1.0
