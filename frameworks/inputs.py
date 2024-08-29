@@ -37,8 +37,10 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
     sparse_fc_inputs = []
 
     ## 获取线上的batch size
-    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
-    batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    # goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
+    # batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    batch_size = conf_parser.task_yaml['batch_size']
+
 
     max_emb_size = max(task_yaml['afm_emb_size'])
 
@@ -313,8 +315,9 @@ def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_
     sparse_seq_size_len = len([x for x in feature_conf.sparse_seq_feat if x not in back_list])  # sparse seq 特征对应的feats
 
     ## 获取线上的batch size
-    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
-    batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    # goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
+    # batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    batch_size = conf_parser.task_yaml['batch_size']
 
     logging.info('the max size len is {}'.format(sparse_max_size_len))
     logging.info('the min size len is {}'.format(sparse_min_size_len))
