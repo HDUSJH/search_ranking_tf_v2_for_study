@@ -232,8 +232,9 @@ def get_sparse_seq_embedded_v1_4_csr(features, emb_variables, conf_parser, mode,
     min_emb_size = min(task_yaml['afm_emb_size'])
 
     ## 获取线上的batch size
-    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
-    batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    # goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
+    # batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    batch_size = conf_parser.task_yaml['batch_size']
 
     sparse_max_size_len = len([x for x in feature_conf.sparse_feat[max_emb_size] if x not in back_list])
     sparse_min_size_len = len([x for x in feature_conf.sparse_feat[min_emb_size] if x not in back_list])
