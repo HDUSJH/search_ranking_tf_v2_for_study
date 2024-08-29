@@ -9,27 +9,15 @@ CSR_INDEX_POSTFIX = "_index"
 CSR_OFFSET_POSTFIX = "_offset"
 
 
-def get_dense_feature(conf_parser):
-    dense_feature_list = conf_parser.feature_conf.dense_feat
-    # tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
-    dense_seq_feature_list = conf_parser.feature_conf.dense_seq_feat
-    # tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,default_value=[0] * dense_seq_len)
-    logging.info("get_dense_feature dense_feature_list is {}".format(dense_feature_list))
-    logging.info("get_dense_feature dense_seq_feature_list is {}".format(dense_seq_feature_list))
-    feat2emb = []
-    for one_feat in dense_feature_list:
-        one_feat = tf.reshape(one_feat, shape=[-1, 1])
-        feat2emb.append(one_feat)
-    dense_fc_input = tf.concat(feat2emb, axis=1, name='dense_concat_fc_inputs')
-    feat2emb_ = []
-    for one_feat in dense_seq_feature_list:
-        one_feat = tf.reshape(one_feat, shape=[-1, 1])
-        feat2emb_.append(one_feat)
-    dense_seq_fc_input = tf.concat(feat2emb_, axis=1, name='dense_concat_fc_inputs')
+def get_dense_feature(features,conf_parser):
+    dense_feature_list = conf_parser.feature_conf.dense_feat # tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
+    dense_seq_feature_list = conf_parser.feature_conf.dense_seq_feat # tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,default_value=[0] * dense_seq_len)
+    # logging.info("get_dense_feature dense_feature_list is {}".format(dense_feature_list)) --['qprice_10187_dense_2', 'qprice_10187_dense_3',]
+    # logging.info("get_dense_feature dense_seq_feature_list is {}".format(dense_seq_feature_list))--['qprice_10187_dense_seq_10:50', 'qprice_10187_dense_seq_11:50',]
+    dense_feat_fc_input = tf.concat([tf.reshape(features[str(i)], [-1, 1]) for i in dense_feature_list], axis=1, name='dense_concat_fc_inputs')
+    dense_seq_feat_fc_input = tf.concat([tf.reshape(features[str(i)], [-1, 1]) for i in dense_seq_feature_list], axis=1, name='dense_concat_fc_inputs')
 
-    # dense_fc_input = tf.concat(dense_feature_list,axis=-1,name='dense_concat_fc_inputs')
-    # dense_seq_fc_input = tf.concat(dense_seq_feature_list,axis=-1,name='dense_seq_concat_fc_inputs')
-    dense_feature_fc_input = tf.concat([dense_fc_input,dense_seq_fc_input],axis=-1,name='dense_feature_concat_fc_inputs')
+    dense_feature_fc_input = tf.concat([dense_feat_fc_input,dense_seq_feat_fc_input],axis=1,name='dense_feature_concat_fc_inputs')
     return dense_feature_fc_input
 
 def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]):

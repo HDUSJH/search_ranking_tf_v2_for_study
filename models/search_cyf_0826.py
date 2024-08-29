@@ -231,8 +231,9 @@ def model_fn(features, mode, params):
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input]
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs]
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs] + [lm_seq_p2_fc_inputs] + [lm_seq_p3_fc_inputs]
-    dense_feature_fc_input = get_dense_feature(params)
+    dense_feature_fc_input = get_dense_feature(features,params)
     logging.info("dense_feature_fc_input is {}".format(dense_feature_fc_input))
+    tf.print(dense_feature_fc_input)
     inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [dense_feature_fc_input]
 
     for idx, sparse_fc_input in enumerate(inputs):
@@ -250,7 +251,9 @@ def model_fn(features, mode, params):
             dcn_emb = tf.gather(senet_emb, list(dcn_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_emb is {}".format(datetime_now, dcn_emb))
         if idx == 1:
-            logging.info("idx=1 tensor is {}".format(sparse_fc_input.numpy()))
+            logging.info("idx=1 tensor is {}".format(sparse_fc_input))
+            tf.print(sparse_fc_input)
+            logging.info("idx=1 tensor print  is {}".format(tf.print(sparse_fc_input)))
         # 逻辑：旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
         if idx == 2:
             logging.info("{} idx==2 debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
