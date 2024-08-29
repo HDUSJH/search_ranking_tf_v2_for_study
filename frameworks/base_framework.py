@@ -425,8 +425,8 @@ class BaseFramework:
                         keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
                         save_every_n_seconds=4320000,
                         restore_dir=self.task_restore_dir,
-                        save_dir=self.save_dir,
-                        warm_start_config=self.get_warm_params()
+                        save_dir=self.save_dir
+                        # ,warm_start_config=self.get_warm_params()
                         )
 
     def train_day_by_day(self, train_files, date_arr, is_load_save_dir=False):
