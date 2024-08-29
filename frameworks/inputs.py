@@ -351,7 +351,7 @@ def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_
     lm_seq_feat_list = [x for x in lm_seq_feat_list if x not in back_list]
     lm_seq_feat_list_len = len(lm_seq_feat_list)
     logging.info("debug>>> lm_seq_feat_list: {}".format(lm_seq_feat_list))
-
+    lm_embedding = 0
     # 读取当前item的 大模型emb
     for i, feat in enumerate(lm_feat_list):
         fea_ids = features[feat]
