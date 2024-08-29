@@ -230,18 +230,18 @@ level_0:
   - user_cross_qp_cross_qf_sparse_qp_cat2_cross:12
   - user_cross_qp_cross_qf_sparse_qp_cat3:12
   - user_cross_qp_cross_qf_sparse_qp_cat3_cross:12
-  - user_rt_price_sparse_d1_:12
-  - user_rt_price_sparse_d2_:12
-  - user_rt_price_sparse_d3_:12
-  - user_rt_price_sparse_d4_:12
-  - user_rt_price_sparse_e1_:12
-  - user_rt_price_sparse_e2_:12
-  - user_rt_price_sparse_e3_:12
-  - user_rt_price_sparse_e4_:12
-  - user_rt_price_sparse_f1_:12
-  - user_rt_price_sparse_f2_:12
-  - user_rt_price_sparse_f3_:12
-  - user_rt_price_sparse_f4_:12
+  - user_rt_price_sparse_d1_:24
+  - user_rt_price_sparse_d2_:24
+  - user_rt_price_sparse_d3_:24
+  - user_rt_price_sparse_d4_:24
+  - user_rt_price_sparse_e1_:24
+  - user_rt_price_sparse_e2_:24
+  - user_rt_price_sparse_e3_:24
+  - user_rt_price_sparse_e4_:24
+  - user_rt_price_sparse_f1_:24
+  - user_rt_price_sparse_f2_:24
+  - user_rt_price_sparse_f3_:24
+  - user_rt_price_sparse_f4_:24
   sparse_seq:
   - qf_cross_user_parse_seq_qf_same_cat3_cart_g
   - qf_cross_user_rt_sparse_seq_same_b_cart_cat2
