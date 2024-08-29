@@ -13,7 +13,7 @@ import tensorps_tf as ts
 from absl import logging
 from datetime import timedelta, datetime
 from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v3, get_dense_feature_input, \
-    get_dense_seq_feature_input, label_handler, get_dense_feature, get_sparse_seq_embedded_v1_4_csr
+    get_dense_seq_feature_input, label_handler, get_dense_feature, get_sparse_seq_embedded_cyf
 from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
 from layers.senet import build_senet
@@ -160,16 +160,12 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build sparse feature -------")
     sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map, dcn_feat_map = get_sparse_embedded(features,emb_variables,params, mode)
     logging.info("debug>>>sparse_fc_inputs shape {}".format(sparse_fc_inputs))
+    #[<tf.Tensor 'sparse_dim24_fc_inputs:0' shape=(None, 39, 24) dtype=float32>, <tf.Tensor 'sparse_dim12_fc_inputs:0' shape=(None, 201, 12) dtype=float32>]
 
     logging.info("debug>>> ------ build sparse seq feature -------")
-    # sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map, lm_fc_inputs, upsert_feat_map, upsert_feat_dcn_map, lm_seq_p2_fc_inputs, upsert_seq_feat_p2_map, upsert_seq_feat_p2_dcn_map, lm_seq_p3_fc_inputs, upsert_seq_feat_p3_map, upsert_seq_feat_p3_dcn_map  = get_sparse_seq_embedded_v3(features, emb_variables, params, mode, [])
-    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1_4_csr(features,emb_variables, params,mode, [])
+    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_cyf(features,emb_variables, params,mode, [])
     logging.info("debug>>>sparse_seq_fc_input shape {}".format(sparse_seq_fc_input))
 
-    logging.info("debug>>> ------ build dense feature -------")
-    #  dense_fc_inputs = get_dense_feature_input(features, params)
-    logging.info("debug>>> ------ build dense seq feature -------")
-    # dense_seq_fc_inputs = get_dense_seq_feature_input(features, params)
 
     logging.info("really use sparse_24 is {}".format(sparse_max_emb_size_map.keys()))
     logging.info("really use sparse_12 is {}".format(sparse_min_emb_size_map.keys()))
@@ -201,9 +197,6 @@ def model_fn(features, mode, params):
         if num > len(sparse_seq_map) * 0.9:
             logging.info("{} : {}".format(feat_name, feat_split))
     logging.info("Debug >>>>>>>>>>>> sparse_seq_map end")
-
-
-
     ############################################################################
 
     # 将所有map结构存进一个dict 将这个字典送进save和warmup的hook
@@ -232,9 +225,10 @@ def model_fn(features, mode, params):
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs]
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs] + [lm_seq_p2_fc_inputs] + [lm_seq_p3_fc_inputs]
     dense_feature_fc_input = get_dense_feature(features,params)
+    #Tensor("dense_feature_concat_fc_inputs:0", shape=(None, 288), dtype=float32)
     logging.info("dense_feature_fc_input is {}".format(dense_feature_fc_input))
-    tf.print(dense_feature_fc_input)
-    inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [dense_feature_fc_input]
+    expanded_tensor = tf.expand_dims(dense_feature_fc_input, axis=1)
+    inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [expanded_tensor]
 
     for idx, sparse_fc_input in enumerate(inputs):
         # idx 0 ------> 24dim sparse特征
@@ -251,15 +245,16 @@ def model_fn(features, mode, params):
             dcn_emb = tf.gather(senet_emb, list(dcn_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_emb is {}".format(datetime_now, dcn_emb))
         if idx == 1:
+            # Tensor("sparse_dim12_fc_inputs:0", shape=(None, 201, 12), dtype=float32)
             logging.info("idx=1 tensor is {}".format(sparse_fc_input))
-            tf.print(sparse_fc_input)
-            logging.info("idx=1 tensor print  is {}".format(tf.print(sparse_fc_input)))
         # 逻辑：旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
         if idx == 2:
             logging.info("{} idx==2 debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
             logging.info("{} before: the dcn_seq_emb is {}, the len is {}".format(datetime_now, dcn_seq_feat_map, len(dcn_seq_feat_map)))
             dcn_seq_emb = tf.gather(senet_emb, list(dcn_seq_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_seq_emb is {}".format(datetime_now, dcn_seq_emb))
+        if idx == 3:
+            logging.info("{} idx==3 debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
 
         senet_sparse_fc_inputs.append(senet_emb)
         dcn_senet_sparse_fc_inputs.append(senet_emb)
@@ -500,9 +495,9 @@ def model_fn(features, mode, params):
         all_fe_map.update(sparse_max_emb_size_map)
         all_fe_map.update(sparse_min_emb_size_map)
         all_fe_map.update(sparse_seq_map)
-        all_fe_map.update(upsert_feat_map)
-        all_fe_map.update(upsert_seq_feat_p2_map)
-        all_fe_map.update(upsert_seq_feat_p3_map)
+        # all_fe_map.update(upsert_feat_map)
+        # all_fe_map.update(upsert_seq_feat_p2_map)
+        # all_fe_map.update(upsert_seq_feat_p3_map)
         var_split_map = {
             "mlp_out_mlp_0/kernel": all_fe_map
         }
@@ -514,9 +509,9 @@ def model_fn(features, mode, params):
         save_variable_hook = SaveVariableHook_v2(var_split_map=var_split_map, sparse_24_map=sparse_max_emb_size_map,
                                                  sparse_12_map=sparse_min_emb_size_map,
                                                  sparse_seq_map=sparse_seq_map,
-                                                 upsert_feat_map=upsert_feat_map,
-                                                 upsert_seq_feat_p2_map=upsert_seq_feat_p2_map,
-                                                 upsert_seq_feat_p3_map=upsert_seq_feat_p3_map,
+                                                 # upsert_feat_map=upsert_feat_map,
+                                                 # upsert_seq_feat_p2_map=upsert_seq_feat_p2_map,
+                                                 # upsert_seq_feat_p3_map=upsert_seq_feat_p3_map,
                                                  _mlp_nums=task_yaml["hidden_units"][0],
                                                  _l2_reg=task_yaml['l2_reg'],
                                                  kernel_initializer=task_yaml['kernel_initializer'])
@@ -539,9 +534,9 @@ def model_fn(features, mode, params):
                                                                   sparse_24_map=sparse_max_emb_size_map,
                                                                   sparse_12_map=sparse_min_emb_size_map,
                                                                   sparse_seq_map=sparse_seq_map,
-                                                                  upsert_feat_map=upsert_feat_map,
-                                                                  upsert_seq_feat_p2_map=upsert_seq_feat_p2_map,
-                                                                  upsert_seq_feat_p3_map=upsert_seq_feat_p3_map,
+                                                                  # upsert_feat_map=upsert_feat_map,
+                                                                  # upsert_seq_feat_p2_map=upsert_seq_feat_p2_map,
+                                                                  # upsert_seq_feat_p3_map=upsert_seq_feat_p3_map,
                                                                   _mlp_nums=task_yaml["hidden_units"][0],
                                                                   _l2_reg=task_yaml['l2_reg'],
                                                                   kernel_initializer=task_yaml['kernel_initializer'])
