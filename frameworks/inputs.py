@@ -48,18 +48,15 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
     batch_size = conf_parser.task_yaml['batch_size']
     max_emb_size = max(task_yaml['afm_emb_size'])
 
+    # afm_emb_size: [ 24, 12 ]
     for idx, embedding_size in enumerate(task_yaml['afm_emb_size']):
         if embedding_size not in emb_variables or embedding_size not in feature_conf.sparse_feat:
             continue
         emb_variable = emb_variables[embedding_size]
         feat_list = feature_conf.sparse_feat[embedding_size]
-
         feat_list = [x for x in feat_list if x not in back_list]
-
         feat_list = sorted(feat_list)
-
         feat_list_len.append(len(feat_list))
-
         logging.info("debug>>> feat_list: {}".format(feat_list))
         feat2emb = []
         for i, feat in enumerate(feat_list):
@@ -79,18 +76,13 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
             feat2emb.append(embedding)
-
             if idx == 0:
                 max_fe_map[feat] = (i * embedding_size, (i + 1) * embedding_size)
                 if feat in task_yaml['DCN_SEQ']:
                     dcn_feat_map[feat] = i
-
             if idx == 1:
                 min_fe_map[feat] = (feat_list_len[0] * max_emb_size + i * embedding_size,
                                     feat_list_len[0] * max_emb_size + (i + 1) * embedding_size)
-                # if feat in task_yaml['DCN_SEQ']:
-                #     dcn_feat_map[feat] = i
-
         sparse_fc_input = tf.concat(feat2emb, axis=1,name='sparse_dim{}_fc_inputs'.format(embedding_size))
         sparse_fc_inputs.append(sparse_fc_input)
 

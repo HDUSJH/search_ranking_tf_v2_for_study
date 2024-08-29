@@ -158,9 +158,7 @@ def model_fn(features, mode, params):
     emb_variables[embedding_size] = emb_variable
 
     logging.info("debug>>> ------ build sparse feature -------")
-    sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map, dcn_feat_map = get_sparse_embedded(features,
-                                                                                                           emb_variables,
-                                                                                                           params, mode)
+    sparse_fc_inputs, sparse_max_emb_size_map, sparse_min_emb_size_map, dcn_feat_map = get_sparse_embedded(features,emb_variables,params, mode)
     logging.info("debug>>>sparse_fc_inputs shape {}".format(sparse_fc_inputs))
 
     logging.info("debug>>> ------ build sparse seq feature -------")
@@ -251,17 +249,13 @@ def model_fn(features, mode, params):
                                 scope='senet_sparse_' + str(idx))
         # 逻辑：如果是24维sparse特征，也和sparse_seq一样，根据配置筛选进入dcn的特征
         if idx == 0:
-            a = dcn_feat_map.values()
-            b = list(a)
-            logging.info("map_list0829:{}....{}".format(a, b))
+            logging.info("{} idx==0 debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
+            logging.info("{} before: the dcn_emb is {}, the len is {}".format(datetime_now, dcn_feat_map, len(dcn_feat_map)))
             dcn_emb = tf.gather(senet_emb, list(dcn_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_emb is {}".format(datetime_now, dcn_emb))
 
         # 逻辑：旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
         if idx == 2:
-            a = dcn_seq_feat_map.values()
-            b = list(a)
-            logging.info("map_list0829:{}....{}".format(a, b))
             dcn_seq_emb = tf.gather(senet_emb, list(dcn_seq_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_seq_emb is {}".format(datetime_now, dcn_seq_emb))
 

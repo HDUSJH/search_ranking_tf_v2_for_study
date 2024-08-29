@@ -72,6 +72,7 @@ dcn_layer_num: 2
 DCN_SEQ : ['context_10049_sparse_phone_model',
            'qf_10002_sparse_brandsn','qf_10002_sparse_cat2','qf_10002_sparse_cat3','qf_10002_sparse_query_type',
             'qp_10050_sparse_cate1','qp_10050_sparse_cate2','qp_10050_sparse_seq_query_seg_lst','qp_10050_sparse_seq_main_prod','qp_10050_sparse_seq_brandsn','qp_10050_sparse_seq_cate3','qp_10050_sparse_seq_prop_lst',
+           'qprice_10187_sparse_qf_brand_30','qprice_10187_sparse_qf_cat2_30','qprice_10187_sparse_qf_cat3_30','qprice_10187_sparse_query_cat1_price_30','qprice_10187_sparse_query_cat2_price_30',
            'qprice_10187_sparse_seq_query_cat3_price_30_','qprice_10187_sparse_seq_query_brand_price_30','qprice_10187_sparse_seq_query_prop_price_30','qprice_10187_sparse_seq_query_seg_price_30','qprice_10187_sparse_seq_query_main_price_30','qprice_10187_sparse_seq_query_ext_price_30','qprice_10187_sparse_seq_query_nerw_price_30','qprice_10187_sparse_seq_query_nerm_price_30','qprice_10187_sparse_seq_query_nerp_price_30',
            'user_10060_sparse_cart_amt_90d','user_10060_sparse_click2order_rate_90d','user_10060_sparse_collect_amt_90d','user_cross_qp_cross_qf_sparse_qf_cat2','user_cross_qp_cross_qf_sparse_qf_cat2_cross',
            'user_cross_qp_cross_qf_sparse_qp_cat2','user_cross_qp_cross_qf_sparse_qf_cat2','user_cross_qp_cross_qf_sparse_qf_cat2f','user_cross_qp_cross_qf_sparse_qf_cat2m','user_cross_qp_cross_qf_sparse_qp_cat3','user_cross_qp_cross_qf_sparse_qf_cat3','user_cross_qp_cross_qf_sparse_qf_cat3f','user_cross_qp_cross_qf_sparse_qf_cat3m',
@@ -81,43 +82,6 @@ DCN_SEQ : ['context_10049_sparse_phone_model',
             'user_rt_price_dense_seq_b1','user_rt_price_dense_seq_b2','user_rt_price_dense_seq_b3','user_rt_price_dense_seq_b4','user_rt_price_sparse_seq_c1','user_rt_price_sparse_seq_c2','user_rt_price_sparse_seq_c3','user_rt_price_sparse_seq_c4'
 
 ]
-#DCN_SEQ : [
-#'sparse_602','sparse_seq_1h_clk_cat3id','sparse_seq_rt_clk_cat3_cat3','sparse_seq_query_cat_cross_order_timestamp',
-#'sparse_seq_clk_cat3_brandsn_brandsn_long','sparse_seq_1h_clk_brandid','sparse_601','sparse_753','sparse_seq_1h_addcart_cross_cat2',
-#'sparse_seq_rt_clk_cat3_brandsn_brandsn','sparse_672','sparse_seq_1h_clk_cross_brand','sparse_1',
-#'sparse_seq_same_cat3_exposure_seq_48h_query_cross_cat3','sparse_seq_cat3_query_seg_lst','sparse_seq_size',
-#'sparse_seq_cart_cat3_brandsn_brandsn_long','sparse_seq_query_feedback_same_cat2_cart_spu','sparse_seq_return_cat3_cat3_long',
-#'sparse_seq_query_cat_cross_addcart_timestamp','sparse_seq_1h_clk_spuid','sparse_seq_click_question_answer_cat3_id',
-#'sparse_seq_same_mainwords_cate3_click_seq_spu_id_one_session','sparse_seq_query_seg_lst','sparse_seq_same_mainword_exposure_seq_48h_query',
-#'sparse_327','sparse_seq_addcart_rt_interval','sparse_seq_same_query_click_seq_48h_goods_id','sparse_seq_same_mainwords_cate3_exposure_seq_48h_query_cross_cat3',
-#'sparse_seq_fb_clkrt_g','sparse_822','sparse_seq_rt_cart_brandsn_brandsn','sparse_seq_query_feedback_same_cat2_clk_spu',
-#'sparse_seq_ord_brsn_long','sparse_seq_cart_samebrandsn_cat3_long','sparse_seq_clk_rt_interval','sparse_1112','sparse_seq_clkrt_b',
-#'sparse_seq_clk_brsn_long','sparse_101','sparse_seq_same_mainword_exposure_seq_48h_query_diff','sparse_seq_color',
-#'sparse_seq_same_cat3_click_seq_48h_ct3_id_cross_cat3','sparse_seq_same_query_click_seq_48h_ct3_id_cross_cat3',
-#'sparse_seq_click_comment_goods_id','sparse_seq_clk_samebrandsn_cat3_rt','sparse_seq_spu_gender','sparse_1002',
-#'sparse_863','sparse_seq_1h_clk_cat2id','sparse_seq_1h_clk_cat3_cross_brand','sparse_seq_query_brand_seg_list',
-#'sparse_seq_cat3_prop_lst','sparse_seq_same_cat3_exposure_seq_48h_query_cross_brand','sparse_seq_1h_clk_goodid',
-#'sparse_seq_1h_addcart_cat2id','sparse_1001','sparse_seq_ord_cat3_long','sparse_seq_query_feedback_same_cat3_clk_gid',
-#'sparse_323','sparse_seq_prefer_cat3','sparse_seq_addcart_interval','sparse_seq_fb_clkrt_b','sparse_seq_click_comment_cat3_id',
-#'sparse_seq_main_prod','sparse_seq_addcart_same_qcat3_interval','sparse_seq_clk_samecat3_brandsn_rt','sparse_seq_cart_brandsn_brandsn_long',
-#'sparse_732','sparse_seq_clk_interval','sparse_seq_cart_brsn_long','sparse_seq_same_query_click_seq_ct3_id_cross_cat3_one_session',
-#'sparse_seq_same_query_click_seq_ct3_id_one_session','sparse_seq_same_cat3_exposure_seq_48h_query_diff','sparse_seq_rt_cart_cat3_cat3',
-#'sparse_seq_same_mainword_exposure_seq_48h_query_diff_v2','sparse_seq_same_cat3_click_seq_goods_id_one_session','sparse_seq_process_query_trigram',
-#'sparse_seq_item_similar_brand_list','sparse_seq_same_query_click_seq_48h_brand_id_cross_brand','sparse_1033','sparse_seq_switch_color_goods_id',
-#'sparse_seq_clkrt_c','sparse_seq_same_cat3_click_seq_48h_brand_id_cross_brand','sparse_seq_click_large_pic_goods_id','sparse_seq_all_seq_RT_imp_ct3_id_1h',
-#'sparse_seq_same_query_click_seq_48h_spuids_filter_by_cat3','sparse_seq_order_cat3_cat3_long','sparse_seq_query_item_prop_cross_seq',
-#'sparse_seq_same_mainword_click_seq_48h_brand_filter_by_cat3_cross_brand','sparse_seq_same_cat3_click_seq_ct3_id_one_session',
-#'sparse_seq_same_cat3_click_seq_48h_spu_id','sparse_seq_fb_clkrt_s','sparse_seq_same_query_click_seq_48h_cat3_filter_by_brand',
-#'sparse_1035','sparse_seq_clk_samecat3_spu_long','sparse_seq_click_comment_brand_id','sparse_seq_same_cat3_imp_bot_not_click_seq_brand_id_cross_brand_one_session',
-#'sparse_seq_same_query_click_seq_spu_id_one_session','sparse_seq_clk_samebrandsn_spu_long','sparse_seq_same_cat3_addcart_seq_48h_ct3_id',
-#'sparse_seq_click_large_pic_brand_id','sparse_seq_same_mainword_click_seq_48h_goods_filter_by_cat3','sparse_seq_all_seq_RT_imp_spu_id_1h',
-#'sparse_seq_same_mainwords_cate3_addcart_seq_48h_query_cross_cat3','sparse_2892','sparse_seq_ord_spuid_long','sparse_seq_clk_samebrandsn_cat3_long',
-#'sparse_seq_title_seg_lst','sparse_seq_query_item_participle_intersection_seq','sparse_seq_same_mainword_imp_bot_not_click_seq_goods_id_one_session',
-#'sparse_seq_clk_samecat3_spu_rt','sparse_seq_same_cat3_imp_bot_not_click_seq_brand_filter_by_cat3_cross_brand_one_session','sparse_seq_item_properties_use',
-#'sparse_seq_process_query_bigram','sparse_seq_same_query_click_seq_48h_ct3_id','sparse_seq_same_mainword_imp_bot_not_click_seq_ct3_id_cross_cat3_one_session',
-#'sparse_seq_search_seq_RT_imp_ct2_id_1h','sparse_seq_same_cat3_exposure_seq_48h_query','sparse_seq_same_mainword_click_seq_ct3_id_cross_cat3_one_session'
-#]
-
 #LM_SPU_KEY : ['sparse_602']
 LM_SPU_KEY : []
 
