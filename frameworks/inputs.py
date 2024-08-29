@@ -241,47 +241,31 @@ def get_sparse_seq_embedded_v1_4_csr(features, emb_variables, conf_parser, mode,
     task_yaml = conf_parser.task_yaml
     feature_yaml = conf_parser.feature_conf.feature_yaml
     seq_feat2emb = []
-
     level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
-
     seq_list = conf_parser.feature_conf.sparse_seq_feat
     seq_list = [x for x in seq_list if x not in back_list]
 
-    #   logging.info("task_yaml['DCN_SEQ'] is {}".format(task_yaml['DCN_SEQ']))
     for i, feat in enumerate(sorted(seq_list)):
         if use_gpu:
-            embedding = ts.embedding_lookup(params=emb_variables[max_emb_size],
-                                            ids=SimpleCSRFeature(
-                                                features[f"{feat}{CSR_INDEX_POSTFIX}"],
-                                                features[f"{feat}{CSR_OFFSET_POSTFIX}"]),
-                                            reduce_combiner="sum")
+            embedding = ts.embedding_lookup(params=emb_variables[max_emb_size],ids=SimpleCSRFeature(features[f"{feat}{CSR_INDEX_POSTFIX}"],features[f"{feat}{CSR_OFFSET_POSTFIX}"]),reduce_combiner="sum")
             # 因为之前 reduce_keep_dims 是 True，所以这里还需要 reshape
             embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
         else:
             fea_ids = features[feat]
             if mode == "serving":
                 fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_len']])
-
-            embedding = ts.embedding_lookup_ops.embedding_lookup(
-                params=emb_variables[max_emb_size],
-                ids=fea_ids,
-                reduce_axis=1,
-                reduce_combiner='sum',
-                reduce_keep_dims=True,
-                name="sparse_seq_embedding_lookup_%s" % feat)
+            embedding = ts.embedding_lookup_ops.embedding_lookup(params=emb_variables[max_emb_size],ids=fea_ids,
+                                                                 reduce_axis=1,reduce_combiner='sum',reduce_keep_dims=True,
+                                                                 name="sparse_seq_embedding_lookup_%s" % feat)
         # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
         if mode == "serving" and (feat in level0_feats):
             embedding = tf.tile(embedding, [batch_size, 1, 1])
         seq_feat2emb.append(embedding)
-        sparse_seq_map[feat] = (
-        sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size,
-        sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * max_emb_size)
+        sparse_seq_map[feat] = (sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size,sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * max_emb_size)
         if feat in task_yaml['DCN_SEQ']:
             dcn_seq_feat_map[feat] = i
 
-    sparse_seq_fc_input = tf.concat(seq_feat2emb,
-                                    axis=1,
-                                    name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
+    sparse_seq_fc_input = tf.concat(seq_feat2emb,axis=1,name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
 
     logging.info("the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
 

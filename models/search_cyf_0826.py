@@ -241,19 +241,17 @@ def model_fn(features, mode, params):
         # idx 3 ------> 64dim lm特征
         # idx 4 ------> 64dim lm seq part2特征
         # idx 5 ------> 64dim lm seq part3特征
-        senet_emb = build_senet(sparse_fc_input,
-                                is_train,
-                                squeeze_ratio=task_yaml['senet_sqz_ratio'],
-                                senet_op='mean',
-                                kernel_initializer=kernel_initializer,
-                                scope='senet_sparse_' + str(idx))
+        senet_emb = build_senet(sparse_fc_input,is_train,squeeze_ratio=task_yaml['senet_sqz_ratio'],
+                                senet_op='mean',kernel_initializer=kernel_initializer,scope='senet_sparse_' + str(idx))
         # 逻辑：如果是24维sparse特征，也和sparse_seq一样，根据配置筛选进入dcn的特征
         if idx == 0:
             logging.info("{} idx==0 debug >>>> senet_emb is {}".format(datetime_now, senet_emb))
             logging.info("{} before: the dcn_emb is {}, the len is {}".format(datetime_now, dcn_feat_map, len(dcn_feat_map)))
             dcn_emb = tf.gather(senet_emb, list(dcn_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_emb is {}".format(datetime_now, dcn_emb))
-
+        if idx == 1:
+            logging.info("not do 12dim sparse特征")
+            continue
         # 逻辑：旧的seq特征，或者是白名单的seq特征，就把它append到list里面，进入dcn
         if idx == 2:
             dcn_seq_emb = tf.gather(senet_emb, list(dcn_seq_feat_map.values()), axis=1)
