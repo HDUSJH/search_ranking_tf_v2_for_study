@@ -13,7 +13,7 @@ import tensorps_tf as ts
 from absl import logging
 from datetime import timedelta, datetime
 from frameworks.inputs import get_sparse_embedded, get_sparse_seq_embedded_v3, get_dense_feature_input, \
-    get_dense_seq_feature_input, label_handler, get_dense_feature
+    get_dense_seq_feature_input, label_handler, get_dense_feature, get_sparse_seq_embedded_v1_4_csr
 from layers.dcn import build_cross_net_v2
 from layers.layer_utils import fully_connected_with_bn_ahead, experts_layer_with_dice, build_fc_nets
 from layers.senet import build_senet
@@ -164,18 +164,9 @@ def model_fn(features, mode, params):
     logging.info("debug>>>sparse_fc_inputs shape {}".format(sparse_fc_inputs))
 
     logging.info("debug>>> ------ build sparse seq feature -------")
-    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map, lm_fc_inputs, upsert_feat_map, upsert_feat_dcn_map, lm_seq_p2_fc_inputs, upsert_seq_feat_p2_map, upsert_seq_feat_p2_dcn_map, lm_seq_p3_fc_inputs, upsert_seq_feat_p3_map, upsert_seq_feat_p3_dcn_map = get_sparse_seq_embedded_v3(
-        features, emb_variables, params, mode, [])
+    # sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map, lm_fc_inputs, upsert_feat_map, upsert_feat_dcn_map, lm_seq_p2_fc_inputs, upsert_seq_feat_p2_map, upsert_seq_feat_p2_dcn_map, lm_seq_p3_fc_inputs, upsert_seq_feat_p3_map, upsert_seq_feat_p3_dcn_map  = get_sparse_seq_embedded_v3(features, emb_variables, params, mode, [])
+    sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_v1_4_csr(features,emb_variables, params,mode, [])
     logging.info("debug>>>sparse_seq_fc_input shape {}".format(sparse_seq_fc_input))
-
-    # logging.info("debug>>> ------ build lm feature -------")
-    # lm_fc_inputs,upsert_feat_map,upsert_feat_dcn_map,lm_seq_fc_inputs,upsert_seq_feat_map,upsert_seq_feat_dcn_map,lm_seq_p2_fc_inputs,upsert_seq_feat_p2_map,upsert_seq_feat_p2_dcn_map,lm_seq_p3_fc_inputs,upsert_seq_feat_p3_map,upsert_seq_feat_p3_dcn_map = get_upsert_embedded_v22(features,emb_variables,params,mode,[],True)
-    # lm_64_emb = tf.print(lm_64_emb, [lm_64_emb, tf.shape(lm_64_emb)], message='pp:')
-    # sparse_fc_inputs[0]=tf.compat.v1.Print(sparse_fc_inputs[0],[lm_64_emb],message='lm_64_emb:',summarize=64)
-    # tf.print(lm_64_emb)
-    logging.info("debug>>>lm_fc_inputs shape {}".format(lm_fc_inputs))
-    logging.info("debug>>>lm_seq_p2_fc_inputs shape {}".format(lm_seq_p2_fc_inputs))
-    logging.info("debug>>>lm_seq_p3_fc_inputs shape {}".format(lm_seq_p3_fc_inputs))
 
     logging.info("debug>>> ------ build dense feature -------")
     #  dense_fc_inputs = get_dense_feature_input(features, params)
@@ -185,9 +176,6 @@ def model_fn(features, mode, params):
     logging.info("really use sparse_24 is {}".format(sparse_max_emb_size_map.keys()))
     logging.info("really use sparse_12 is {}".format(sparse_min_emb_size_map.keys()))
     logging.info("really use sparse_seq is {}".format(sparse_seq_map.keys()))
-    logging.info("really use upsert_feat is {}".format(upsert_feat_map.keys()))
-    logging.info("really use upsert_seq_feat_p2_map is {}".format(upsert_seq_feat_p2_map.keys()))
-    logging.info("really use upsert_seq_feat_p3_map is {}".format(upsert_seq_feat_p3_map.keys()))
 
     ############################################################################
     logging.info("Debug >>>>>>>>>>>> the feature map is ")
@@ -216,20 +204,7 @@ def model_fn(features, mode, params):
             logging.info("{} : {}".format(feat_name, feat_split))
     logging.info("Debug >>>>>>>>>>>> sparse_seq_map end")
 
-    logging.info("Debug >>>>>>>>>>>> upsert_feat_map begin")
-    for feat_name, feat_split in upsert_feat_map.items():
-        logging.info("{} : {}".format(feat_name, feat_split))
-    logging.info("Debug >>>>>>>>>>>> upsert_feat_map end")
 
-    logging.info("Debug >>>>>>>>>>>> upsert_seq_feat_p2_map begin")
-    for feat_name, feat_split in upsert_seq_feat_p2_map.items():
-        logging.info("{} : {}".format(feat_name, feat_split))
-    logging.info("Debug >>>>>>>>>>>> upsert_seq_feat_p2_map end")
-
-    logging.info("Debug >>>>>>>>>>>> upsert_seq_feat_p3_map begin")
-    for feat_name, feat_split in upsert_seq_feat_p3_map.items():
-        logging.info("{} : {}".format(feat_name, feat_split))
-    logging.info("Debug >>>>>>>>>>>> upsert_seq_feat_p3_map end")
 
     ############################################################################
 
@@ -259,7 +234,7 @@ def model_fn(features, mode, params):
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs]
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs] + [lm_seq_p2_fc_inputs] + [lm_seq_p3_fc_inputs]
     dense_feature_fc_input = get_dense_feature(params)
-    inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs] + [lm_seq_p2_fc_inputs] + [lm_seq_p3_fc_inputs] + [dense_feature_fc_input]
+    inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [dense_feature_fc_input]
 
     for idx, sparse_fc_input in enumerate(inputs):
         # idx 0 ------> 24dim sparse特征
@@ -284,30 +259,12 @@ def model_fn(features, mode, params):
             dcn_seq_emb = tf.gather(senet_emb, list(dcn_seq_feat_map.values()), axis=1)
             logging.info("{} after: the dcn_seq_emb is {}".format(datetime_now, dcn_seq_emb))
 
-        # 逻辑：大模型emb，进入dcn
-        if idx == 3:
-            dcn_lm_emb = tf.gather(senet_emb, list(upsert_feat_dcn_map.values()), axis=1)
-            logging.info("{} after: the dcn_lm_emb is {}".format(datetime_now, dcn_lm_emb))
-
-        # 逻辑：大模型seq part2 emb，进入dcn
-        if idx == 4:
-            dcn_lm_seq_p2_emb = tf.gather(senet_emb, list(upsert_seq_feat_p2_dcn_map.values()), axis=1)
-            logging.info("{} after: the dcn_lm_seq_p2_emb is {}".format(datetime_now, dcn_lm_seq_p2_emb))
-
-        # 逻辑：大模型seq part3 emb，进入dcn
-        if idx == 5:
-            dcn_lm_seq_p3_emb = tf.gather(senet_emb, list(upsert_seq_feat_p3_dcn_map.values()), axis=1)
-            logging.info("{} after: the dcn_lm_seq_p2_emb is {}".format(datetime_now, dcn_lm_seq_p3_emb))
-
         senet_sparse_fc_inputs.append(senet_emb)
 
         dcn_senet_sparse_fc_inputs.append(senet_emb)
 
     dcn_senet_sparse_fc_inputs[0] = dcn_emb
     dcn_senet_sparse_fc_inputs[2] = dcn_seq_emb
-    dcn_senet_sparse_fc_inputs[3] = dcn_lm_emb
-    dcn_senet_sparse_fc_inputs[4] = dcn_lm_seq_p2_emb
-    dcn_senet_sparse_fc_inputs[5] = dcn_lm_seq_p3_emb
 
     logging.info("{} dcn_senet_sparse_fc_inputs is {}".format(datetime_now, dcn_senet_sparse_fc_inputs))
 
