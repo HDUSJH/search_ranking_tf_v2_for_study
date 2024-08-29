@@ -118,23 +118,25 @@ DCN_SEQ : ['context_10049_sparse_phone_model',
 #'sparse_seq_search_seq_RT_imp_ct2_id_1h','sparse_seq_same_cat3_exposure_seq_48h_query','sparse_seq_same_mainword_click_seq_ct3_id_cross_cat3_one_session'
 #]
 
-LM_SPU_KEY : ['sparse_602']
+#LM_SPU_KEY : ['sparse_602']
+LM_SPU_KEY : []
 
 ## sparse_seq_lkert_s这个特征本身是被注释掉的，因为LM中用到了，所以去掉注释
-LM_SEQ : ['sparse_seq_cart_spuid_long',
-          'sparse_seq_col_spuid_long',
-          'sparse_seq_ord_spuid_long',
-          'sparse_seq_clk_spuid_long',
-          'sparse_seq_cart_samecat3_spu_long',
-          'sparse_seq_cart_samebrandsn_spu_long',
-          'sparse_seq_clk_samecat3_spu_long',
-          'sparse_seq_clk_samebrandsn_spu_long',
-          'sparse_seq_clk_samecat3_spu_rt',
-          'sparse_seq_clk_samebrandsn_spu_rt',
-          'sparse_seq_1h_clk_spuid',
-          'sparse_seq_clkrt_s',
-          'sparse_seq_lkert_s'#sparse_seq_lkert_s本该在特征淘汰中丢掉
-]
+#LM_SEQ : ['sparse_seq_cart_spuid_long',
+#          'sparse_seq_col_spuid_long',
+#          'sparse_seq_ord_spuid_long',
+#          'sparse_seq_clk_spuid_long',
+#          'sparse_seq_cart_samecat3_spu_long',
+#          'sparse_seq_cart_samebrandsn_spu_long',
+#          'sparse_seq_clk_samecat3_spu_long',
+#          'sparse_seq_clk_samebrandsn_spu_long',
+#          'sparse_seq_clk_samecat3_spu_rt',
+#          'sparse_seq_clk_samebrandsn_spu_rt',
+#          'sparse_seq_1h_clk_spuid',
+#          'sparse_seq_clkrt_s',
+#          'sparse_seq_lkert_s'#sparse_seq_lkert_s本该在特征淘汰中丢掉
+#]
+LM_SEQ : []
 
 #SENET结构
 enable_senet: True
