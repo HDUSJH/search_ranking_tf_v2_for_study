@@ -62,11 +62,15 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
             fea_ids = features[feat]
             if mode == "serving":
                 fea_ids = tf.reshape(fea_ids, shape=[-1, 1])
+            # embedding = ts.embedding_lookup_ops.embedding_lookup(
+            #     params=emb_variable,
+            #     ids=fea_ids,
+            #     name="sparse_embedding_lookup_%s" % feat,
+            #     ts=features['dense_ts'][0])
             embedding = ts.embedding_lookup_ops.embedding_lookup(
                 params=emb_variable,
                 ids=fea_ids,
-                name="sparse_embedding_lookup_%s" % feat,
-                ts=features['dense_ts'][0])
+                name="sparse_embedding_lookup_%s" % feat)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
@@ -404,12 +408,18 @@ def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_
                     ids=fea_ids,
                     padding_cols=task_yaml['sparse_seq_len'],
                     name="lm_seq_embedding_lookup_%s" % feat)
+                # embedding_real = ts.embedding_lookup_ops.embedding_lookup(
+                #     params=emb_variables[max_emb_size],
+                #     ids=fea_ids,
+                #     padding_cols=task_yaml['sparse_seq_len'],
+                #     name="sparse_seq_embedding_lookup_%s" % feat,
+                #     ts=features['dense_ts'][0]
+                # )
                 embedding_real = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
                     padding_cols=task_yaml['sparse_seq_len'],
-                    name="sparse_seq_embedding_lookup_%s" % feat,
-                    ts=features['dense_ts'][0]
+                    name="sparse_seq_embedding_lookup_%s" % feat
                 )
                 # logging.info("i={},feat={},fea_ids={},lm_embedding={},embedding_real={}".format(i, feat, fea_ids, lm_embedding,embedding_real))
             lm_embedding = tf.stop_gradient(lm_embedding)
@@ -418,11 +428,16 @@ def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_
             cos_round = tf.cast(tf.round(-tf.keras.losses.cosine_similarity(lm_emb_64_t50, lm_embedding, axis=-1) * 200), dtype=tf.int64)
 
             # step2:逻辑:用计算出来的分桶look up 一张1维的emb table 作为attw
+            # embedding_cos = ts.embedding_lookup_ops.embedding_lookup(
+            #     params=emb_variables[1],
+            #     ids=cos_round,
+            #     name="cos_seq_embedding_lookup_%s" % feat,
+            #     ts=features['dense_ts'][0]
+            # )
             embedding_cos = ts.embedding_lookup_ops.embedding_lookup(
                 params=emb_variables[1],
                 ids=cos_round,
-                name="cos_seq_embedding_lookup_%s" % feat,
-                ts=features['dense_ts'][0]
+                name="cos_seq_embedding_lookup_%s" % feat
             )
             cos_value = tf.tile(embedding_cos, [1, 1, max_emb_size])
 
@@ -432,11 +447,16 @@ def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_
             # logging.info("i={},feat={},cos_round={},embedding_cos={},cos_value={},embedding={}".format(i, feat, cos_round, embedding_cos, cos_value,embedding))
 
             # step4:逻辑: look up 24 维的emb特征直接做sum pooling 和max pooling
+            # embedding_sim = ts.embedding_lookup_ops.embedding_lookup(
+            #     params=emb_variables[max_emb_size],
+            #     ids=cos_round,
+            #     name="embedding_sim_lookup_%s" % feat,
+            #     ts=features['dense_ts'][0]
+            # )
             embedding_sim = ts.embedding_lookup_ops.embedding_lookup(
                 params=emb_variables[max_emb_size],
                 ids=cos_round,
-                name="embedding_sim_lookup_%s" % feat,
-                ts=features['dense_ts'][0]
+                name="embedding_sim_lookup_%s" % feat
             )
             embedding_cos_sum = tf.math.reduce_sum(embedding_sim, axis=1, keepdims=True)
             embedding_cos_max = tf.math.reduce_max(embedding_sim, axis=1, keepdims=True)
@@ -470,14 +490,22 @@ def get_sparse_seq_embedded_v3(features, emb_variables, conf_parser, mode, back_
             else:
                 fea_ids = features[feat]
                 ## 在csr格式下，reduce_keep_dims=True这个参数不生效，所以这样执行后的embedding shape是(None,24)
+                # embedding = ts.embedding_lookup_ops.embedding_lookup(
+                #     params=emb_variables[max_emb_size],
+                #     ids=fea_ids,
+                #     reduce_axis=1,
+                #     reduce_combiner='sum',
+                #     reduce_keep_dims=True,
+                #     name="sparse_seq_embedding_lookup_%s" % feat,
+                #     ts=features['dense_ts'][0]
+                # )
                 embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
                     reduce_axis=1,
                     reduce_combiner='sum',
                     reduce_keep_dims=True,
-                    name="sparse_seq_embedding_lookup_%s" % feat,
-                    ts=features['dense_ts'][0]
+                    name="sparse_seq_embedding_lookup_%s" % feat
                 )
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
