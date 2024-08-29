@@ -14,6 +14,8 @@ def get_dense_feature(conf_parser):
     # tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
     dense_seq_feature_list = conf_parser.feature_conf.dense_seq_feat
     # tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,default_value=[0] * dense_seq_len)
+    logging.info("get_dense_feature dense_feature_list is {}".format(dense_feature_list))
+    logging.info("get_dense_feature dense_seq_feature_list is {}".format(dense_seq_feature_list))
     feat2emb = []
     for one_feat in dense_feature_list:
         one_feat = tf.reshape(one_feat, shape=[-1, 1])
