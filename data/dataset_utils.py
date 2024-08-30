@@ -42,8 +42,8 @@ def parse_fn(serialized, conf_parser):
         features[label] = tf.io.FixedLenFeature(shape=[1], dtype=tf.float32)
 
     features["logid"] = tf.io.FixedLenFeature(shape=[1], dtype=tf.string, default_value="")
-    # return tf.io.parse_example(serialized, features)
-    return ts.io.parse_thor_example(serialized, features)
+    return tf.io.parse_example(serialized, features)
+    # return ts.io.parse_thor_example(serialized, features)
 
 def parse_fn_export_gpu(serialized, conf_parser):
     feat_params = conf_parser.feature_conf.feature_yaml
