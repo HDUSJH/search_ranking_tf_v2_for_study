@@ -227,7 +227,7 @@ def model_fn(features, mode, params):
     logging.info("227")
     dense_feature_fc_input = get_dense_feature(features,params)
     #Tensor("dense_feature_concat_fc_inputs:0", shape=(None, 288), dtype=float32)
-    logging.info("dense_feature_fc_input is {}".format(dense_feature_fc_input))
+    logging.info("dense_feature_fc_input is {}".format(dense_feature_fc_input))#dense_feature_fc_input is Tensor("dense_feature_concat_fc_inputs:0", shape=(None, 234), dtype=float32)
     logging.info("231")
     expanded_tensor = tf.expand_dims(dense_feature_fc_input, axis=1)
     inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [expanded_tensor]
@@ -265,7 +265,10 @@ def model_fn(features, mode, params):
     dcn_senet_sparse_fc_inputs[2] = dcn_seq_emb
 
     logging.info("{} dcn_senet_sparse_fc_inputs is {}".format(datetime_now, dcn_senet_sparse_fc_inputs))
-
+    #dcn_senet_sparse_fc_inputs is [<tf.Tensor 'GatherV2:0' shape=(None, 15, 24) dtype=float32>,
+    # <tf.Tensor 'Mul_1:0' shape=(None, 201, 12) dtype=float32>,
+    # <tf.Tensor 'GatherV2_1:0' shape=(None, 27, 24) dtype=float32>,
+    # <tf.Tensor 'Mul_3:0' shape=(None, 1, 234) dtype=float32>]
     logging.info("debug>>> ------ build first fc -------")
     deep_feats = [tf.compat.v1.layers.flatten(sparse_fc_input) for sparse_fc_input in senet_sparse_fc_inputs]
     logging.info("idx=1 tensor is {}".format(deep_feats))
