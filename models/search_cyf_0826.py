@@ -492,12 +492,15 @@ def model_fn(features, mode, params):
         log_info.update(tower2bias_avg)
 
         all_fe_map = {}
+        upsert_feat_map = {}
+        upsert_seq_feat_p2_map = {}
+        upsert_seq_feat_p3_map = {}
         all_fe_map.update(sparse_max_emb_size_map)
         all_fe_map.update(sparse_min_emb_size_map)
         all_fe_map.update(sparse_seq_map)
-        # all_fe_map.update(upsert_feat_map)
-        # all_fe_map.update(upsert_seq_feat_p2_map)
-        # all_fe_map.update(upsert_seq_feat_p3_map)
+        all_fe_map.update(upsert_feat_map)
+        all_fe_map.update(upsert_seq_feat_p2_map)
+        all_fe_map.update(upsert_seq_feat_p3_map)
         var_split_map = {
             "mlp_out_mlp_0/kernel": all_fe_map
         }
@@ -509,9 +512,9 @@ def model_fn(features, mode, params):
         save_variable_hook = SaveVariableHook_v2(var_split_map=var_split_map, sparse_24_map=sparse_max_emb_size_map,
                                                  sparse_12_map=sparse_min_emb_size_map,
                                                  sparse_seq_map=sparse_seq_map,
-                                                 # upsert_feat_map=upsert_feat_map,
-                                                 # upsert_seq_feat_p2_map=upsert_seq_feat_p2_map,
-                                                 # upsert_seq_feat_p3_map=upsert_seq_feat_p3_map,
+                                                 upsert_feat_map=upsert_feat_map,
+                                                 upsert_seq_feat_p2_map=upsert_seq_feat_p2_map,
+                                                 upsert_seq_feat_p3_map=upsert_seq_feat_p3_map,
                                                  _mlp_nums=task_yaml["hidden_units"][0],
                                                  _l2_reg=task_yaml['l2_reg'],
                                                  kernel_initializer=task_yaml['kernel_initializer'])
@@ -534,9 +537,9 @@ def model_fn(features, mode, params):
                                                                   sparse_24_map=sparse_max_emb_size_map,
                                                                   sparse_12_map=sparse_min_emb_size_map,
                                                                   sparse_seq_map=sparse_seq_map,
-                                                                  # upsert_feat_map=upsert_feat_map,
-                                                                  # upsert_seq_feat_p2_map=upsert_seq_feat_p2_map,
-                                                                  # upsert_seq_feat_p3_map=upsert_seq_feat_p3_map,
+                                                                  upsert_feat_map=upsert_feat_map,
+                                                                  upsert_seq_feat_p2_map=upsert_seq_feat_p2_map,
+                                                                  upsert_seq_feat_p3_map=upsert_seq_feat_p3_map,
                                                                   _mlp_nums=task_yaml["hidden_units"][0],
                                                                   _l2_reg=task_yaml['l2_reg'],
                                                                   kernel_initializer=task_yaml['kernel_initializer'])
