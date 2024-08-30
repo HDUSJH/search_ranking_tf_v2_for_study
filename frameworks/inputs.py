@@ -117,7 +117,8 @@ def get_dense_feature(features,conf_parser):
     # logging.info("get_dense_feature dense_seq_feature_list is {}".format(dense_seq_feature_list))--['qprice_10187_dense_seq_10:50', 'qprice_10187_dense_seq_11:50',]
     dense_feat_fc_input = tf.concat([tf.reshape(features[str(i)], [-1, 1]) for i in dense_feature_list], axis=1, name='dense_concat_fc_inputs')
     dense_seq_feat_fc_input = tf.concat([tf.reshape(features[str(i)], [-1, 1]) for i in dense_seq_feature_list], axis=1, name='dense_concat_fc_inputs')
-
+    logging.info("dense_feat_fc_input is {}".format(dense_feat_fc_input))
+    logging.info("dense_seq_feat_fc_input is {}".format(dense_seq_feat_fc_input))
     dense_feature_fc_input = tf.concat([dense_feat_fc_input,dense_seq_feat_fc_input],axis=1,name='dense_feature_concat_fc_inputs')
     return dense_feature_fc_input
 
