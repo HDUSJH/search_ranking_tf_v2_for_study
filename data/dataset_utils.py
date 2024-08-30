@@ -19,7 +19,8 @@ def parse_fn(serialized, conf_parser):
 
     for feat in conf_parser.feature_conf.sparse_seq_feat:
         #非csr方式
-        features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,default_value=[0] * sparse_seq_len)
+        # features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,default_value=[0] * sparse_seq_len)
+        features[feat] = tf.io.VarLenFeature(dtype=tf.int64)
         #csr方式
         # features[feat] = ts.io.SimpleCSRFeatureConfig(value_name=f"{feat}_index",
         #                              offset_name=f"{feat}_offset",

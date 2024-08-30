@@ -173,220 +173,220 @@ level_0:
     id: 3938264874209664
   - name: uprice_10186_sparse_b19
     dim: 1
-    id: 6760777710029494
+    id: 9919356098598344
   - name: uprice_10186_sparse_b20
     dim: 1
-    id: 4990343888930649
+    id: 5964700069984741
   - name: uprice_10186_sparse_b21
     dim: 1
-    id: 8979804928865652
+    id: 876417329184388
   - name: uprice_10186_sparse_b22
     dim: 1
-    id: 2187719926234661
+    id: 6795463323326407
   - name: uprice_10186_sparse_b23
     dim: 1
-    id: 1292099606284794
+    id: 7424074621551302
   - name: uprice_10186_sparse_b24
     dim: 1
-    id: 4510297139982215
+    id: 6844208100210408
   - name: uprice_10186_sparse_b25
     dim: 1
-    id: 5704566066227331
+    id: 1038522473465970
   - name: uprice_10186_sparse_b26
     dim: 1
-    id: 3064647785410237
+    id: 8582890853211812
   - name: uprice_10186_sparse_b27
     dim: 1
-    id: 5100232026820817
+    id: 6671144653777892
   - name: uprice_10186_sparse_c19
     dim: 1
-    id: 4364350719928062
+    id: 9310605784169687
   - name: uprice_10186_sparse_c20
     dim: 1
-    id: 3238156319635625
+    id: 9155962210508892
   - name: uprice_10186_sparse_c21
     dim: 1
-    id: 9452773389322405
+    id: 6451693500734707
   - name: uprice_10186_sparse_c22
     dim: 1
-    id: 9359463273001086
+    id: 8519276856133166
   - name: uprice_10186_sparse_c23
     dim: 1
-    id: 7921699061992013
+    id: 7594693530361080
   - name: uprice_10186_sparse_c24
     dim: 1
-    id: 5339098020085693
+    id: 588355923953051
   - name: uprice_10186_sparse_c25
     dim: 1
-    id: 3534285287529688
+    id: 6039129054930050
   - name: uprice_10186_sparse_c26
     dim: 1
-    id: 1087548615285753
+    id: 5612912474584872
   - name: uprice_10186_sparse_c27
     dim: 1
-    id: 8566194573091182
+    id: 2783624047884141
   - name: uprice_10186_sparse_d19
     dim: 1
-    id: 4326761532630872
+    id: 7373013416870265
   - name: uprice_10186_sparse_d20
     dim: 1
-    id: 6721323997330893
+    id: 5743106779098536
   - name: uprice_10186_sparse_d21
     dim: 1
-    id: 4710503013744046
+    id: 5499606315634710
   - name: uprice_10186_sparse_d22
     dim: 1
-    id: 4757983324118399
+    id: 161630438679736
   - name: uprice_10186_sparse_d23
     dim: 1
-    id: 1707857916115984
+    id: 1124885613954173
   - name: uprice_10186_sparse_d24
     dim: 1
-    id: 5957576952301891
+    id: 9246111784961109
   - name: uprice_10186_sparse_d25
     dim: 1
-    id: 4601070789619998
+    id: 4259799306015303
   - name: uprice_10186_sparse_d26
     dim: 1
-    id: 1282301291084888
+    id: 6479586498970808
   - name: uprice_10186_sparse_d27
     dim: 1
-    id: 4989914227469611
+    id: 8694255856976829
   - name: uprice_10186_sparse_e19
     dim: 1
-    id: 3574470782957651
+    id: 4610310239529763
   - name: uprice_10186_sparse_e20
     dim: 1
-    id: 7889257612679099
+    id: 4279539638943922
   - name: uprice_10186_sparse_e21
     dim: 1
-    id: 7613907076605076
+    id: 3287568513373601
   - name: uprice_10186_sparse_e22
     dim: 1
-    id: 7479271592858757
+    id: 4374080226312854
   - name: uprice_10186_sparse_e23
     dim: 1
-    id: 3653230683430253
+    id: 4802476799232622
   - name: uprice_10186_sparse_e24
     dim: 1
-    id: 2777687939773590
+    id: 1150559840183542
   - name: uprice_10186_sparse_e25
     dim: 1
-    id: 5666751994785439
+    id: 2369812006949016
   - name: uprice_10186_sparse_e26
     dim: 1
-    id: 9310334695990301
+    id: 711468047052303
   - name: uprice_10186_sparse_e27
     dim: 1
-    id: 1902899827105016
+    id: 7925962750548259
   - name: uprice_10186_sparse_f19
     dim: 1
-    id: 2561977237575367
+    id: 4894019449633853
   - name: uprice_10186_sparse_f20
     dim: 1
-    id: 9840687869581188
+    id: 9518790238982472
   - name: uprice_10186_sparse_f21
     dim: 1
-    id: 9200932136630966
+    id: 5784916278136027
   - name: uprice_10186_sparse_f22
     dim: 1
-    id: 2478023665368084
+    id: 6251778901815026
   - name: uprice_10186_sparse_f23
     dim: 1
-    id: 4481284063560470
+    id: 1570772848540402
   - name: uprice_10186_sparse_f24
     dim: 1
-    id: 703332296299657
+    id: 7369078603428956
   - name: uprice_10186_sparse_f25
     dim: 1
-    id: 4234023649205676
+    id: 439929585004195
   - name: uprice_10186_sparse_f26
     dim: 1
-    id: 3413815237029503
+    id: 7224069633068738
   - name: uprice_10186_sparse_f27
     dim: 1
-    id: 6410189280175150
+    id: 1411058495904626
   - name: uprice_10186_sparse_g19
     dim: 1
-    id: 3013287526038186
+    id: 6635994378050384
   - name: uprice_10186_sparse_g20
     dim: 1
-    id: 9532907696157857
+    id: 1251892266147198
   - name: uprice_10186_sparse_g21
     dim: 1
-    id: 1833311671524191
+    id: 8157224992136194
   - name: uprice_10186_sparse_g22
     dim: 1
-    id: 7822515647085874
+    id: 8755322447315049
   - name: uprice_10186_sparse_g23
     dim: 1
-    id: 2539847387322872
+    id: 3714593386822904
   - name: uprice_10186_sparse_g24
     dim: 1
-    id: 4599914578600546
+    id: 3567643004078780
   - name: uprice_10186_sparse_g25
     dim: 1
-    id: 2465415859312753
+    id: 6506403153620347
   - name: uprice_10186_sparse_g26
     dim: 1
-    id: 1098538147817307
+    id: 8788792629703854
   - name: uprice_10186_sparse_g27
     dim: 1
-    id: 9358967913572022
+    id: 2532155646883857
   - name: uprice_10186_sparse_h19
     dim: 1
-    id: 5316371870556310
+    id: 9390040530571364
   - name: uprice_10186_sparse_h20
     dim: 1
-    id: 997160691406602
+    id: 429038162767907
   - name: uprice_10186_sparse_h21
     dim: 1
-    id: 3596906358112737
+    id: 957429915277205
   - name: uprice_10186_sparse_h22
     dim: 1
-    id: 6227740065640789
+    id: 1669208442918806
   - name: uprice_10186_sparse_h23
     dim: 1
-    id: 6619495329451424
+    id: 662031419725113
   - name: uprice_10186_sparse_h24
     dim: 1
-    id: 3609519855374521
+    id: 9491403645234620
   - name: uprice_10186_sparse_h25
     dim: 1
-    id: 8832963180124189
+    id: 211505007434192
   - name: uprice_10186_sparse_h26
     dim: 1
-    id: 8599494940592443
+    id: 4629357309413381
   - name: uprice_10186_sparse_h27
     dim: 1
-    id: 7897295013480878
+    id: 353768911021906
   - name: uprice_10186_sparse_i19
     dim: 1
-    id: 2736084372675972
+    id: 7159807523442511
   - name: uprice_10186_sparse_i20
     dim: 1
-    id: 3794782850039379
+    id: 9702217766593634
   - name: uprice_10186_sparse_i21
     dim: 1
-    id: 1651754156144448
+    id: 6233328083354407
   - name: uprice_10186_sparse_i22
     dim: 1
-    id: 3197860019912627
+    id: 8460606967824136
   - name: uprice_10186_sparse_i23
     dim: 1
-    id: 4899748196164642
+    id: 5463450487333994
   - name: uprice_10186_sparse_i24
     dim: 1
-    id: 1544554320627126
+    id: 7612334195400108
   - name: uprice_10186_sparse_i25
     dim: 1
-    id: 7282135620482809
+    id: 4534079276979151
   - name: uprice_10186_sparse_i26
     dim: 1
-    id: 2578335584881267
+    id: 3914947378717635
   - name: uprice_10186_sparse_i27
     dim: 1
-    id: 9191119515314822
+    id: 2507558360202784
   - name: uprice_10186_sparse_j19
     dim: 1
     id: 3453140259922173
@@ -443,31 +443,31 @@ level_0:
     id: 4423668499237313
   - name: uprice_10186_sparse_l19
     dim: 1
-    id: 2437948776287015
+    id: 5086373072202321
   - name: uprice_10186_sparse_l20
     dim: 1
-    id: 1371429909269692
+    id: 4663158286974307
   - name: uprice_10186_sparse_l21
     dim: 1
-    id: 2220408123041635
+    id: 4203651615698229
   - name: uprice_10186_sparse_l22
     dim: 1
-    id: 1596016214409847
+    id: 5404611189229447
   - name: uprice_10186_sparse_l23
     dim: 1
-    id: 2663417333193953
+    id: 5125185836830879
   - name: uprice_10186_sparse_l24
     dim: 1
-    id: 7900775720352961
+    id: 3757251529360186
   - name: uprice_10186_sparse_l25
     dim: 1
-    id: 7989229509256609
+    id: 942928675859759
   - name: uprice_10186_sparse_l26
     dim: 1
-    id: 3405896253989777
+    id: 170579330778694
   - name: uprice_10186_sparse_l27
     dim: 1
-    id: 4835088676835691
+    id: 8672084960063140
   - name: uprice_10186_sparse_m19
     dim: 1
     id: 6272989165489483
@@ -1106,77 +1106,77 @@ level_0:
     dim: 50
     id: 2261538963920183
   - name: uprice_10186_sparse_seq_b7
-    dim: 100
-    id: 9569671131568844
+    dim: 50
+    id: 4476482463390110
   - name: uprice_10186_sparse_seq_b8
-    dim: 100
-    id: 3777451847565781
+    dim: 50
+    id: 8751626560973529
   - name: uprice_10186_sparse_seq_b9
-    dim: 100
-    id: 6014569155502584
+    dim: 50
+    id: 9578392365026326
   - name: uprice_10186_sparse_seq_c7
-    dim: 100
-    id: 6216375807240684
+    dim: 50
+    id: 6927846234936176
   - name: uprice_10186_sparse_seq_c8
-    dim: 100
-    id: 9434692607430622
+    dim: 50
+    id: 4303954247464914
   - name: uprice_10186_sparse_seq_c9
-    dim: 100
-    id: 5036981739873778
+    dim: 50
+    id: 6086628912868602
   - name: uprice_10186_sparse_seq_d7
-    dim: 100
-    id: 6932564022274862
+    dim: 50
+    id: 430349554407959
   - name: uprice_10186_sparse_seq_d8
-    dim: 100
-    id: 1581243711390285
+    dim: 50
+    id: 571168714077661
   - name: uprice_10186_sparse_seq_d9
-    dim: 100
-    id: 2199024472650110
+    dim: 50
+    id: 98045997839038
   - name: uprice_10186_sparse_seq_e7
-    dim: 100
-    id: 8107325935292187
+    dim: 50
+    id: 5144421113412240
   - name: uprice_10186_sparse_seq_e8
-    dim: 100
-    id: 7420656754922654
+    dim: 50
+    id: 8809149121221485
   - name: uprice_10186_sparse_seq_e9
-    dim: 100
-    id: 1885864415352265
+    dim: 50
+    id: 7380870313278422
   - name: uprice_10186_sparse_seq_f7
-    dim: 100
-    id: 4327215691481659
+    dim: 50
+    id: 5367200955712483
   - name: uprice_10186_sparse_seq_f8
-    dim: 100
-    id: 8698080277481470
+    dim: 50
+    id: 9145949334180999
   - name: uprice_10186_sparse_seq_f9
-    dim: 100
-    id: 5408900518140742
+    dim: 50
+    id: 96399117412105
   - name: uprice_10186_sparse_seq_g7
-    dim: 100
-    id: 6442323939591111
+    dim: 50
+    id: 1288802167248077
   - name: uprice_10186_sparse_seq_g8
-    dim: 100
-    id: 7019300628562461
+    dim: 50
+    id: 7400675913768540
   - name: uprice_10186_sparse_seq_g9
-    dim: 100
-    id: 7476353790077097
+    dim: 50
+    id: 3518560516526
   - name: uprice_10186_sparse_seq_h7
-    dim: 100
-    id: 4180171224510880
+    dim: 50
+    id: 3308257380437924
   - name: uprice_10186_sparse_seq_h8
-    dim: 100
-    id: 5778720073915775
+    dim: 50
+    id: 9252667750170228
   - name: uprice_10186_sparse_seq_h9
-    dim: 100
-    id: 4437028262005164
+    dim: 50
+    id: 2317522144038253
   - name: uprice_10186_sparse_seq_i7
-    dim: 100
-    id: 2570519998611235
+    dim: 50
+    id: 4695541033333572
   - name: uprice_10186_sparse_seq_i8
-    dim: 100
-    id: 611817474270543
+    dim: 50
+    id: 2198515647356287
   - name: uprice_10186_sparse_seq_i9
-    dim: 100
-    id: 8781222559487563
+    dim: 50
+    id: 9805671985773860
   - name: uprice_10186_sparse_seq_j7
     dim: 50
     id: 5647041646899451
@@ -1196,14 +1196,14 @@ level_0:
     dim: 50
     id: 8106307677805048
   - name: uprice_10186_sparse_seq_l7
-    dim: 100
-    id: 3533314592454760
+    dim: 50
+    id: 1870203434189266
   - name: uprice_10186_sparse_seq_l8
-    dim: 100
-    id: 8621952580034155
+    dim: 50
+    id: 7671934180247106
   - name: uprice_10186_sparse_seq_l9
-    dim: 100
-    id: 4365945398896740
+    dim: 50
+    id: 9199098322796738
   - name: uprice_10186_sparse_seq_m7
     dim: 50
     id: 2405289791410547
@@ -1489,220 +1489,220 @@ level_0:
     id: 5140368355387040
   - name: uprice_10186_dense_b10
     dim: 1
-    id: 2190227237092818
+    id: 2530761555905492
   - name: uprice_10186_dense_b11
     dim: 1
-    id: 3664907534693198
+    id: 5268716814269521
   - name: uprice_10186_dense_b12
     dim: 1
-    id: 7083985351630400
+    id: 5958783205933254
   - name: uprice_10186_dense_b13
     dim: 1
-    id: 2529314508192269
+    id: 3574940456911107
   - name: uprice_10186_dense_b14
     dim: 1
-    id: 2767562728232799
+    id: 7706885693459058
   - name: uprice_10186_dense_b15
     dim: 1
-    id: 1386504391752667
+    id: 7160564820910405
   - name: uprice_10186_dense_b16
     dim: 1
-    id: 8044205456651108
+    id: 9208368901747633
   - name: uprice_10186_dense_b17
     dim: 1
-    id: 5432204025143568
+    id: 9456941194836020
   - name: uprice_10186_dense_b18
     dim: 1
-    id: 1834053310756640
+    id: 2237529136191323
   - name: uprice_10186_dense_c10
     dim: 1
-    id: 4738591109884084
+    id: 913340301500504
   - name: uprice_10186_dense_c11
     dim: 1
-    id: 9533979194376425
+    id: 1410983962815874
   - name: uprice_10186_dense_c12
     dim: 1
-    id: 2306188733466134
+    id: 5986354869551599
   - name: uprice_10186_dense_c13
     dim: 1
-    id: 3454130039720803
+    id: 5855670191525293
   - name: uprice_10186_dense_c14
     dim: 1
-    id: 6623572688005815
+    id: 819358668844572
   - name: uprice_10186_dense_c15
     dim: 1
-    id: 5729549600446833
+    id: 6579519227617793
   - name: uprice_10186_dense_c16
     dim: 1
-    id: 5589215005814072
+    id: 1499412992560165
   - name: uprice_10186_dense_c17
     dim: 1
-    id: 971047905153946
+    id: 9314161465535841
   - name: uprice_10186_dense_c18
     dim: 1
-    id: 9276665815625569
+    id: 5618732898410635
   - name: uprice_10186_dense_d10
     dim: 1
-    id: 1544171186067253
+    id: 3963945503772490
   - name: uprice_10186_dense_d11
     dim: 1
-    id: 1443787955939331
+    id: 7321787583599481
   - name: uprice_10186_dense_d12
     dim: 1
-    id: 8479213833917435
+    id: 3061196759566510
   - name: uprice_10186_dense_d13
     dim: 1
-    id: 8891192481835280
+    id: 9160216129208916
   - name: uprice_10186_dense_d14
     dim: 1
-    id: 7816182848737820
+    id: 7189695216718822
   - name: uprice_10186_dense_d15
     dim: 1
-    id: 7108526847638083
+    id: 7169675065224203
   - name: uprice_10186_dense_d16
     dim: 1
-    id: 9294586084399258
+    id: 9060425313947770
   - name: uprice_10186_dense_d17
     dim: 1
-    id: 2071668716144198
+    id: 6172904012427690
   - name: uprice_10186_dense_d18
     dim: 1
-    id: 8026710540297669
+    id: 2916551854584303
   - name: uprice_10186_dense_e10
     dim: 1
-    id: 6533840197523183
+    id: 4429279732077377
   - name: uprice_10186_dense_e11
     dim: 1
-    id: 5456518371440337
+    id: 1997321861653222
   - name: uprice_10186_dense_e12
     dim: 1
-    id: 7504356262468473
+    id: 1378810295377569
   - name: uprice_10186_dense_e13
     dim: 1
-    id: 9610816045313577
+    id: 1740615072037110
   - name: uprice_10186_dense_e14
     dim: 1
-    id: 534063827288379
+    id: 3836454812273307
   - name: uprice_10186_dense_e15
     dim: 1
-    id: 6010222672538506
+    id: 6364066672460031
   - name: uprice_10186_dense_e16
     dim: 1
-    id: 6367294439033374
+    id: 1605825657150636
   - name: uprice_10186_dense_e17
     dim: 1
-    id: 3261426997625293
+    id: 9143028993193772
   - name: uprice_10186_dense_e18
     dim: 1
-    id: 7021484217545923
+    id: 2243495351461969
   - name: uprice_10186_dense_f10
     dim: 1
-    id: 2135707199807649
+    id: 5429273780957698
   - name: uprice_10186_dense_f11
     dim: 1
-    id: 2891751636697971
+    id: 4957123292409045
   - name: uprice_10186_dense_f12
     dim: 1
-    id: 8469739446803068
+    id: 9671121298705809
   - name: uprice_10186_dense_f13
     dim: 1
-    id: 9553422686404146
+    id: 8944840340022156
   - name: uprice_10186_dense_f14
     dim: 1
-    id: 6960012417219154
+    id: 3057235226831426
   - name: uprice_10186_dense_f15
     dim: 1
-    id: 6218989496785437
+    id: 4615330582625021
   - name: uprice_10186_dense_f16
     dim: 1
-    id: 6330182350299163
+    id: 8579661043809736
   - name: uprice_10186_dense_f17
     dim: 1
-    id: 1914486754461699
+    id: 1073217661806665
   - name: uprice_10186_dense_f18
     dim: 1
-    id: 4937988218866155
+    id: 9008644991852613
   - name: uprice_10186_dense_g10
     dim: 1
-    id: 7558834149831326
+    id: 2968329469568883
   - name: uprice_10186_dense_g11
     dim: 1
-    id: 924384086079747
+    id: 4080425805109311
   - name: uprice_10186_dense_g12
     dim: 1
-    id: 6385879353042829
+    id: 8675903765930082
   - name: uprice_10186_dense_g13
     dim: 1
-    id: 1350968608791354
+    id: 8858320098802790
   - name: uprice_10186_dense_g14
     dim: 1
-    id: 8077511773936272
+    id: 2087211685688658
   - name: uprice_10186_dense_g15
     dim: 1
-    id: 7233385942595700
+    id: 9072387317068727
   - name: uprice_10186_dense_g16
     dim: 1
-    id: 3076604414602476
+    id: 3518662238800697
   - name: uprice_10186_dense_g17
     dim: 1
-    id: 2260856768218128
+    id: 644770188454585
   - name: uprice_10186_dense_g18
     dim: 1
-    id: 9874507075709044
+    id: 4101287168106027
   - name: uprice_10186_dense_h10
     dim: 1
-    id: 1082658165641923
+    id: 2987044385006767
   - name: uprice_10186_dense_h11
     dim: 1
-    id: 7408038541636734
+    id: 3438528566722917
   - name: uprice_10186_dense_h12
     dim: 1
-    id: 2616459495550815
+    id: 1164733878086362
   - name: uprice_10186_dense_h13
     dim: 1
-    id: 9246314689536220
+    id: 9802717855429734
   - name: uprice_10186_dense_h14
     dim: 1
-    id: 5071141109988795
+    id: 9461196918549140
   - name: uprice_10186_dense_h15
     dim: 1
-    id: 701673212726374
+    id: 1589467389111250
   - name: uprice_10186_dense_h16
     dim: 1
-    id: 7418962360040969
+    id: 9670278335511470
   - name: uprice_10186_dense_h17
     dim: 1
-    id: 1505920236047006
+    id: 3375020128596927
   - name: uprice_10186_dense_h18
     dim: 1
-    id: 9605229201869576
+    id: 4737399186833260
   - name: uprice_10186_dense_i10
     dim: 1
-    id: 8722519289446030
+    id: 9844449725112284
   - name: uprice_10186_dense_i11
     dim: 1
-    id: 7172827352613758
+    id: 5791629445424903
   - name: uprice_10186_dense_i12
     dim: 1
-    id: 9177037275530055
+    id: 1612309648164271
   - name: uprice_10186_dense_i13
     dim: 1
-    id: 5055721421155137
+    id: 8962624329710166
   - name: uprice_10186_dense_i14
     dim: 1
-    id: 7347231034110580
+    id: 6150019900930925
   - name: uprice_10186_dense_i15
     dim: 1
-    id: 9233558326931829
+    id: 4052374780184800
   - name: uprice_10186_dense_i16
     dim: 1
-    id: 6442188061454727
+    id: 7423175807567835
   - name: uprice_10186_dense_i17
     dim: 1
-    id: 3360167468372730
+    id: 4733300621385310
   - name: uprice_10186_dense_i18
     dim: 1
-    id: 6873901943643834
+    id: 319321073340896
   - name: uprice_10186_dense_j10
     dim: 1
     id: 6324151161816703
@@ -1759,31 +1759,31 @@ level_0:
     id: 2251630939690515
   - name: uprice_10186_dense_l10
     dim: 1
-    id: 7348066826458657
+    id: 1663560367620499
   - name: uprice_10186_dense_l11
     dim: 1
-    id: 2485428347064901
+    id: 618472811029104
   - name: uprice_10186_dense_l12
     dim: 1
-    id: 8531280357130411
+    id: 1095020808440394
   - name: uprice_10186_dense_l13
     dim: 1
-    id: 5234540849770061
+    id: 2234190295081980
   - name: uprice_10186_dense_l14
     dim: 1
-    id: 5368000797558915
+    id: 4655565646778488
   - name: uprice_10186_dense_l15
     dim: 1
-    id: 6032895283009104
+    id: 9459289654716128
   - name: uprice_10186_dense_l16
     dim: 1
-    id: 3105778128498456
+    id: 9996733038070305
   - name: uprice_10186_dense_l17
     dim: 1
-    id: 5816934111873445
+    id: 3397221487792020
   - name: uprice_10186_dense_l18
     dim: 1
-    id: 7729313174917467
+    id: 1895114438114103
   - name: uprice_10186_dense_m10
     dim: 1
     id: 5897832557809366
@@ -2005,149 +2005,149 @@ level_0:
     dim: 50
     id: 1510260324641567
   - name: uprice_10186_dense_seq_b1
-    dim: 100
-    id: 1457553701191341
+    dim: 50
+    id: 5048948126580648
   - name: uprice_10186_dense_seq_b2
-    dim: 100
-    id: 1497959055947153
+    dim: 50
+    id: 1252891308964204
   - name: uprice_10186_dense_seq_b3
-    dim: 100
-    id: 4311843294616573
+    dim: 50
+    id: 8254701359856640
   - name: uprice_10186_dense_seq_b4
-    dim: 100
-    id: 9723107619966803
+    dim: 50
+    id: 6842537235184945
   - name: uprice_10186_dense_seq_b5
-    dim: 100
-    id: 9789142965108614
+    dim: 50
+    id: 7164208509359474
   - name: uprice_10186_dense_seq_b6
-    dim: 100
-    id: 4552750667556187
+    dim: 50
+    id: 5784270983519245
   - name: uprice_10186_dense_seq_c1
-    dim: 100
-    id: 1931451791072333
+    dim: 50
+    id: 8916744773749938
   - name: uprice_10186_dense_seq_c2
-    dim: 100
-    id: 2953876950464217
+    dim: 50
+    id: 8396131150917124
   - name: uprice_10186_dense_seq_c3
-    dim: 100
-    id: 5693221357814238
+    dim: 50
+    id: 4051677055380482
   - name: uprice_10186_dense_seq_c4
-    dim: 100
-    id: 8335004659998029
+    dim: 50
+    id: 137649773827425
   - name: uprice_10186_dense_seq_c5
-    dim: 100
-    id: 9073017271756036
+    dim: 50
+    id: 8583683512385725
   - name: uprice_10186_dense_seq_c6
-    dim: 100
-    id: 553263150969457
+    dim: 50
+    id: 1538054105631689
   - name: uprice_10186_dense_seq_d1
-    dim: 100
-    id: 1115681366000640
+    dim: 50
+    id: 5065544618737617
   - name: uprice_10186_dense_seq_d2
-    dim: 100
-    id: 1383964277219470
+    dim: 50
+    id: 8564993555076835
   - name: uprice_10186_dense_seq_d3
-    dim: 100
-    id: 6349283703099560
+    dim: 50
+    id: 6374741763687622
   - name: uprice_10186_dense_seq_d4
-    dim: 100
-    id: 5041343487918812
+    dim: 50
+    id: 2748925292650491
   - name: uprice_10186_dense_seq_d5
-    dim: 100
-    id: 205426764372410
+    dim: 50
+    id: 9240474252388102
   - name: uprice_10186_dense_seq_d6
-    dim: 100
-    id: 6765861562654893
+    dim: 50
+    id: 9432309880430015
   - name: uprice_10186_dense_seq_e1
-    dim: 100
-    id: 8516008708618605
+    dim: 50
+    id: 6006191204866592
   - name: uprice_10186_dense_seq_e2
-    dim: 100
-    id: 6816236673578764
+    dim: 50
+    id: 4019158647878947
   - name: uprice_10186_dense_seq_e3
-    dim: 100
-    id: 9503017102760437
+    dim: 50
+    id: 4240753950778230
   - name: uprice_10186_dense_seq_e4
-    dim: 100
-    id: 2192980614599311
+    dim: 50
+    id: 9249216796069520
   - name: uprice_10186_dense_seq_e5
-    dim: 100
-    id: 5746476877568481
+    dim: 50
+    id: 26902944283961
   - name: uprice_10186_dense_seq_e6
-    dim: 100
-    id: 763168775595417
+    dim: 50
+    id: 386304732848998
   - name: uprice_10186_dense_seq_f1
-    dim: 100
-    id: 1673438948887142
+    dim: 50
+    id: 8097638193652652
   - name: uprice_10186_dense_seq_f2
-    dim: 100
-    id: 61755482932182
+    dim: 50
+    id: 4075739514568693
   - name: uprice_10186_dense_seq_f3
-    dim: 100
-    id: 9011745771876747
+    dim: 50
+    id: 3500291369933419
   - name: uprice_10186_dense_seq_f4
-    dim: 100
-    id: 6637714504533128
+    dim: 50
+    id: 2709406727363215
   - name: uprice_10186_dense_seq_f5
-    dim: 100
-    id: 5125143667960374
+    dim: 50
+    id: 8263315829949773
   - name: uprice_10186_dense_seq_f6
-    dim: 100
-    id: 1477598874227933
+    dim: 50
+    id: 8616361424590464
   - name: uprice_10186_dense_seq_g1
-    dim: 100
-    id: 8446422363101471
+    dim: 50
+    id: 812489554122202
   - name: uprice_10186_dense_seq_g2
-    dim: 100
-    id: 404758088577153
+    dim: 50
+    id: 7280803828466248
   - name: uprice_10186_dense_seq_g3
-    dim: 100
-    id: 6338935488846125
+    dim: 50
+    id: 4910076459077376
   - name: uprice_10186_dense_seq_g4
-    dim: 100
-    id: 4093524346433510
+    dim: 50
+    id: 9171632685927289
   - name: uprice_10186_dense_seq_g5
-    dim: 100
-    id: 733152901156504
+    dim: 50
+    id: 5794420157332445
   - name: uprice_10186_dense_seq_g6
-    dim: 100
-    id: 7805413316128511
+    dim: 50
+    id: 3192878706166722
   - name: uprice_10186_dense_seq_h1
-    dim: 100
-    id: 7492807009582241
+    dim: 50
+    id: 3650746187799014
   - name: uprice_10186_dense_seq_h2
-    dim: 100
-    id: 7542830419092916
+    dim: 50
+    id: 7316169932734736
   - name: uprice_10186_dense_seq_h3
-    dim: 100
-    id: 891904760463004
+    dim: 50
+    id: 4897315234792571
   - name: uprice_10186_dense_seq_h4
-    dim: 100
-    id: 7382605601737545
+    dim: 50
+    id: 9738639515849190
   - name: uprice_10186_dense_seq_h5
-    dim: 100
-    id: 7126768707464162
+    dim: 50
+    id: 3444688226940977
   - name: uprice_10186_dense_seq_h6
-    dim: 100
-    id: 6770780617248382
+    dim: 50
+    id: 3414228604708798
   - name: uprice_10186_dense_seq_i1
-    dim: 100
-    id: 8057526335996382
+    dim: 50
+    id: 7131622930863878
   - name: uprice_10186_dense_seq_i2
-    dim: 100
-    id: 4421589223619214
+    dim: 50
+    id: 6270109830742442
   - name: uprice_10186_dense_seq_i3
-    dim: 100
-    id: 6349114445977700
+    dim: 50
+    id: 7861531318024446
   - name: uprice_10186_dense_seq_i4
-    dim: 100
-    id: 8329718498414950
+    dim: 50
+    id: 9086648900573037
   - name: uprice_10186_dense_seq_i5
-    dim: 100
-    id: 7468122332088474
+    dim: 50
+    id: 4727081385069581
   - name: uprice_10186_dense_seq_i6
-    dim: 100
-    id: 8199528909905578
+    dim: 50
+    id: 4335287933442629
   - name: uprice_10186_dense_seq_j1
     dim: 50
     id: 5488114720342735
@@ -2185,23 +2185,23 @@ level_0:
     dim: 50
     id: 2658579466943412
   - name: uprice_10186_dense_seq_l1
-    dim: 100
-    id: 5117844049345323
+    dim: 50
+    id: 630949614228224
   - name: uprice_10186_dense_seq_l2
-    dim: 100
-    id: 3284626083625970
+    dim: 50
+    id: 2661208218993614
   - name: uprice_10186_dense_seq_l3
-    dim: 100
-    id: 1404637938868562
+    dim: 50
+    id: 7533578425212257
   - name: uprice_10186_dense_seq_l4
-    dim: 100
-    id: 9128149012387710
+    dim: 50
+    id: 5372661276581439
   - name: uprice_10186_dense_seq_l5
-    dim: 100
-    id: 2760978299730135
+    dim: 50
+    id: 5626644720657850
   - name: uprice_10186_dense_seq_l6
-    dim: 100
-    id: 2464621157845850
+    dim: 50
+    id: 7735840376919460
   - name: uprice_10186_dense_seq_m1
     dim: 50
     id: 708506316009394
