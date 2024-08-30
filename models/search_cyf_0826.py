@@ -224,9 +224,11 @@ def model_fn(features, mode, params):
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input]
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs]
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs] + [lm_seq_p2_fc_inputs] + [lm_seq_p3_fc_inputs]
+    logging.info("227")
     dense_feature_fc_input = get_dense_feature(features,params)
     #Tensor("dense_feature_concat_fc_inputs:0", shape=(None, 288), dtype=float32)
     logging.info("dense_feature_fc_input is {}".format(dense_feature_fc_input))
+    logging.info("231")
     expanded_tensor = tf.expand_dims(dense_feature_fc_input, axis=1)
     inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [expanded_tensor]
 

@@ -119,8 +119,10 @@ def get_dense_feature(features,conf_parser):
     dense_seq_feat_fc_input = tf.concat([tf.reshape(features[str(i)], [-1, 1]) for i in dense_seq_feature_list], axis=1, name='dense_concat_fc_inputs')
     logging.info("dense_feat_fc_input is {}".format(dense_feat_fc_input))
     logging.info("dense_seq_feat_fc_input is {}".format(dense_seq_feat_fc_input))
-    dense_feature_fc_input = tf.concat([dense_feat_fc_input,dense_seq_feat_fc_input],axis=1,name='dense_feature_concat_fc_inputs')
-    return dense_feature_fc_input
+    dense_res = tf.concat([dense_feat_fc_input,dense_seq_feat_fc_input],axis=1,name='dense_feature_concat_fc_inputs')
+    logging.info("inputs 123")
+    logging.info("123 is {}".format(dense_res))
+    return dense_res
 
 def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
     max_fe_map = collections.OrderedDict()
