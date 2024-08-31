@@ -390,7 +390,7 @@ def model_fn(features, mode, params):
 
     logging.info("debug>>> ------ build metric -------")
     tower2loss = {}
-    tower2auc = {}
+    # tower2auc = {}
     for tower in valid_towers:
         # tower2loss[tower] = tf.reduce_mean(tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
         if params.args.use_loss == 'huber':
@@ -405,7 +405,7 @@ def model_fn(features, mode, params):
             tower2loss[tower] = tf.reduce_mean(tf.keras.losses.log_cosh(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
         else:
             tower2loss[tower] = tf.reduce_mean(tf.compat.v1.losses.mean_squared_error(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
-        tower2auc[tower] = tf.compat.v1.metrics.auc(labels=tower2label[tower],predictions=tower2sample_pred_esmm[tower], name="auc_" + tower)
+        # tower2auc[tower] = tf.compat.v1.metrics.auc(labels=tower2label[tower],predictions=tower2sample_pred_esmm[tower], name="auc_" + tower)
 
     loss_weight_names = []
     weight_prefix = task_yaml.get('weight_prefix', 'weight_')
@@ -440,7 +440,7 @@ def model_fn(features, mode, params):
                                name="pred_bias_avg_" + tower)
         tower2bias_avg['pred_bias_avg_' + tower] = pred_bias_avg
         tf.compat.v1.summary.scalar('pred/pred_bias_avg_' + tower, pred_bias_avg)
-        tf.compat.v1.summary.scalar('auc/auc_' + tower, tower2auc[tower][1])
+        # tf.compat.v1.summary.scalar('auc/auc_' + tower, tower2auc[tower][1])
         tf.compat.v1.summary.scalar('loss/loss_' + tower, tower2loss[tower])
 
     tower_losses = []
@@ -477,14 +477,14 @@ def model_fn(features, mode, params):
         update_ops = tf.compat.v1.get_collection(tf.compat.v1.GraphKeys.UPDATE_OPS)
         train_op = tf.group([normal_train_op, update_ops])
 
-        auc_metric = {}
-        for tower in valid_towers:
-            auc_metric['auc_' + tower] = tower2auc[tower][1]
+        # auc_metric = {}
+        # for tower in valid_towers:
+        #     auc_metric['auc_' + tower] = tower2auc[tower][1]
         log_info = {
             "loss": total_loss,
             "global_step": global_step,
         }
-        log_info.update(auc_metric)
+        # log_info.update(auc_metric)
         log_info.update(tower2label_avg)
         log_info.update(tower2pred_avg)
         log_info.update(sample_tower2pred_avg)
