@@ -77,7 +77,6 @@ class BaseFramework:
             logging.info("warmup_path: {}".format(self.args.warmup_path))
             self.warmup_part = self.args.warmup_part
             self.warmup_path = self.args.warmup_path
-
         elif self.args.restore_dthm != '':
             if self.args.dt != '':
                 logging.info("self.args.dt {}".format(self.args.dt))
@@ -113,100 +112,6 @@ class BaseFramework:
         tf.random.set_seed(42)
         logging.info("model_fn:" + str(self.args.model_fn))
 
-    def get_warm_params(self):
-
-        ctr_expert_bn = 'batch_normalization_1/.*'.split(",") + 'batch_normalization_2/.*'.split(
-            ",") + 'batch_normalization_3/.*'.split(",") + \
-                        'batch_normalization_4/.*'.split(",") + 'batch_normalization_5/.*'.split(
-            ",") + 'batch_normalization_6/.*'.split(",") + \
-                        'batch_normalization_7/.*'.split(",") + 'batch_normalization_8/.*'.split(
-            ",") + 'batch_normalization_9/.*'.split(",") + \
-                        'batch_normalization_10/.*'.split(",") + 'batch_normalization_11/.*'.split(
-            ",") + 'batch_normalization_12/.*'.split(",")
-
-        car_expert_bn = 'batch_normalization_15/.*'.split(",") + 'batch_normalization_16/.*'.split(
-            ",") + 'batch_normalization_17/.*'.split(",") + \
-                        'batch_normalization_18/.*'.split(",") + 'batch_normalization_19/.*'.split(
-            ",") + 'batch_normalization_20/.*'.split(",") + \
-                        'batch_normalization_21/.*'.split(",") + 'batch_normalization_22/.*'.split(
-            ",") + 'batch_normalization_23/.*'.split(",") + \
-                        'batch_normalization_24/.*'.split(",") + 'batch_normalization_25/.*'.split(
-            ",") + 'batch_normalization_26/.*'.split(",")
-
-        cvr_expert_bn = 'batch_normalization_29/.*'.split(",") + 'batch_normalization_30/.*'.split(
-            ",") + 'batch_normalization_31/.*'.split(",") + \
-                        'batch_normalization_32/.*'.split(",") + 'batch_normalization_33/.*'.split(
-            ",") + 'batch_normalization_34/.*'.split(",") + \
-                        'batch_normalization_35/.*'.split(",") + 'batch_normalization_36/.*'.split(
-            ",") + 'batch_normalization_37/.*'.split(",") + \
-                        'batch_normalization_38/.*'.split(",") + 'batch_normalization_39/.*'.split(
-            ",") + 'batch_normalization_40/.*'.split(",")
-
-        task_bn = 'batch_normalization_13/.*'.split(",") + 'batch_normalization_14/.*'.split(",") + \
-                  'batch_normalization_27/.*'.split(",") + 'batch_normalization_28/.*'.split(",") + \
-                  'batch_normalization_41/.*'.split(",") + 'batch_normalization_42/.*'.split(",")
-
-        if self.warmup_path is not None:
-            ## only warm up embeding
-            if self.warmup_part == 'v1':
-                logging.info("warmup v1")
-                warmup_part_v1 = 'emb_variable.*'.split(",")
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v1
-                )
-
-            ## warm up embeding + mlp
-            elif self.warmup_part == 'v2':
-                logging.info("warmup v2")
-                warmup_part_v2 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",")
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v2
-                )
-
-            ## warm up embeding + mlp + mmoe
-            elif self.warmup_part == 'v3':
-                logging.info("warmup v3")
-                warmup_part_v3 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
-                    ",") + 'expert_.*'.split(",") + '.*_expert'.split(
-                    ",") + ctr_expert_bn + car_expert_bn + cvr_expert_bn
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v3
-                )
-            ## warm up embeding + mlp + mmoe+no_head
-            elif self.warmup_part == 'v7':
-                logging.info("warmup v7")
-                warmup_part_v7 = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(
-                    ",") + 'expert_.*'.split(",") + '.*_expert'.split(
-                    ",")
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v7
-                )
-
-            elif self.warmup_part == 'custom':
-                logging.info("warmup custom")
-                warmup_part_custom = 'emb_variable.*'.split(",") + 'FeWeight.*'.split(",") + 'mlp_out_mlp_0/b.*'.split(",") + 'expert_.*'.split(",") + '.*_expert'.split(",") + ctr_expert_bn + car_expert_bn + cvr_expert_bn
-
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_custom
-                )
-            else:
-                logging.info("error warm up part!!!!!!!!!")
-                exit(-1)
-        else:
-            logging.info("############# warmup : none")
-            warm_start_config = None
-        logging.info("warm up config is {}".format(warm_start_config))
-        return warm_start_config
 
     def get_save_dir(self, end):
         if self.restore_dthm and self.restore_dthm != '':
@@ -531,31 +436,23 @@ class BaseFramework:
                 for pred in predictions:
                     if index % 100000 == 0:
                         logging.info('current predict count = %d' % index)
+                    # label_ctr = pred["labels_ctr"]
+                    # label_car = pred["labels_car"]
+                    # label_cvr = pred["labels_cvr"]
+                    # pred_ctr = pred["p_ctr"]
+                    # pred_car = pred["p_car"]
+                    # pred_cvr = pred["p_cvr"]
+                    # sample_pred_ctr = pred["sample_p_ctr"]
+                    # sample_pred_car = pred["sample_p_car"]
+                    # sample_pred_cvr = pred["sample_p_cvr"]
+                    label_ratio = pred["labels_ratio"]
+                    # res = "%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n" % (str(logid[0], 'utf-8'),
+                    #     label_ctr[0],label_car[0],label_cvr[0],pred_ctr[0],pred_car[0],pred_cvr[0],sample_pred_ctr[0],sample_pred_car[0],sample_pred_cvr[0],)
                     logid = pred["logid"]
-                    label_ctr = pred["labels_ctr"]
-                    label_car = pred["labels_car"]
-                    label_cvr = pred["labels_cvr"]
-                    pred_ctr = pred["p_ctr"]
-                    pred_car = pred["p_car"]
-                    pred_cvr = pred["p_cvr"]
-
-                    sample_pred_ctr = pred["sample_p_ctr"]
-                    sample_pred_car = pred["sample_p_car"]
-                    sample_pred_cvr = pred["sample_p_cvr"]
-                    res = "%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n" % (
-                        str(logid[0], 'utf-8'),
-                        label_ctr[0],
-                        label_car[0],
-                        label_cvr[0],
-                        pred_ctr[0],
-                        pred_car[0],
-                        pred_cvr[0],
-                        sample_pred_ctr[0],
-                        sample_pred_car[0],
-                        sample_pred_cvr[0],
-
-                    )
-
+                    label_ctr = pred["labels_ratio"]
+                    pred_ctr = pred["p_ratio"]
+                    sample_pred_ctr = pred["sample_p_ratio"]
+                    res = "%s\t%.1f\t%.1f\t%.1f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],sample_pred_ctr[0])
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
                     f.write(res)

@@ -113,8 +113,6 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
 def get_dense_feature(features,conf_parser):
     dense_feature_list = conf_parser.feature_conf.dense_feat # tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
     dense_seq_feature_list = conf_parser.feature_conf.dense_seq_feat # tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,default_value=[0] * dense_seq_len)
-    # logging.info("get_dense_feature dense_feature_list is {}".format(dense_feature_list)) --['qprice_10187_dense_2', 'qprice_10187_dense_3',]
-    # logging.info("get_dense_feature dense_seq_feature_list is {}".format(dense_seq_feature_list))--['qprice_10187_dense_seq_10:50', 'qprice_10187_dense_seq_11:50',]
     tmp_list = []
     for i in dense_feature_list:
         a = features[str(i)]
@@ -122,17 +120,8 @@ def get_dense_feature(features,conf_parser):
     for i in dense_seq_feature_list:
         a = features[str(i)]
         tmp_list.append(a)
-    logging.info("bbbbbbb")
     dense_all_feat_concat = tf.concat(tmp_list,axis=1,name='dense_concat_fc_inputs')
     logging.info("dense_all_feat_concat is {}".format(dense_all_feat_concat))
-    # dense_feat_fc_input = tf.concat([tf.reshape(features[str(i)], [-1, 1]) for i in dense_feature_list], axis=1, name='dense_concat_fc_inputs')
-    # dense_seq_feat_fc_input = tf.concat([tf.reshape(features[str(i)], [-1, 1]) for i in dense_seq_feature_list], axis=1, name='dense_concat_fc_inputs')
-    # logging.info("dense_feat_fc_input is {}".format(dense_feat_fc_input))
-    # #dense_feat_fc_input is Tensor("dense_concat_fc_inputs:0", shape=(None, 163), dtype=float32)
-    # logging.info("dense_seq_feat_fc_input is {}".format(dense_seq_feat_fc_input))
-    # #dense_seq_feat_fc_input is Tensor("dense_concat_fc_inputs_1:0", shape=(None, 71), dtype=float32)
-    # dense_res = tf.concat([dense_feat_fc_input,dense_seq_feat_fc_input],axis=1,name='dense_feature_concat_fc_inputs')
-    # #Tensor("dense_feature_concat_fc_inputs:0", shape=(None, 234), dtype=float32)
     return dense_all_feat_concat
 
 def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
