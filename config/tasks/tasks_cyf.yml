@@ -1,12 +1,12 @@
-model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/train/{task}_upsert/{dthm}
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train/{task}/{dthm}
 export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
-predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/predict_out/{task}/{dthm}
-test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/test_predict_out/{task}/{dthm}
-eval_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/eval_sample_out/{task}/{dthm}
-train_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/train_sample_out/{task}/{dthm}
-feature_importance_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/feature_importance_sample_out/{task}/{dthm}
-tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/tensorboard/search/{task}/{dthm}
-summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/summary_log
+predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out/{task}/{dthm}
+test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/test_predict_out/{task}/{dthm}
+eval_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/eval_sample_out/{task}/{dthm}
+train_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train_sample_out/{task}/{dthm}
+feature_importance_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/feature_importance_sample_out/{task}/{dthm}
+tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/tensorboard/search/{task}/{dthm}
+summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/summary_log
 
 ####
 data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tfrecord_v2/dt={}/tfrecord/part-r-*.gz
