@@ -452,7 +452,7 @@ class BaseFramework:
                     label_ctr = pred["labels_ratio"]
                     pred_ctr = pred["p_ratio"]
                     sample_pred_ctr = pred["sample_p_ratio"]
-                    res = "%s\t%.1f\t%.1f\t%.1f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],sample_pred_ctr[0])
+                    res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],sample_pred_ctr[0])
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
                     f.write(res)
