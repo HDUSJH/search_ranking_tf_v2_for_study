@@ -1,4 +1,4 @@
-model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/train/{task}/{dthm}
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/train/{task}_upsert/{dthm}
 export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
 predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/predict_out/{task}/{dthm}
 test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/tom.zhou/tf_model/test_predict_out/{task}/{dthm}
