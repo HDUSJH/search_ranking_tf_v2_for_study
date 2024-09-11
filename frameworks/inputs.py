@@ -72,12 +72,23 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
         else:
             # 逻辑:推理时将ids转化成csr格式的fea_ids 区别于运用大模型结构的severing 这里直接使用ps内置的sum提速
             if mode == "serving":
-                fea_ids = SimpleCSRFeature(features[f"{feat}{CSR_INDEX_POSTFIX}"],
-                                           features[f"{feat}{CSR_OFFSET_POSTFIX}"])
-                embedding = ts.embedding_lookup(params=emb_variables[max_emb_size],
-                                                ids=fea_ids,
-                                                reduce_combiner="sum")
-                # 因为之前 reduce_keep_dims 是 True，所以这里还需要 reshape
+                # 0911
+                # fea_ids = SimpleCSRFeature(features[f"{feat}{CSR_INDEX_POSTFIX}"],
+                #                            features[f"{feat}{CSR_OFFSET_POSTFIX}"])
+                # embedding = ts.embedding_lookup(params=emb_variables[max_emb_size],
+                #                                 ids=fea_ids,
+                #                                 reduce_combiner="sum")
+                # # 因为之前 reduce_keep_dims 是 True，所以这里还需要 reshape
+                # embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
+                fea_ids = features[feat]
+                embedding = ts.embedding_lookup_ops.embedding_lookup(
+                    params=emb_variables[max_emb_size],
+                    ids=fea_ids,
+                    reduce_axis=1,
+                    reduce_combiner='sum',
+                    reduce_keep_dims=True,
+                    name="sparse_seq_embedding_lookup_%s" % feat
+                )
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
             else:
                 fea_ids = features[feat]
