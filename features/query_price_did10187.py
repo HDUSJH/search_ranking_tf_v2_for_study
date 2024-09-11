@@ -381,6 +381,7 @@ def create_query_price_feature(query_price: QueryPriceSchema,feedback:QueryFeedb
             "qprice_10187_dense_42": get_ratio_and_norm(float_42),
             "qprice_10187_sparse_qf_brand_90": sparse(segment(float_43, qf_brand_90_bucket, start=-1),col_id=470, ),
             "qprice_10187_dense_43": get_ratio_and_norm(float_43),
+            "qprice_10187_dense_query_avg_price_30":query_avg_price.query_avg_price_30,
 
         }
     )
