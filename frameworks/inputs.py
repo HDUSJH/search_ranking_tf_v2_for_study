@@ -126,11 +126,13 @@ def get_dense_feature(features,conf_parser):
     dense_seq_feature_list = conf_parser.feature_conf.dense_seq_feat # tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,default_value=[0] * dense_seq_len)
     tmp_list = []
     for i in dense_feature_list:
-        a = features[str(i)]
+        # a = features[str(i)]
+        a = tf.reshape(features[str(i)], [-1, 1])
         tmp_list.append(a)
     logging.info("after dense_feature_list tmp_list len is {}".format(len(tmp_list)))
     for i in dense_seq_feature_list:
-        a = features[str(i)]
+        # a = features[str(i)]
+        a = tf.reshape(features[str(i)], [-1, 50])
         tmp_list.append(a)
     logging.info("after dense_seq_feature_list tmp_list len is {}".format(len(tmp_list)))
     logging.info("tmp_list first is {}".format(tmp_list[0]))
