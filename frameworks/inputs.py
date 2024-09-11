@@ -128,12 +128,17 @@ def get_dense_feature(features,conf_parser):
     for i in dense_feature_list:
         a = features[str(i)]
         tmp_list.append(a)
+    logging.info("after dense_feature_list tmp_list len is {}".format(len(tmp_list)))
     for i in dense_seq_feature_list:
         a = features[str(i)]
         tmp_list.append(a)
-    dense_all_feat_concat = tf.concat(tmp_list,axis=1,name='dense_concat_fc_inputs')
-    logging.info("dense_all_feat_concat is {}".format(dense_all_feat_concat))
-    return dense_all_feat_concat
+    logging.info("after dense_seq_feature_list tmp_list len is {}".format(len(tmp_list)))
+    if len(tmp_list)>0:
+        dense_all_feat_concat = tf.concat(tmp_list,axis=1,name='dense_concat_fc_inputs')
+        logging.info("dense_all_feat_concat is {}".format(dense_all_feat_concat))
+        return dense_all_feat_concat
+    else:
+        return 'no_dense_feature'
 
 def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
     max_fe_map = collections.OrderedDict()
