@@ -134,6 +134,7 @@ def get_dense_feature(features,conf_parser):
         tmp_list.append(a)
     logging.info("after dense_seq_feature_list tmp_list len is {}".format(len(tmp_list)))
     if len(tmp_list)>0:
+        logging.info("dense_seq_feature_list one is {}".format(tmp_list[0]))
         dense_all_feat_concat = tf.concat(tmp_list,axis=1,name='dense_concat_fc_inputs')
         logging.info("dense_all_feat_concat is {}".format(dense_all_feat_concat))
         return dense_all_feat_concat
