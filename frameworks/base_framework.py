@@ -445,14 +445,15 @@ class BaseFramework:
                     # sample_pred_ctr = pred["sample_p_ctr"]
                     # sample_pred_car = pred["sample_p_car"]
                     # sample_pred_cvr = pred["sample_p_cvr"]
-                    label_ratio = pred["labels_ratio"]
                     # res = "%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n" % (str(logid[0], 'utf-8'),
                     #     label_ctr[0],label_car[0],label_cvr[0],pred_ctr[0],pred_car[0],pred_cvr[0],sample_pred_ctr[0],sample_pred_car[0],sample_pred_cvr[0],)
                     logid = pred["logid"]
                     label_ctr = pred["labels_ratio"]
                     pred_ctr = pred["p_ratio"]
-                    sample_pred_ctr = pred["sample_p_ratio"]
-                    res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],sample_pred_ctr[0])
+                    # sample_pred_ctr = pred["sample_p_ratio"]
+                    query_avg_price_30 = pred["query_avg_price_30"]
+                    # res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],sample_pred_ctr[0])
+                    res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
                     f.write(res)
@@ -561,26 +562,6 @@ class BaseFramework:
             base_path = os.path.dirname(os.path.dirname(__file__))
             feature_conf_path = base_path + '/config/features/' + self.args.feature_conf
             logging.info("-------------------------feature_conf_path:{}".format(feature_conf_path))
-
-            # Prepare warmup requests
-            #             assets_extra = None
-            #             parse_fn = dataset_utils.parse_fn_export_gpu
-            #             warmup_requests_file = "warmup_requests.tfrd"
-            #             assets_extra = {warmup_requests_file: warmup_requests_file}
-
-            #             warm_tfrecord_dir = self.get_latest_train_paths(self.task_yaml["data.path.train"], self.args.dt,
-            #                                                             try_times=50)
-
-            #             assert warm_tfrecord_dir, "AssertionError(Not Found TFRecord dir)!"
-            #             WarmupHandle(
-            #                 self.conf_parser,
-            #                 warm_tfrecord_dir,
-            #                 parse_fn,
-            #                 self.conf_parser.feature_conf.feature_type_dict['level0_feats'],
-            #                 output_labels=['p_ctr', 'p_car', 'p_cvr', 'p_img_ctr', 'p_img_car', 'p_img_cvr', ],
-            #                 out_path=warmup_requests_file,
-            #                 max_batch_size=300).generate()
-
             feature_config = FeatureConfig.parse_old(feature_conf_path, default_seq_len=50)
             ## for csr
             feature_config.level_0.csr.extend(feature_config.level_0.sparse_seq)
