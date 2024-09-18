@@ -9,10 +9,10 @@ tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_mo
 summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/summary_log
 
 ####
-data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tfrecord_v2/dt={}/tfrecord/part-r-*.gz
+data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tfrecord_v2_504/dt={}/tfrecord/part-r-*.gz
 #预测全部的成交样本
-data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tfrecord_v2/dt={}/tfrecord/part-r-*.gz
-data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tfrecord_v2/dt={}/tfrecord/part-r-*.gz
+data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tfrecord_v2_504/dt={}/tfrecord/part-r-*.gz
+data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tfrecord_v2_504/dt={}/tfrecord/part-r-*.gz
 
 hdfs_fs: bipcluster08
 
