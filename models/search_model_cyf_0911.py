@@ -356,11 +356,13 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build predictions -------")
     outputs = {}
     for tower in Constants.ALL_TOWERS:
+        # ALL_TOWERS = ['ratio']
         p = tower2pred[tower] if tower in valid_towers else tf.ones_like(features[goods_id_sparse_id], dtype=tf.float32)
         outputs.update({'p_' + tower: tf.reshape(p, shape=[-1, 1])})
         if tower == 'ctr':
             outputs.update({'p_ctr_calib': tf.reshape(p, shape=[-1, 1])})
-        outputs.update({'sample_p_' + tower: tf.reshape(tower2sample_pred[tower], shape=[-1, 1])})
+        outputs['query_avg_price_30'] = tf.reshape(features["qprice_10187_dense_query_avg_price_30"], shape=[-1, 1])
+        # outputs.update({'sample_p_' + tower: tf.reshape(tower2sample_pred[tower], shape=[-1, 1])})
 
     tower2sample_pred_esmm = {}
     for tower in valid_towers:
@@ -382,6 +384,7 @@ def model_fn(features, mode, params):
             outputs.update({
                 'logid': tf.reshape(features["logid"], shape=[-1, 1])
             })
+        outputs['query_avg_price_30'] = tf.reshape(features["qprice_10187_dense_query_avg_price_30"], shape=[-1, 1])
         if has_label:
             logging.info("debug>>> ------ build offline label -------")
             for tower in Constants.ALL_TOWERS:
