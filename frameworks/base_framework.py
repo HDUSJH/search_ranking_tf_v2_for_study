@@ -423,20 +423,15 @@ class BaseFramework:
                                     )
 
     def predict(self, eval_files=None, remote_save_dir=None, one_date=""):
-        logging.info('task step is predict')
-        logging.info('eval_files is : {}'.format(eval_files))
-        logging.info('remote_save_dir is : {}'.format(remote_save_dir))
-        logging.info('one_date is : {}'.format(one_date))
-
+        # eval_files is : None;remote_save_dir is : None;one_date is :
         if eval_files is None and remote_save_dir is None:
-            logging.info('eval_files is None and remote_save_dir is None')
             predict_out = self.task_yaml["predict_out"]
-            logging.info('predict_out is : {}'.format(predict_out))
+            # predict_out 看task的yml文件
             dates_arr_list = self.get_train_dates()
-            logging.info('dates_arr_list is : {}'.format(dates_arr_list))
+            # dates_arr_list is : ['20240902', '20240903', '20240904', '20240905']。通过ai任务参数--start_date 20240902 --end_date 20240905
             eval_files = [self.task_yaml["data.path.eval"].format(one_date) for one_date in dates_arr_list]
             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=dates_arr_list[0] + '_' + dates_arr_list[-1])
-            logging.info('remote_save_dir is : {}'.format(remote_save_dir))
+            # remote_save_dir is : hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out/cyf_price_0922/20240902_20240905
 
         def loop_fn(tf_config, predictions):
             save_path = "%s_%s_%d" % (self.args.task_name, tf_config.task_type, tf_config.task_index)
@@ -468,7 +463,7 @@ class BaseFramework:
                     f.write(res)
                     index = index + 1
                 logging.info('save_path: %s, index_num: %s' % (save_path, index))
-            logging.info('begin transfe`r')
+            logging.info('begin transfer')
 
             if not hdfs_exist(remote_save_dir):
                 hdfs_mkdir(remote_save_dir)
@@ -490,32 +485,32 @@ class BaseFramework:
 
     # 更新daily_predict 同时预测auc和gauc
     def daily_predict(self):
-        predict_out = self.task_yaml["predict_out"]
-        predict_out_gauc = self.task_yaml["predict_out_gauc"]
-        logging.info('预测训练集合输出路径: %s' % predict_out)
-        logging.info('预测全量不采样集合输出路径: %s' % predict_out_gauc)
+        daily_predict_eval_train = self.task_yaml["daily_predict_eval_train"]
+        daily_predict_eval_eval = self.task_yaml["daily_predict_eval_eval"]
         dates_arr_list = self.get_train_dates()
+        logging.info('dates_arr_list: %s' % dates_arr_list)
         dthm = self.restore_dthm
+        logging.info('dthm: %s' % dthm)
         for one_date in dates_arr_list:
             self.task_restore_dir = self.get_restore_dir(dthm)
+            logging.info('task_restore_dir: %s' % self.task_restore_dir)
             ckp_start = dthm.split('_')[0] if dthm != '' and dthm is not None else self.start_date
-
             eval_files = [self.task_yaml["data.path.eval"].format(one_date)]
-            train_files = [self.task_yaml["data.path.train"].format(one_date)]
-            logging.info('训练数据路径: {}'.format(train_files))
+            # train_files = [self.task_yaml["data.path.train"].format(one_date)]
+            # logging.info('训练数据路径: {}'.format(train_files))
+            # if not train_files:
+            #     logging.info("缺少训练数据路径: " + one_date)
+            #     return
             logging.info('全量不采样数据路径: {}'.format(eval_files))
-            if not train_files:
-                logging.info("缺少训练数据路径: " + one_date)
-                return
             if not eval_files:
                 logging.info("缺少全量不采样数据路径: " + one_date)
                 return
-            remote_save_dir_train = predict_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
-            remote_save_dir_eval = predict_out_gauc.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            remote_save_dir_train = daily_predict_eval_train.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            remote_save_dir_eval = daily_predict_eval_eval.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
 
-            logging.info("开始预测训练集合日期:%s " % one_date)
-            self.predict(train_files, remote_save_dir_train, str(one_date) + "_train_files")
-            logging.info("完成预测训练集合日期:%s " % one_date)
+            # logging.info("开始预测训练集合日期:%s " % one_date)
+            # self.predict(train_files, remote_save_dir_train, str(one_date) + "_train_files")
+            # logging.info("完成预测训练集合日期:%s " % one_date)
 
             logging.info("开始预测全量不采样集合日期:%s " % one_date)
             self.predict(eval_files, remote_save_dir_eval, str(one_date) + "_eval_files")
