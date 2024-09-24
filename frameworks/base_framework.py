@@ -423,11 +423,20 @@ class BaseFramework:
                                     )
 
     def predict(self, eval_files=None, remote_save_dir=None, one_date=""):
+        logging.info('task step is predict')
+        logging.info('eval_files is : {}'.format(eval_files))
+        logging.info('remote_save_dir is : {}'.format(remote_save_dir))
+        logging.info('one_date is : {}'.format(one_date))
+
         if eval_files is None and remote_save_dir is None:
+            logging.info('eval_files is None and remote_save_dir is None')
             predict_out = self.task_yaml["predict_out"]
+            logging.info('predict_out is : {}'.format(predict_out))
             dates_arr_list = self.get_train_dates()
+            logging.info('dates_arr_list is : {}'.format(dates_arr_list))
             eval_files = [self.task_yaml["data.path.eval"].format(one_date) for one_date in dates_arr_list]
             remote_save_dir = predict_out.format(task=self.args.task_name, dthm=dates_arr_list[0] + '_' + dates_arr_list[-1])
+            logging.info('remote_save_dir is : {}'.format(remote_save_dir))
 
         def loop_fn(tf_config, predictions):
             save_path = "%s_%s_%d" % (self.args.task_name, tf_config.task_type, tf_config.task_index)
