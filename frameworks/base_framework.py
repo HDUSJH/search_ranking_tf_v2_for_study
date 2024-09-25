@@ -438,7 +438,7 @@ class BaseFramework:
             with open(save_path, "w") as f:
                 index = 0
                 for pred in predictions:
-                    if index % 100000 == 0:
+                    if index % 1000000 == 0:
                         logging.info('current predict count = %d' % index)
                     # label_ctr = pred["labels_ctr"]
                     # label_car = pred["labels_car"]
