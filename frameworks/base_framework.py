@@ -455,10 +455,10 @@ class BaseFramework:
                     label_ctr = pred["labels_ratio"]
                     pred_ctr = pred["p_ratio"]
                     query_avg_price_30 = pred["query_avg_price_30"]
-                    thor_list = pred["thor_list"]
+                    # thor_list = pred["thor_list"]
                     # res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],sample_pred_ctr[0])
-                    # res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
-                    res = "%s\t%.6f\t%.6f\t%.6f\t%s\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],thor_list)
+                    res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
+                    # res = "%s\t%.6f\t%.6f\t%.6f\t%s\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],thor_list)
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
                     f.write(res)
@@ -555,8 +555,8 @@ class BaseFramework:
 
     def export_model(self):
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
-
         if self.args.dt != '':
+            logging.info("export_model function:self.args.dt:%s " % self.args.dt)
             self.get_save_dir(self.args.dt)
             export_dir = self.saved_model_path.format(serving_name=self.args.ps_name, dthm=self.args.dt)
             if hdfs_exist(export_dir):
