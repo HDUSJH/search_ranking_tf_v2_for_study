@@ -386,7 +386,7 @@ def model_fn(features, mode, params):
                 label = tower2label[tower] if tower in tower2label else tf.ones_like(features[goods_id_sparse_id],dtype=tf.float32)
                 outputs.update({'labels_' + tower: tf.reshape(label, shape=[-1, 1])})
         logging.info("debug>>> ---- start do thor output ----")
-        tensor_list = [outputs['p_ratio'] if outputs['p_ratio'] is not None else None, outputs['query_avg_price_30'] if outputs['query_avg_price_30'] is not None else None]
+        tensor_list =tf.concat([outputs['p_ratio'],outputs['query_avg_price_30']],axis=1)
         outputs.update({'thor_list':tensor_list})
         logging.info("debug>>> ---- finish do thor output ----")
         return outputs
