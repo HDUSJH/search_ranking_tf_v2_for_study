@@ -360,7 +360,19 @@ def model_fn(features, mode, params):
         p = tower2pred[tower] if tower in valid_towers else tf.ones_like(features[goods_id_sparse_id], dtype=tf.float32)
         outputs.update({'p_' + tower: tf.reshape(p, shape=[-1, 1])})
         outputs['query_avg_price_30'] = tf.reshape(features["qprice_10187_dense_query_avg_price_30"], shape=[-1, 1])
-
+    tower2sample_pred_esmm = {}
+    for tower in valid_towers:
+        if "ctr" in tower:
+            tower2sample_pred_esmm[tower] = tower2sample_pred[tower]
+            logging.info(f"{tower} task may be not use esmm")
+        else:
+            sample_pred = 1.0
+            task_name_index = valid_towers.index(tower)
+            preceding_towers = valid_towers[:task_name_index + 1]
+            for t in preceding_towers:
+                sample_pred = tf.multiply(sample_pred, tower2sample_pred[t])
+            tower2sample_pred_esmm[tower] = sample_pred
+            logging.info(f"{tower} task use esmm")
     if mode == 'predict' or mode == 'serving':
         logging.info("debug>>> ---- build tf-serving predict ----")
         if 'logid' in features:
@@ -420,6 +432,16 @@ def model_fn(features, mode, params):
         tf.compat.v1.summary.scalar('label/label_avg_' + tower, label_avg)
         tf.compat.v1.summary.scalar('pred/pred_avg_' + tower, pred_avg)
         tf.compat.v1.summary.scalar('pred/sample_pred_avg_' + tower, sample_pred_avg)
+
+        esmm_pred_avg = tf.reduce_mean(tower2sample_pred_esmm[tower], name="pct" + tower)
+        tf.compat.v1.summary.scalar('pred/pred_avg_pct' + tower, esmm_pred_avg)
+        model_pred_avg = esmm_pred_avg
+        esmm_tower2pred_avg['pct' + tower] = esmm_pred_avg
+
+        pred_bias_avg = tf.add(tf.reduce_mean(model_pred_avg), tf.negative(tf.reduce_mean(label_avg)),
+                               name="pred_bias_avg_" + tower)
+        tower2bias_avg['pred_bias_avg_' + tower] = pred_bias_avg
+        tf.compat.v1.summary.scalar('pred/pred_bias_avg_' + tower, pred_bias_avg)
         # tf.compat.v1.summary.scalar('auc/auc_' + tower, tower2auc[tower][1])
         tf.compat.v1.summary.scalar('loss/loss_' + tower, tower2loss[tower])
 
