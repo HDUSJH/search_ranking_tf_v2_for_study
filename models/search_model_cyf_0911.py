@@ -163,6 +163,8 @@ def model_fn(features, mode, params):
     #[<tf.Tensor 'sparse_dim24_fc_inputs:0' shape=(None, 39, 24) dtype=float32>, <tf.Tensor 'sparse_dim12_fc_inputs:0' shape=(None, 201, 12) dtype=float32>]
 
     logging.info("debug>>> ------ build sparse seq feature -------")
+    #哪些特征不想进行lookup 加在这里
+    # sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_cyf(features,emb_variables, params,mode, [])
     sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map = get_sparse_seq_embedded_cyf(features,emb_variables, params,mode, [])
     logging.info("debug>>>sparse_seq_fc_input shape {}".format(sparse_seq_fc_input))
 
