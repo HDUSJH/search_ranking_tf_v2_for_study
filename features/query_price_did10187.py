@@ -156,12 +156,15 @@ def create_query_price_feature(query_price: QueryPriceSchema,feedback:QueryFeedb
     list_4 = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_4.append(query_price.query_cat3_price_14.get(qp_cat3_uint32_list[i])))
     list_4_ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_4_.append(segment(query_price.query_cat3_price_14.get(qp_cat3_uint32_list[i]),query_cat3_price_14_bucket,start=-1)))
     list_4__ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_4__.append(get_ratio_and_norm(query_price.query_cat3_price_14.get(qp_cat3_uint32_list[i]))))
+    list_4__ = list_4__.padding(0.0)
     list_7 = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_7.append(query_price.query_cat3_price_30.get(qp_cat3_uint32_list[i])))
     list_7_ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_7_.append(segment(query_price.query_cat3_price_30.get(qp_cat3_uint32_list[i]),query_cat3_price_30_bucket,start=-1)))
     list_7__ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_7__.append(get_ratio_and_norm(query_price.query_cat3_price_30.get(qp_cat3_uint32_list[i]))))
+    list_7__ = list_7__.padding(0.0)
     list_10 = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_10.append(query_price.query_cat3_price_90.get(qp_cat3_uint32_list[i])))
     list_10_ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_10_.append(segment(query_price.query_cat3_price_90.get(qp_cat3_uint32_list[i]),query_cat3_price_90_bucket,start=-1)))
     list_10__ = loop(qp_cat3_uint32_list,lambda i: logical_and(i < 50, i < qp_cat3_uint32_list.size()),lambda i: tmp_list_10__.append(get_ratio_and_norm(query_price.query_cat3_price_90.get(qp_cat3_uint32_list[i]))))
+    list_10__ = list_10__.padding(0.0)
     tmp_list_11, tmp_list_12, tmp_list_13 = F32List.variable(size=50) , F32List.variable(size=50), F32List.variable(size=50)
     tmp_list_11_, tmp_list_12_, tmp_list_13_ = I32List.variable(size=50), I32List.variable(size=50), I32List.variable(size=50)
     tmp_list_11__, tmp_list_12__, tmp_list_13__ = F32List.variable(size=50), F32List.variable(size=50), F32List.variable(size=50)
@@ -268,6 +271,31 @@ def create_query_price_feature(query_price: QueryPriceSchema,feedback:QueryFeedb
     float_42 = query_price.query_v3_brand_price_30.get(qf_brand_uint32)
     float_43 = query_price.query_v3_brand_price_90.get(qf_brand_uint32)
     #
+    list_11__ = list_11__.padding(0.0)
+    list_12__ = list_12__.padding(0.0)
+    list_13__ = list_13__.padding(0.0)
+    list_14__ = list_14__.padding(0.0)
+    list_15__ = list_15__.padding(0.0)
+    list_16__ = list_16__.padding(0.0)
+    list_17__ = list_17__.padding(0.0)
+    list_18__ = list_18__.padding(0.0)
+    list_19__ = list_19__.padding(0.0)
+    list_20__ = list_20__.padding(0.0)
+    list_21__ = list_21__.padding(0.0)
+    list_22__ = list_22__.padding(0.0)
+    list_23__ = list_23__.padding(0.0)
+    list_24__ = list_24__.padding(0.0)
+    list_25__ = list_25__.padding(0.0)
+    list_26__ = list_26__.padding(0.0)
+    list_27__ = list_27__.padding(0.0)
+    list_28__ = list_28__.padding(0.0)
+    list_29__ = list_29__.padding(0.0)
+    list_30__ = list_30__.padding(0.0)
+    list_31__ = list_31__.padding(0.0)
+    list_32__ = list_32__.padding(0.0)
+    list_33__ = list_33__.padding(0.0)
+    list_34__ = list_34__.padding(0.0)
+    #
     fe.save_by_dict(
         {
             "qprice_10187_sparse_query_cat1_price_14": sparse(segment(float_2,query_cat1_price_14_bucket,start=-1), col_id=401,),
@@ -356,7 +384,7 @@ def create_query_price_feature(query_price: QueryPriceSchema,feedback:QueryFeedb
             "qprice_10187_dense_seq_25": list_25__,
             "qprice_10187_dense_seq_26": list_26__,
             "qprice_10187_dense_seq_27": list_27__,
-            "qprice_10187_dense_seq_28": list_27__,
+            "qprice_10187_dense_seq_28": list_28__,
             "qprice_10187_dense_seq_29": list_29__,
             "qprice_10187_dense_seq_30": list_30__,
             "qprice_10187_dense_seq_31": list_31__,
