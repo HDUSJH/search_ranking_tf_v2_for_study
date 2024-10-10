@@ -32,6 +32,8 @@ class FeatureConfig:
         level0_dense_feat = level0_feat_params.get("dense", [])
         level1_dense_feat = level1_feat_params.get("dense", [])
         level0_dense_seq_feat = level0_feat_params.get("dense_seq", [])
+        #20241010
+        level0_dense_seq_feat = [f.split(':')[0] for f in level0_dense_seq_feat]
         level1_dense_seq_feat = level1_feat_params.get("dense_seq", [])
         level1_dense_seq_feat = [f.split(':')[0] for f in level1_dense_seq_feat]
 
