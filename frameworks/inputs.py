@@ -22,8 +22,13 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
     sparse_min_size_len = len(
         [x for x in feature_conf.sparse_feat[min_emb_size] if x not in back_list])  # afm的12dim对应的feats
     sparse_seq_size_len = len([x for x in feature_conf.sparse_seq_feat if x not in back_list])  # sparse seq 特征对应的feats
-
-    batch_size = conf_parser.task_yaml['batch_size']
+    # 20241011
+    ## 获取线上的batch size
+    # goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]；this in feature_conf.py; self.feature_type_dict['goods_id'] = ['sparse_601']
+    # batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    # batch_size = conf_parser.task_yaml['batch_size'] this is wrong
+    user_id_sparse_id = ['user_10060_sparse_user_id'][0]
+    batch_size = tf.shape(features[user_id_sparse_id])[0]
 
     logging.info('the max size len is {}'.format(sparse_max_size_len))
     logging.info('the min size len is {}'.format(sparse_min_size_len))
@@ -82,9 +87,9 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
                 # # 因为之前 reduce_keep_dims 是 True，所以这里还需要 reshape
                 # embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
                 fea_ids = features[feat]
+                # 20241011
                 fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_len']])
-                logging.info("in input.py mode is serving,fea_ids after reshape,fea_ids is {}".format(fea_ids))
-
+                # logging.info("in input.py mode is serving,fea_ids after reshape,fea_ids is {}".format(fea_ids))
                 embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
@@ -93,13 +98,11 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
                     reduce_keep_dims=True,
                     name="sparse_seq_embedding_lookup_%s" % feat
                 )
-                logging.info("in input.py mode is serving,after lookup,embedding is {}".format(embedding))
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
-                logging.info("in input.py mode is serving,after reshape,embedding is {}".format(embedding))
             else:
-                logging.info("in input.py,mode is not serving,this feature is {}".format(feat))
+                # logging.info("in input.py,mode is not serving,this feature is {}".format(feat));this feature is qf_cross_user_parse_seq_qf_same_cat3_cart_g
                 fea_ids = features[feat]
-                logging.info("in input.py mode is not serving,fea_ids is {}".format(fea_ids))
+                # logging.info("in input.py mode is not serving,fea_ids is {}".format(fea_ids));fea_ids is Tensor("IteratorGetNext:30", shape=(None, 50), dtype=int64)
                 embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
@@ -168,7 +171,10 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
     ## 获取线上的batch size
     # goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
     # batch_size = tf.shape(features[goods_id_sparse_id])[0]
-    batch_size = conf_parser.task_yaml['batch_size']
+    # 20241011
+    user_id_sparse_id = ['user_10060_sparse_user_id'][0]
+    batch_size = tf.shape(features[user_id_sparse_id])[0]
+    # batch_size = conf_parser.task_yaml['batch_size']
     max_emb_size = max(task_yaml['afm_emb_size'])
 
     # afm_emb_size: [ 24, 12 ]
