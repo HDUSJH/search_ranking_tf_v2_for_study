@@ -90,7 +90,9 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
                     reduce_keep_dims=True,
                     name="sparse_seq_embedding_lookup_%s" % feat
                 )
+                logging.info("in input.py mode is serving,after lookup,embedding is {}".format(embedding))
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
+                logging.info("in input.py mode is serving,after reshape,embedding is {}".format(embedding))
             else:
                 logging.info("in input.py,mode is not serving,this feature is {}".format(feat))
                 fea_ids = features[feat]
@@ -102,12 +104,14 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
                     reduce_keep_dims=True,
                     name="sparse_seq_embedding_lookup_%s" % feat
                 )
-                logging.info("in input.py,after lookup,embedding is {}".format(embedding))
+                # logging.info("in input.py,after lookup,embedding is {}".format(embedding)); after lookup,embedding is Tensor("Sum_3:0", shape=(None, 1, 24), dtype=float32)
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
-                logging.info("in input.py,after reshape,embedding is {}".format(embedding))
+                # logging.info("in input.py,after reshape,embedding is {}".format(embedding));after reshape,embedding is Tensor("Reshape_7:0", shape=(None, 1, 24), dtype=float32)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
+                logging.info("in input.py mode is serving,before tile,embedding is {}".format(embedding))
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
+                logging.info("in input.py mode is serving,after tile,embedding is {}".format(embedding))
         seq_feat2emb.append(embedding)
         sparse_seq_map[feat] = (
         sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size,
