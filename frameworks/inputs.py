@@ -72,6 +72,7 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
         else:
             # 逻辑:推理时将ids转化成csr格式的fea_ids 区别于运用大模型结构的severing 这里直接使用ps内置的sum提速
             if mode == "serving":
+                # logging.info("in input.py,mode=serving")
                 # 0911
                 # fea_ids = SimpleCSRFeature(features[f"{feat}{CSR_INDEX_POSTFIX}"],
                 #                            features[f"{feat}{CSR_OFFSET_POSTFIX}"])
@@ -91,6 +92,7 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
                 )
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
             else:
+                logging.info("in input.py,mode is not serving,this feature is {}".format(feat))
                 fea_ids = features[feat]
                 embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
@@ -100,7 +102,9 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
                     reduce_keep_dims=True,
                     name="sparse_seq_embedding_lookup_%s" % feat
                 )
+                logging.info("in input.py,after lookup,embedding is {}".format(embedding))
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
+                logging.info("in input.py,after reshape,embedding is {}".format(embedding))
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
