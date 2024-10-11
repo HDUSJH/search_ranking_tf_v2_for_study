@@ -82,6 +82,9 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
                 # # 因为之前 reduce_keep_dims 是 True，所以这里还需要 reshape
                 # embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
                 fea_ids = features[feat]
+                fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_len']])
+                logging.info("in input.py mode is serving,fea_ids after reshape,fea_ids is {}".format(fea_ids))
+
                 embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
@@ -96,6 +99,7 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
             else:
                 logging.info("in input.py,mode is not serving,this feature is {}".format(feat))
                 fea_ids = features[feat]
+                logging.info("in input.py mode is not serving,fea_ids is {}".format(fea_ids))
                 embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
