@@ -615,7 +615,9 @@ class BaseFramework:
             if ts.is_chief():
                 if self.args.thor_name != "":
                     logging.info("begin deploy thor.")
-                    self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+                    #20241016
+                    self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+                    # self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
 
     def clean_ckp(self, reserve_days=20, reserve_months=3):
         model_path = self.checkpoint_path.format(task=self.args.task_name, dthm="")
