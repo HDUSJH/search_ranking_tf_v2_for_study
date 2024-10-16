@@ -802,7 +802,7 @@ class BaseFramework:
         convert_type = "GPU"
         warm_max_bath_size = 300
         convert_addr = "converter-v2-serving.ai.vip.com"
-        report_addr = f"http://odin-serving.ai.vip.com/odin/report?name={thor_domain}&version={version}&hdfsAddr={saved_model_hdfs}&type=full&mode=atreus&convert_type={convert_type}&trt_max_batch_size={warm_max_bath_size}&convert_addr={convert_addr}"
+        report_addr = f"http://odin-serving.ai.vip.com/odin/report?name={thor_domain}&version={version}&hdfsAddr={saved_model_hdfs}&type=full&mode=atreus"
         resp = requests.get(report_addr)
         logging.info(f"update response: {resp}")
         return resp
