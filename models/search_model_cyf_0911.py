@@ -402,13 +402,13 @@ def model_fn(features, mode, params):
         if params.args.use_loss == 'huber':
             tower2loss[tower] = tf.reduce_mean(tf.compat.v1.losses.huber_loss(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
         elif params.args.use_loss == 'MAE':
-            tower2loss[tower] = tf.reduce_mean(tf.keras.losses.MAE(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
+            tower2loss[tower] = tf.reduce_mean(tf.keras.losses.MAE(tower2label[tower],tower2sample_pred_esmm[tower]),name="loss_" + tower)
         elif params.args.use_loss == 'MAPE':
-            tower2loss[tower] = tf.reduce_mean(tf.keras.losses.MAPE(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
+            tower2loss[tower] = tf.reduce_mean(tf.keras.losses.MAPE(tower2label[tower],tower2sample_pred_esmm[tower]),name="loss_" + tower)
         elif params.args.use_loss == 'MSLE':
-            tower2loss[tower] = tf.reduce_mean(tf.keras.losses.MSLE(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
+            tower2loss[tower] = tf.reduce_mean(tf.keras.losses.MSLE(tower2label[tower],tower2sample_pred_esmm[tower]),name="loss_" + tower)
         elif params.args.use_loss == 'cosh':
-            tower2loss[tower] = tf.reduce_mean(tf.keras.losses.log_cosh(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
+            tower2loss[tower] = tf.reduce_mean(tf.keras.losses.log_cosh(tower2label[tower],tower2sample_pred_esmm[tower]),name="loss_" + tower)
         else:
             tower2loss[tower] = tf.reduce_mean(tf.compat.v1.losses.mean_squared_error(labels=tower2label[tower], predictions=tower2sample_pred_esmm[tower]),name="loss_" + tower)
         # tower2auc[tower] = tf.compat.v1.metrics.auc(labels=tower2label[tower],predictions=tower2sample_pred_esmm[tower], name="auc_" + tower)
