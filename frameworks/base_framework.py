@@ -457,10 +457,12 @@ class BaseFramework:
                     label_ctr = pred["labels_ratio"]
                     pred_ctr = pred["p_ratio"]
                     query_avg_price_30 = pred["query_avg_price_30"]
-                    # thor_list = pred["thor_list"]
-                    # res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],sample_pred_ctr[0])
-                    res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
-                    # res = "%s\t%.6f\t%.6f\t%.6f\t%s\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],thor_list)
+                    if self.args.test_some == True:
+                        p_price = pred["p_price"]
+                        p_price_adjust = pred["p_price_adjust"]
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],p_price[0],p_price_adjust[0])
+                    else:
+                        res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
                     f.write(res)

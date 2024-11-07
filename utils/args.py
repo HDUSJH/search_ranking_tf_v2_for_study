@@ -57,6 +57,9 @@ def get_args():
     parser.add_argument('--save_model_n_days', type=str, default="15",
                         help='eval_days, like 15')
     parser.add_argument('--use_loss', type=str, default="MSE",help='use_loss, MSE')
+
+    parser.add_argument('--test_some', type=bool, default=False,help='test_some, default False')
+
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''
