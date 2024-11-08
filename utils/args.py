@@ -58,7 +58,7 @@ def get_args():
                         help='eval_days, like 15')
     parser.add_argument('--use_loss', type=str, default="MSE",help='use_loss, MSE')
 
-    parser.add_argument('--test_some', type=bool, default=False,help='test_some, default False')
+    parser.add_argument('--use_calib_price', type=bool, default=False,help='use_calib_price, default False')
 
     args, _ = parser.parse_known_args()
 
