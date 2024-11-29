@@ -1,6 +1,6 @@
 model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train/{task}/{dthm}
 export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
-predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out/{task}/{dthm}
+predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out_order/{task}/{dthm}
 daily_predict_eval_train: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/daily_predict_eval_train/{task}/{dthm}
 daily_predict_eval_eval: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/daily_predict_eval_eval/{task}/{dthm}
 test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/test_predict_out/{task}/{dthm}
@@ -50,8 +50,8 @@ dcn_layer_num: 2
 DCN_SEQ : ['context_10049_sparse_phone_model',
            'qf_10002_sparse_brandsn','qf_10002_sparse_cat2','qf_10002_sparse_cat3','qf_10002_sparse_query_type',
             'qp_10050_sparse_cate1','qp_10050_sparse_cate2','qp_10050_sparse_seq_query_seg_lst','qp_10050_sparse_seq_main_prod','qp_10050_sparse_seq_brandsn','qp_10050_sparse_seq_cate3','qp_10050_sparse_seq_prop_lst',
-           'qprice_10187_sparse_qf_brand_30','qprice_10187_sparse_qf_cat2_30','qprice_10187_sparse_qf_cat3_30','qprice_10187_sparse_query_cat1_price_30','qprice_10187_sparse_query_cat2_price_30',
-           'qprice_10187_sparse_seq_query_cat3_price_30_','qprice_10187_sparse_seq_query_brand_price_30','qprice_10187_sparse_seq_query_prop_price_30','qprice_10187_sparse_seq_query_seg_price_30','qprice_10187_sparse_seq_query_main_price_30','qprice_10187_sparse_seq_query_ext_price_30','qprice_10187_sparse_seq_query_nerw_price_30','qprice_10187_sparse_seq_query_nerm_price_30','qprice_10187_sparse_seq_query_nerp_price_30',
+           'qprice_10187_sparse_qf_brand_30_medium','qprice_10187_sparse_qf_cat2_30_medium','qprice_10187_sparse_qf_cat3_30_medium','qprice_10187_sparse_query_cat1_price_30_medium','qprice_10187_sparse_query_cat2_price_30_medium',
+           'qprice_10187_sparse_seq_query_cat3_price_30__medium','qprice_10187_sparse_seq_query_brand_price_30_medium','qprice_10187_sparse_seq_query_prop_price_30_medium','qprice_10187_sparse_seq_query_seg_price_30_medium','qprice_10187_sparse_seq_query_main_price_30_medium','qprice_10187_sparse_seq_query_ext_price_30_medium','qprice_10187_sparse_seq_query_nerw_price_30_medium','qprice_10187_sparse_seq_query_nerm_price_30_medium','qprice_10187_sparse_seq_query_nerp_price_30_medium',
            'user_10060_sparse_cart_amt_90d','user_10060_sparse_click2order_rate_90d','user_10060_sparse_collect_amt_90d','user_cross_qp_cross_qf_sparse_qf_cat2','user_cross_qp_cross_qf_sparse_qf_cat2_cross',
            'user_cross_qp_cross_qf_sparse_qp_cat2','user_cross_qp_cross_qf_sparse_qf_cat2','user_cross_qp_cross_qf_sparse_qf_cat2f','user_cross_qp_cross_qf_sparse_qf_cat2m','user_cross_qp_cross_qf_sparse_qp_cat3','user_cross_qp_cross_qf_sparse_qf_cat3','user_cross_qp_cross_qf_sparse_qf_cat3f','user_cross_qp_cross_qf_sparse_qf_cat3m',
             'user_10061_sparse_seq_clk_cat3_long','user_10061_sparse_seq_clk_brsn_long',
