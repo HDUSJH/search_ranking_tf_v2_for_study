@@ -722,7 +722,7 @@ class BaseFramework:
             task_index = tf_config.task_index
             if tf_config.task_type == 'worker':
                 task_index = task_index + 1
-            feat_index = task_index + self.args.eval_index * 200  # + task_number * t_index
+            feat_index = task_index + self.args.eval_index * 50  # + task_number * t_index
             if feat_index >= len(mask_cols):
                 mask_col = mask_cols[0]
             else:

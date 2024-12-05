@@ -121,7 +121,7 @@ def model_fn(features, mode, params):
         if tf_config.task_type == 'worker':
             task_index = task_index + 1
         # t_index=0
-        feat_index = task_index + params.args.eval_index * 200  # + task_number * t_index
+        feat_index = task_index + params.args.eval_index * 50  # + task_number * t_index
         if feat_index >= len(total_fea):
             mask_col = total_fea[0]
         else:
