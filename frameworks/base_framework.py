@@ -751,7 +751,7 @@ class BaseFramework:
                     label_ctr = pred["labels_ratio"]
                     pred_ctr = pred["p_ratio"]
                     query_avg_price_30 = pred["query_avg_price_30"]
-                    res = "%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n" % (str(logid[0],'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
+                    res = "%s\t%.8f\t%.8f\t%.8f\n" % (str(logid[0],'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
 
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
