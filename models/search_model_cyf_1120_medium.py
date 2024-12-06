@@ -137,6 +137,11 @@ def model_fn(features, mode, params):
         # for auc shuffle - end
     if params.args.feature_importance_dense:
         feature_conf_dense_feat = []
+        logging.info("aa:{}".format(feature_conf.sparse_feat))
+        logging.info("bb:{}".format(feature_conf.sparse_seq_feat))
+        logging.info("cc:{}".format(feature_conf.dense_feat))
+        logging.info("dd:{}".format(feature_conf.dense_seq_feat))
+        logging.info("okkkkk")
         for i in list(feature_conf.dense_feat.values()):
             feature_conf_dense_feat += i
         total_fea = feature_conf_dense_feat + feature_conf.dense_seq_feat
