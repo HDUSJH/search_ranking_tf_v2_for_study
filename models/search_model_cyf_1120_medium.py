@@ -135,6 +135,34 @@ def model_fn(features, mode, params):
                                                                                           feat_index))
         features[single_auc_feat] = tf.random.shuffle(features[single_auc_feat])
         # for auc shuffle - end
+    if params.args.feature_importance_dense:
+        feature_conf_dense_feat = []
+        for i in list(feature_conf.dense_feat.values()):
+            feature_conf_dense_feat += i
+        total_fea = feature_conf_dense_feat + feature_conf.dense_seq_feat
+        logging.info("total_fea before sort:{}".format(total_fea))
+        total_fea.sort()
+        logging.info("total_fea after sort:{}".format(total_fea))
+        tf_config = distributed_utils.TFClusterConfig()
+        task_number = len(tf_config.worker_cluster) + 1  # not include chief
+        epoch = int(len(total_fea) / (task_number + 1)) + 1
+        task_index = tf_config.task_index
+        if tf_config.task_type == 'worker':
+            task_index = task_index + 1
+        # t_index=0
+        feat_index = task_index + params.args.eval_index * 50  # + task_number * t_index
+        if feat_index >= len(total_fea):
+            mask_col = total_fea[0]
+        else:
+            mask_col = total_fea[feat_index]
+        single_auc_feat = mask_col
+        logging.info(
+            "task_number:{} type:{},index:{},epoch: {},mask fea:{}, feat_index:{}".format(task_number,
+                                                                                          tf_config.task_type,
+                                                                                          task_index,
+                                                                                          epoch, single_auc_feat,
+                                                                                          feat_index))
+        features[single_auc_feat] = tf.random.shuffle(features[single_auc_feat])
 
     emb_variables = {}
     # 创建embdding_table

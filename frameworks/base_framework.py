@@ -789,7 +789,75 @@ class BaseFramework:
         )
         logging.info('end')
         logging.info("worker output Finished!")
+    def features_importance_dense(self):
+        def loop_fn(tf_config, predictions):
+            feature_conf = self.conf_parser.feature_conf
+            feature_conf_dense_feat = []
+            for i in list(feature_conf.dense_feat.values()):
+                feature_conf_dense_feat += i
+            mask_cols = feature_conf_dense_feat + feature_conf.dense_seq_feat
+            logging.info("mask_cols before sort:{}".format(mask_cols))
+            mask_cols.sort()
+            logging.info("mask_cols after sort:{}".format(mask_cols))
 
+            task_index = tf_config.task_index
+            if tf_config.task_type == 'worker':
+                task_index = task_index + 1
+            feat_index = task_index + self.args.eval_index * 50  # + task_number * t_index
+            if feat_index >= len(mask_cols):
+                mask_col = mask_cols[0]
+            else:
+                mask_col = mask_cols[feat_index]
+
+            save_path = "%s_%s_%d_%d_%s" % (self.args.task_name, tf_config.task_type,
+                                            tf_config.task_index, len(tf_config.worker_cluster) + 1, mask_col)
+            with open(save_path, "w") as f:
+                index = 0
+                for pred in predictions:
+                    if index % 100000 == 0:
+                        logging.info('current predict count = %d' % index)
+                    logid = pred["logid"]
+                    label_ctr = pred["labels_ratio"]
+                    pred_ctr = pred["p_ratio"]
+                    query_avg_price_30 = pred["query_avg_price_30"]
+                    res = "%s\t%.8f\t%.8f\t%.8f\n" % (str(logid[0],'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
+
+                    if index % 10000 == 0:
+                        logging.info("values is : {}".format(res))
+                    f.write(res)
+                    index = index + 1
+                logging.info('save_path: %s, index_num: %s' % (save_path, index))
+            if feat_index < len(mask_cols):
+                logging.info('begin transfer')
+                remote_save_dir = predict_out.format(task=self.args.task_name,
+                                                     dthm=dates_arr_list[0] + '_' + dates_arr_list[-1] + '_' + str(
+                                                         self.args.eval_index))
+                remote_save_dir = "{}/{}/{}".format(remote_save_dir, mask_col, self.args.end_date)
+                if not hdfs_exist(remote_save_dir):
+                    hdfs_mkdir(remote_save_dir)
+                hdfs_put(remote_save_dir, save_path)
+            logging.info('end')
+            logging.info("worker output Finished!")
+
+        # 提前将结果保存路径清空
+        dates_arr_list = self.get_train_dates()
+        predict_out = self.task_yaml["feature_importance_dense_sample_out"]
+        remote_save_dir = predict_out.format(task=self.args.task_name,
+                                             dthm=dates_arr_list[0] + '_' + dates_arr_list[-1] + '_' + str(
+                                                 self.args.eval_index))
+        if ts.is_chief() and hdfs_exist(remote_save_dir):
+            hdfs_rm(remote_save_dir)
+        # 评估集
+        eval_files = [self.task_yaml["data.path.features_importance"].format(one_date) for one_date in dates_arr_list]
+        estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+        estimator.predict(
+            input_fn=lambda: dataset_utils.input_fn_share(eval_files, self.conf_parser),
+            restore_dir=self.task_restore_dir,  # 模型恢复路径，如指定，训练前从该路径恢复参数
+            params=self.conf_parser,  # 模型配置，作为 model_fn 的 params 参数传入
+            loop_fn=loop_fn
+        )
+        logging.info('end')
+        logging.info("worker output Finished!")
     def update_gpu_serving(self, export_dir, deploy_dthm):
         thor_domain = '%s-serving.ai.vip.com' % self.args.thor_name
         version = deploy_dthm

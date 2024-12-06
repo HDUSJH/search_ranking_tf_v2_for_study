@@ -59,7 +59,8 @@ def get_args():
     parser.add_argument('--use_loss', type=str, default="MSE",help='use_loss, MSE')
 
     parser.add_argument('--use_calib_price', type=bool, default=False,help='use_calib_price, default False')
-
+    parser.add_argument('--feature_importance_dense', type=bool, default=False,
+                        help='is dense feature importance assessment enabled, default False')
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''
