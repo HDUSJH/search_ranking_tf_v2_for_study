@@ -792,10 +792,7 @@ class BaseFramework:
     def features_importance_dense(self):
         def loop_fn(tf_config, predictions):
             feature_conf = self.conf_parser.feature_conf
-            feature_conf_dense_feat = []
-            for i in list(feature_conf.dense_feat.values()):
-                feature_conf_dense_feat += i
-            mask_cols = feature_conf_dense_feat + feature_conf.dense_seq_feat
+            mask_cols = feature_conf.dense_feat + feature_conf.dense_seq_feat
             logging.info("mask_cols before sort:{}".format(mask_cols))
             mask_cols.sort()
             logging.info("mask_cols after sort:{}".format(mask_cols))

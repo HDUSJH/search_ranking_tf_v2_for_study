@@ -136,15 +136,11 @@ def model_fn(features, mode, params):
         features[single_auc_feat] = tf.random.shuffle(features[single_auc_feat])
         # for auc shuffle - end
     if params.args.feature_importance_dense:
-        feature_conf_dense_feat = []
-        logging.info("aa:{}".format(feature_conf.sparse_feat))
-        logging.info("bb:{}".format(feature_conf.sparse_seq_feat))
-        logging.info("cc:{}".format(feature_conf.dense_feat))
-        logging.info("dd:{}".format(feature_conf.dense_seq_feat))
-        logging.info("okkkkk")
-        for i in list(feature_conf.dense_feat.values()):
-            feature_conf_dense_feat += i
-        total_fea = feature_conf_dense_feat + feature_conf.dense_seq_feat
+        # logging.info("aa:{}".format(feature_conf.sparse_feat)) map
+        # logging.info("bb:{}".format(feature_conf.sparse_seq_feat))  list
+        # logging.info("cc:{}".format(feature_conf.dense_feat)) list
+        # logging.info("dd:{}".format(feature_conf.dense_seq_feat)) list
+        total_fea = feature_conf.dense_feat + feature_conf.dense_seq_feat
         logging.info("total_fea before sort:{}".format(total_fea))
         total_fea.sort()
         logging.info("total_fea after sort:{}".format(total_fea))
