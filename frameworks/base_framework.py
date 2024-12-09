@@ -442,17 +442,6 @@ class BaseFramework:
                 for pred in predictions:
                     if index % 1000000 == 0:
                         logging.info('current predict count = %d' % index)
-                    # label_ctr = pred["labels_ctr"]
-                    # label_car = pred["labels_car"]
-                    # label_cvr = pred["labels_cvr"]
-                    # pred_ctr = pred["p_ctr"]
-                    # pred_car = pred["p_car"]
-                    # pred_cvr = pred["p_cvr"]
-                    # sample_pred_ctr = pred["sample_p_ctr"]
-                    # sample_pred_car = pred["sample_p_car"]
-                    # sample_pred_cvr = pred["sample_p_cvr"]
-                    # res = "%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n" % (str(logid[0], 'utf-8'),
-                    #     label_ctr[0],label_car[0],label_cvr[0],pred_ctr[0],pred_car[0],pred_cvr[0],sample_pred_ctr[0],sample_pred_car[0],sample_pred_cvr[0],)
                     logid = pred["logid"]
                     label_ctr = pred["labels_ratio"]
                     pred_ctr = pred["p_ratio"]
@@ -461,6 +450,9 @@ class BaseFramework:
                         p_price = pred["p_price"]
                         p_price_adjust = pred["p_price_adjust"]
                         res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],p_price[0],p_price_adjust[0])
+                    elif self.args.use_calib_bi_cat3 == True:
+                        qp_10050_element_cate3_max = pred["qp_10050_element_cate3_max"]
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],qp_10050_element_cate3_max[0])
                     else:
                         res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
                     if index % 10000 == 0:
@@ -736,18 +728,6 @@ class BaseFramework:
                     if index % 100000 == 0:
                         logging.info('current predict count = %d' % index)
                     logid = pred["logid"]
-                    # label_ctr = pred["labels_ctr"]
-                    # label_car = pred["labels_car"]
-                    # label_cvr = pred["labels_cvr"]
-                    # pred_ctr = pred["p_ctr"]
-                    # pred_car = pred["p_car"]
-                    # pred_cvr = pred["p_cvr"]
-                    # sample_pred_ctr = pred["sample_p_ctr"]
-                    # sample_pred_car = pred["sample_p_car"]
-                    # sample_pred_cvr = pred["sample_p_cvr"]
-                    # res = "%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n" % (
-                    # str(logid[0], 'utf-8'), label_ctr[0], label_car[0], label_cvr[0], pred_ctr[0],
-                    # pred_car[0], pred_cvr[0], sample_pred_ctr[0], sample_pred_car[0], sample_pred_cvr[0],)
                     label_ctr = pred["labels_ratio"]
                     pred_ctr = pred["p_ratio"]
                     query_avg_price_30 = pred["query_avg_price_30"]
