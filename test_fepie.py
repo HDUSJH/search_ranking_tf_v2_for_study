@@ -30,7 +30,7 @@ msg2.feed(
 msg3.feed(
     {
         "query_seq_id_lst": [101,102],
-        "query_proc_intent": {'cate1':101},
+        "query_proc_intent": {'cate1':101,'cate3':[1,2,33,44]},
         "query_seg_lst": ["da","li"]
 
     }
@@ -55,9 +55,13 @@ a1=a.padding(F32.constant(0.0),4)
 b1=b.padding(F32.constant(0.0),4)
 
 
+aa=msg3.query_proc_intent.cate3[0]
+bb=type(msg3.query_proc_intent.cate3[0])
+
 fe = FeatureExtract(fe_name="fe")
-fe.save('a1',a1)
-fe.save('b1',b1)
+fe.save('a1',aa)
+fe.save('a2',bb)
+
 
 
 
