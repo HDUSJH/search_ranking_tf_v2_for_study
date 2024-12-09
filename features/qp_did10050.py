@@ -18,6 +18,7 @@ def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
             "qp_10050_sparse_cate1": sparse(qp.query_proc_intent.cate1, col_id=105),
             "qp_10050_sparse_cate2": sparse(qp.query_proc_intent.cate2, col_id=106),
             "qp_10050_sparse_seq_cate3": sparse_seq(qp.query_proc_intent.cate3[:50], col_id=107, fixed_length=50),
+            "qp_10050_element_cate3_max": qp.query_proc_intent.cate3[0],
             # 搜索词意图-属性词列表
             "qp_10050_sparse_seq_prop_lst": sparse_seq(qp.query_proc_intent.prop_lst[:50], col_id=108,fixed_length=50),
             # qp理解结果-适用人群
