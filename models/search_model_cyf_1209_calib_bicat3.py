@@ -400,7 +400,7 @@ def model_fn(features, mode, params):
                 'logid': tf.reshape(features["logid"], shape=[-1, 1])
             })
         outputs['query_avg_price_30'] = tf.reshape(features["qprice_10187_dense_query_avg_price_30"], shape=[-1, 1])
-        outputs['qp_10050_element_cate3_max'] = tf.reshape(features["qp_10050_element_cate3_max"], shape=[-1, 1])
+        outputs['qp_cate3_max'] = tf.reshape(features["qp_10050_element_cate3_max"], shape=[-1, 1])
         if has_label:
             logging.info("debug>>> ------ build offline label -------")
             for tower in Constants.ALL_TOWERS:
