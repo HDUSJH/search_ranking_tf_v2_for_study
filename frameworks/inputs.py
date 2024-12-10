@@ -136,11 +136,13 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
     # return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map, lm_emb_64
     return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map
 
-def get_dense_feature(features,conf_parser):
+def get_dense_feature(features,conf_parser,back_list=[]):
     dense_feature_list = conf_parser.feature_conf.dense_feat # tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
     dense_seq_feature_list = conf_parser.feature_conf.dense_seq_feat # tf.io.FixedLenFeature(shape=[dense_seq_len], dtype=tf.float32,default_value=[0] * dense_seq_len)
+    dense_feature_list_ = [x for x in dense_feature_list if x not in back_list]
+
     tmp_list = []
-    for i in dense_feature_list:
+    for i in dense_feature_list_:
         # a = features[str(i)]
         a = tf.reshape(features[str(i)], [-1, 1])
         tmp_list.append(a)

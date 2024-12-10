@@ -240,7 +240,7 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build senet -------")
     senet_sparse_fc_inputs = []
     dcn_senet_sparse_fc_inputs = []
-    dense_feature_fc_input = get_dense_feature(features,params)
+    dense_feature_fc_input = get_dense_feature(features,params,['qp_10050_element_cate3_max'])
     if dense_feature_fc_input == 'no_dense_feature':
         inputs = sparse_fc_inputs + [sparse_seq_fc_input]
     else:
