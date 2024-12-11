@@ -451,7 +451,7 @@ class BaseFramework:
                         p_price_adjust = pred["p_price_adjust"]
                         res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],p_price[0],p_price_adjust[0])
                     elif self.args.use_calib_bi_cat3 == True:
-                        qp_10050_element_cate3_max = pred["qp_10050_element_cate3_max"]
+                        qp_10050_element_cate3_max = pred["qp_cate3_max"]
                         res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],qp_10050_element_cate3_max[0])
                     else:
                         res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
