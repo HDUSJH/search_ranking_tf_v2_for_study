@@ -109,10 +109,11 @@ def input_fn_serving(conf_parser):
         for feat in feats:
             features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.int64)
     for feat in conf_parser.feature_conf.dense_feat:
-        if feat == 'qp_10050_element_cate3_max':
-            features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.int64)
-        else:
-            features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
+        # if feat == 'qp_10050_element_cate3_max':
+        #     features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.int64)
+        # else:
+        #     features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
+        features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
     for feat in conf_parser.feature_conf.dense_seq_feat:
         features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
     return features
