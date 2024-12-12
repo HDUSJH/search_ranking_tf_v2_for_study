@@ -21,12 +21,6 @@ def parse_fn(serialized, conf_parser):
         #非csr方式
         features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,default_value=[0] * sparse_seq_len)
         # features[feat] = tf.io.VarLenFeature(dtype=tf.int64)
-        #csr方式
-        # features[feat] = ts.io.SimpleCSRFeatureConfig(value_name=f"{feat}_index",
-        #                              offset_name=f"{feat}_offset",
-        #                              value_dtype=tf.int64,
-        #                              offset_dtype=tf.int64)
-
     for feat in conf_parser.feature_conf.dense_feat:
         if(feat == 'dense_ts'):
             #如果是dense_ts，就用int64去接收，同时要修改成uint32（会杰让这样写的，没有尝试过不写会不会有bug）
@@ -89,9 +83,6 @@ def input_fn(paths, conf_parser, dataset_key, old_version=False):
 
 
 def input_fn_share(paths, conf_parser, old_version=False, num_epochs=1):
-    # def _parse(example_proto):
-    #     features =  parse_fn(example_proto,params)
-    #     return features
     batch_size = conf_parser.task_yaml['batch_size']
     data = tf.data.Dataset.list_files(paths, shuffle=False)
 

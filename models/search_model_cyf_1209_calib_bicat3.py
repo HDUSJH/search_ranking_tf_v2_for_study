@@ -377,7 +377,6 @@ def model_fn(features, mode, params):
         if tower == 'ctr':
             outputs.update({'p_ctr_calib': tf.reshape(p, shape=[-1, 1])})
         outputs['query_avg_price_30'] = tf.reshape(features["qprice_10187_dense_query_avg_price_30"], shape=[-1, 1])
-        # outputs['qp_10050_element_cate3_max'] = tf.reshape(features["qp_10050_element_cate3_max"], shape=[-1, 1])
 
     tower2sample_pred_esmm = {}
     for tower in valid_towers:
