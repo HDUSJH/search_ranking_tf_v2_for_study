@@ -107,9 +107,6 @@ def input_fn_share(paths, conf_parser, old_version=False, num_epochs=1):
     data = data.repeat(num_epochs)
     data = data.map(lambda serialized: parse_fn(serialized, conf_parser), num_parallel_calls=16)
     data = data.batch(batch_size)
-
-    # features= tf.compat.v1.data.make_one_shot_iterator(data).get_next()
-    # features[single_auc_feat] = tf.random.shuffle(features[single_auc_feat])
     return data
 
 
@@ -121,7 +118,10 @@ def input_fn_serving(conf_parser):
         for feat in feats:
             features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.int64)
     for feat in conf_parser.feature_conf.dense_feat:
-        features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
+        if feat == 'qp_10050_element_cate3_max':
+            features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.int64)
+        else:
+            features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
     for feat in conf_parser.feature_conf.dense_seq_feat:
         features[feat] = tf.compat.v1.placeholder(shape=[None], dtype=tf.float32)
     return features
