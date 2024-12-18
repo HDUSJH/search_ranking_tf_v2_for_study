@@ -115,8 +115,8 @@ def create_user_price_feature(user_price: UserPriceSchema,feedback:QueryFeedback
 
     alist1,alist2,alist3,alist4,alist5,alist6,alist7,alist8,alist9 = F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50),F32List.variable(size=50), F32List.variable(size=50),I32List.variable(size=50), I32List.variable(size=50), I32List.variable(size=50)
     alist1_=alist1.extend(user_price.price_list_14)
-    alist2_=alist2.extend(user_price.price_list_14)
-    alist3_=alist3.extend(user_price.price_list_14)
+    alist2_=alist2.extend(user_price.price_list_30)
+    alist3_=alist3.extend(user_price.price_list_90)
     a1=alist1_.padding(F32.constant(0.0),50)
     a2=alist2_.padding(F32.constant(0.0),50)
     a3=alist3_.padding(F32.constant(0.0),50)

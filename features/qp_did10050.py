@@ -5,7 +5,7 @@ from fepie.frontend.ast.primitive import *
 
 
 def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
-    qp_cat3_cast = cast(qp.query_proc_intent.cate3[0], UI64)
+    qp_cat3_cast = cast(qp.query_process_result.cat3[0], F32)
     fe.save_by_dict(
         {
             # 搜索词
