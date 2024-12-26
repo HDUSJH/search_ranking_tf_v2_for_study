@@ -339,6 +339,11 @@ def create_query_price_feature(query_price: QueryPriceSchema,feedback:QueryFeedb
             "qprice_10187_sparse_qf_brand_90_medium": sparse(segment(float_43, qf_brand_90_bucket, start=-1),col_id=470, ),
             "qprice_10187_dense_43_medium": get_ratio_and_norm(float_43),
             "qprice_10187_dense_query_medium_price_14":query_avg_price.query_medium_price_14,
+            "qprice_10187_dense_query_quantile_10": query_avg_price.query_quantile_10,
+            "qprice_10187_dense_query_quantile_25": query_avg_price.query_quantile_25,
+            "qprice_10187_dense_query_quantile_50": query_avg_price.query_quantile_50,
+            "qprice_10187_dense_query_quantile_75": query_avg_price.query_quantile_75,
+            "qprice_10187_dense_query_quantile_90": query_avg_price.query_quantile_90,
 
         }
     )
