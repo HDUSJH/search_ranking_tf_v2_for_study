@@ -19,6 +19,7 @@ msg1.feed(
         "processed_query": 'dadada',
         "query_cat1_price_14":{101:1.0,102:2.0},
         "query_prop_price_14":{"aaa":1.0,"bbb":2.0},
+        "query_cat1_30_quantile":[10,20,30,40,50]
     }
 )
 msg2.feed(
@@ -26,7 +27,7 @@ msg2.feed(
         "main_price_list_map_14": {  "da":{'price_list':[111,1111]},
                                   "li":{'price_list':[222,2222]},
                                 },
-        "price_list_14":[1000.0,20.0,30.0],
+        "price_list_14":[59,20.0,30.0],
         #map<uint32,KeyPriceList> cat3_price_list_map_14 = 5;
         "cat3_price_list_map_14":{30890:{'price_list':[111,1111]},30899:{'price_list':[222,2222]}}
     }
@@ -45,17 +46,20 @@ msg3.feed(
 # float_2 = a.get(msg3.query_proc_intent.cate1)
 qp_cat1_uint32 = msg3.query_proc_intent.cate1
 qp_cat3_max=msg3.query_proc_intent.cate3[0]
-cat3_price_list_map_14 = msg2.cat3_price_list_map_14
+query_cat1_30_quantile = msg1.query_cat1_30_quantile
 # cat3_level_map = DefaultDict[UI32, F32List].variable()
 # cat3_level_map = cat3_level_map.insert(314,[38.30,46.00,53.00,60.00,68.00,79.00,93.61,114.00,164.00])
 # price_bucket = cat3_level_map.get(qp_cat3_max, [47.61, 74.00, 99.00, 129.00, 161.00, 208.00, 279.00, 379.00, 592.20])
 # seg_list = cat3_price_list_map_14.get(qp_cat3_max,[47.61, 74.00, 99.00, 129.00, 161.00, 208.00, 279.00, 379.00, 592.20])
 user_list_1 = msg2.price_list_14[0]
 # list_ = msg3.query_seq_id_lst
-# index = segment(user_list_1, list_, start=-1)
+index = segment(user_list_1, query_cat1_30_quantile, start=-1)
 fe = FeatureExtract(fe_name="fe")
 fe.save('a1',qp_cat3_max)
-fe.save('a2',cat3_price_list_map_14)
+fe.save('a2',user_list_1)
+fe.save('a3',query_cat1_30_quantile)
+fe.save('a4',index)
+
 # fe.save('a2',price_bucket)
 # fe.save('a3',user_list_1)
 # fe.save('a4',index)

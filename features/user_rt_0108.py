@@ -12,6 +12,7 @@ from schema.UserEntity import UserSchema
 from schema.context import ContextSchema
 from schema.ItemRT import ItemRTSchema
 from schema.userRT import UserRTSchema
+from schema.QueryPrice import QueryPriceSchema
 from schema.query_process_info import QueryProcessInfoSchema
 from schema.QueryAvgPrice import QueryAvgPriceSchema
 from features.price_utils import *
@@ -52,7 +53,7 @@ def get_ratio_and_norm_user(input):
         res = truncate(tmp,0.1,6)
         return res
 
-def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: UserRTSchema,context: ContextSchema,qp: QueryProcessInfoSchema,query_avg_price: QueryAvgPriceSchema,fe: FeatureExtract):
+def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: UserRTSchema,context: ContextSchema,qp: QueryProcessInfoSchema,query_price: QueryPriceSchema,query_avg_price: QueryAvgPriceSchema,fe: FeatureExtract):
     now_time = context.timestamp
     reject_goods_set = fetch_set(user.seq_return, lambda x: x.goods_id, UI64Set)
     # 点击
@@ -216,14 +217,14 @@ def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: Us
     rt_order_same_cat3_brand_price_max = max_value(rt_order_same_cat3_brand_price_list, -1.0)
     rt_order_same_cat3_brand_price_avg = get_solid_avg_price(rt_order_same_cat3_brand_price_list, -1.0)
     rt_order_same_cat3_brand_price_variance = get_solid_variance_price(rt_order_same_cat3_brand_price_list, rt_order_same_cat3_brand_price_avg, -1.0)
-    #qp_cat3_max = qp.query_process_result.cat3[0]
-    #cat3_level_map = {314:[38.30,46.00,53.00,60.00,68.00,79.00,93.61,114.00,164.00],372:[129.00,187.00,238.00,289.00,360.00,458.00,605.00,898.00,1588.00],}
-    price_bucket = cat3_level_map.get(qp_cat3_max,[47.61, 74.00, 99.00, 129.00, 161.00, 208.00, 279.00, 379.00, 592.20])
+    # qp_cat3_max = qp.query_process_result.cat3[0]
+    # cat3_level_map = {314:[38.30,46.00,53.00,60.00,68.00,79.00,93.61,114.00,164.00],372:[129.00,187.00,238.00,289.00,360.00,458.00,605.00,898.00,1588.00],}
+    # price_bucket = cat3_level_map.get(qp_cat3_max,[47.61, 74.00, 99.00, 129.00, 161.00, 208.00, 279.00, 379.00, 592.20])
+    price_bucket = query_price.query_cat3_30_quantile
     price_variance_bucket = [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.5,3,4,5,6,7,8,9,10]
     price_level_cnt_bucket = [0, 3, 5, 8, 10, 15, 20, 30, 50, 100]
     rt_price_level_cnt_bucket = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20]
     # 转化点击
-
     a1 = short_click_same_cat3_price_list
     a2 = middle_click_same_cat3_price_list
     a3 = rt_click_same_cat3_price_list
@@ -238,12 +239,12 @@ def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: Us
     b4 = loop(a4, lambda i: logical_and(i < 50, i < a4.size()), lambda i: alist4.append(get_ratio_and_norm_user(a4[i])))
     b5 = loop(a5, lambda i: logical_and(i < 50, i < a5.size()), lambda i: alist5.append(get_ratio_and_norm_user(a5[i])))
     b6 = loop(a6, lambda i: logical_and(i < 50, i < a6.size()), lambda i: alist6.append(get_ratio_and_norm_user(a6[i])))
-    # c1 = loop(a1, lambda i: logical_and(i < 50, i < a1.size()),lambda i: alist1_.append(segment(a1[i], price_bucket, start=-1)))
-    # c2 = loop(a2, lambda i: logical_and(i < 50, i < a2.size()),lambda i: alist2_.append(segment(a2[i], price_bucket, start=-1)))
-    # c3 = loop(a3, lambda i: logical_and(i < 50, i < a3.size()),lambda i: alist3_.append(segment(a3[i], price_bucket, start=-1)))
-    # c4 = loop(a4, lambda i: logical_and(i < 50, i < a4.size()),lambda i: alist4_.append(segment(a4[i], price_bucket, start=-1)))
-    # c5 = loop(a5, lambda i: logical_and(i < 50, i < a5.size()),lambda i: alist5_.append(segment(a5[i], price_bucket, start=-1)))
-    # c6 = loop(a6, lambda i: logical_and(i < 50, i < a6.size()),lambda i: alist6_.append(segment(a6[i], price_bucket, start=-1)))
+    c1 = loop(a1, lambda i: logical_and(i < 50, i < a1.size()),lambda i: alist1_.append(segment(a1[i], price_bucket, start=-1)))
+    c2 = loop(a2, lambda i: logical_and(i < 50, i < a2.size()),lambda i: alist2_.append(segment(a2[i], price_bucket, start=-1)))
+    c3 = loop(a3, lambda i: logical_and(i < 50, i < a3.size()),lambda i: alist3_.append(segment(a3[i], price_bucket, start=-1)))
+    c4 = loop(a4, lambda i: logical_and(i < 50, i < a4.size()),lambda i: alist4_.append(segment(a4[i], price_bucket, start=-1)))
+    c5 = loop(a5, lambda i: logical_and(i < 50, i < a5.size()),lambda i: alist5_.append(segment(a5[i], price_bucket, start=-1)))
+    c6 = loop(a6, lambda i: logical_and(i < 50, i < a6.size()),lambda i: alist6_.append(segment(a6[i], price_bucket, start=-1)))
     # 转化加购
     # aa1 = short_addcart_same_cat3_price_list.padding(F32.constant(0.0), 50)
     aa1 = short_addcart_same_cat3_price_list
@@ -260,12 +261,12 @@ def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: Us
     bb4 = loop(aa4, lambda i: logical_and(i < 50, i < aa4.size()),lambda i: aalist4.append(get_ratio_and_norm_user(aa4[i])))
     bb5 = loop(aa5, lambda i: logical_and(i < 50, i < aa5.size()),lambda i: aalist5.append(get_ratio_and_norm_user(aa5[i])))
     bb6 = loop(aa6, lambda i: logical_and(i < 50, i < aa6.size()),lambda i: aalist6.append(get_ratio_and_norm_user(aa6[i])))
-    # cc1 = loop(aa1, lambda i: logical_and(i < 50, i < aa1.size()),lambda i: aalist1_.append(segment(aa1[i], price_bucket, start=-1)))
-    # cc2 = loop(aa2, lambda i: logical_and(i < 50, i < aa2.size()),lambda i: aalist2_.append(segment(aa2[i], price_bucket, start=-1)))
-    # cc3 = loop(aa3, lambda i: logical_and(i < 50, i < aa3.size()),lambda i: aalist3_.append(segment(aa3[i], price_bucket, start=-1)))
-    # cc4 = loop(aa4, lambda i: logical_and(i < 50, i < aa4.size()),lambda i: aalist4_.append(segment(aa4[i], price_bucket, start=-1)))
-    # cc5 = loop(aa5, lambda i: logical_and(i < 50, i < aa5.size()),lambda i: aalist5_.append(segment(aa5[i], price_bucket, start=-1)))
-    # cc6 = loop(aa6, lambda i: logical_and(i < 50, i < aa6.size()),lambda i: aalist6_.append(segment(aa6[i], price_bucket, start=-1)))
+    cc1 = loop(aa1, lambda i: logical_and(i < 50, i < aa1.size()),lambda i: aalist1_.append(segment(aa1[i], price_bucket, start=-1)))
+    cc2 = loop(aa2, lambda i: logical_and(i < 50, i < aa2.size()),lambda i: aalist2_.append(segment(aa2[i], price_bucket, start=-1)))
+    cc3 = loop(aa3, lambda i: logical_and(i < 50, i < aa3.size()),lambda i: aalist3_.append(segment(aa3[i], price_bucket, start=-1)))
+    cc4 = loop(aa4, lambda i: logical_and(i < 50, i < aa4.size()),lambda i: aalist4_.append(segment(aa4[i], price_bucket, start=-1)))
+    cc5 = loop(aa5, lambda i: logical_and(i < 50, i < aa5.size()),lambda i: aalist5_.append(segment(aa5[i], price_bucket, start=-1)))
+    cc6 = loop(aa6, lambda i: logical_and(i < 50, i < aa6.size()),lambda i: aalist6_.append(segment(aa6[i], price_bucket, start=-1)))
     # 转化成交
     aaa1 = short_order_same_cat3_price_list
     aaa2 = middle_order_same_cat3_price_list
@@ -281,45 +282,45 @@ def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: Us
     bbb4 = loop(aaa4, lambda i: logical_and(i < 50, i < aaa4.size()),lambda i: aaalist4.append(get_ratio_and_norm_user(aaa4[i])))
     bbb5 = loop(aaa5, lambda i: logical_and(i < 50, i < aaa5.size()),lambda i: aaalist5.append(get_ratio_and_norm_user(aaa5[i])))
     bbb6 = loop(aaa6, lambda i: logical_and(i < 50, i < aaa6.size()),lambda i: aaalist6.append(get_ratio_and_norm_user(aaa6[i])))
-    # ccc1 = loop(aaa1, lambda i: logical_and(i < 50, i < aaa1.size()),lambda i: aaalist1_.append(segment(aaa1[i], price_bucket, start=-1)))
-    # ccc2 = loop(aaa2, lambda i: logical_and(i < 50, i < aaa2.size()),lambda i: aaalist2_.append(segment(aaa2[i], price_bucket, start=-1)))
-    # ccc3 = loop(aaa3, lambda i: logical_and(i < 50, i < aaa3.size()),lambda i: aaalist3_.append(segment(aaa3[i], price_bucket, start=-1)))
-    # ccc4 = loop(aaa4, lambda i: logical_and(i < 50, i < aaa4.size()),lambda i: aaalist4_.append(segment(aaa4[i], price_bucket, start=-1)))
-    # ccc5 = loop(aaa5, lambda i: logical_and(i < 50, i < aaa5.size()),lambda i: aaalist5_.append(segment(aaa5[i], price_bucket, start=-1)))
-    # ccc6 = loop(aaa6, lambda i: logical_and(i < 50, i < aaa6.size()),lambda i: aaalist6_.append(segment(aaa6[i], price_bucket, start=-1)))
+    ccc1 = loop(aaa1, lambda i: logical_and(i < 50, i < aaa1.size()),lambda i: aaalist1_.append(segment(aaa1[i], price_bucket, start=-1)))
+    ccc2 = loop(aaa2, lambda i: logical_and(i < 50, i < aaa2.size()),lambda i: aaalist2_.append(segment(aaa2[i], price_bucket, start=-1)))
+    ccc3 = loop(aaa3, lambda i: logical_and(i < 50, i < aaa3.size()),lambda i: aaalist3_.append(segment(aaa3[i], price_bucket, start=-1)))
+    ccc4 = loop(aaa4, lambda i: logical_and(i < 50, i < aaa4.size()),lambda i: aaalist4_.append(segment(aaa4[i], price_bucket, start=-1)))
+    ccc5 = loop(aaa5, lambda i: logical_and(i < 50, i < aaa5.size()),lambda i: aaalist5_.append(segment(aaa5[i], price_bucket, start=-1)))
+    ccc6 = loop(aaa6, lambda i: logical_and(i < 50, i < aaa6.size()),lambda i: aaalist6_.append(segment(aaa6[i], price_bucket, start=-1)))
 
     # # 价格段序列
-    # short_click_same_cat3_price_level_list = get_price_level_list(price_bucket,short_click_same_cat3_price_list)
-    # middle_click_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_click_same_cat3_price_list)
-    # rt_click_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_click_same_cat3_price_list)
-    # short_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,short_addcart_same_cat3_price_list)
-    # rt_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_addcart_same_cat3_price_list)
-    # middle_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_addcart_same_cat3_price_list)
-    # short_order_same_cat3_price_level_list = get_price_level_list(price_bucket,short_order_same_cat3_price_list)
-    # middle_order_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_order_same_cat3_price_list)
-    # rt_order_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_order_same_cat3_price_list)
-    # short_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_click_same_cat3_brand_price_list)
-    # middle_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_click_same_cat3_brand_price_list)
-    # rt_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_click_same_cat3_brand_price_list)
-    # short_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_cart_same_cat3_brand_price_list)
-    # rt_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_cart_same_cat3_brand_price_list)
-    # middle_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_cart_same_cat3_brand_price_list)
-    # short_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_order_same_cat3_brand_price_list)
-    # middle_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_order_same_cat3_brand_price_list)
-    # rt_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_order_same_cat3_brand_price_list)
+    short_click_same_cat3_price_level_list = get_price_level_list(price_bucket,short_click_same_cat3_price_list)
+    middle_click_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_click_same_cat3_price_list)
+    rt_click_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_click_same_cat3_price_list)
+    short_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,short_addcart_same_cat3_price_list)
+    rt_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_addcart_same_cat3_price_list)
+    middle_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_addcart_same_cat3_price_list)
+    short_order_same_cat3_price_level_list = get_price_level_list(price_bucket,short_order_same_cat3_price_list)
+    middle_order_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_order_same_cat3_price_list)
+    rt_order_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_order_same_cat3_price_list)
+    short_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_click_same_cat3_brand_price_list)
+    middle_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_click_same_cat3_brand_price_list)
+    rt_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_click_same_cat3_brand_price_list)
+    short_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_cart_same_cat3_brand_price_list)
+    rt_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_cart_same_cat3_brand_price_list)
+    middle_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_cart_same_cat3_brand_price_list)
+    short_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_order_same_cat3_brand_price_list)
+    middle_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_order_same_cat3_brand_price_list)
+    rt_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_order_same_cat3_brand_price_list)
     # ## 用户价格段次数
-    # l_click_cat3_level_cnt = get_long_price_level_cnt(short_click_same_cat3_price_level_list.extend(middle_click_same_cat3_price_level_list),price_bucket)
-    # rt_click_cat3_level_cnt = get_long_price_level_cnt(rt_click_same_cat3_price_level_list,price_bucket)
-    # l_addcart_cat3_level_cnt = get_long_price_level_cnt(short_addcart_same_cat3_price_level_list.extend(middle_addcart_same_cat3_price_level_list),price_bucket)
-    # rt_addcart_cat3_level_cnt = get_long_price_level_cnt(rt_addcart_same_cat3_price_level_list,price_bucket)
-    # l_order_cat3_level_cnt = get_long_price_level_cnt(short_order_same_cat3_price_level_list.extend(middle_order_same_cat3_price_level_list),price_bucket)
-    # rt_order_cat3_level_cnt = get_long_price_level_cnt(rt_order_same_cat3_price_level_list,price_bucket)
-    # l_click_cat3_brand_level_cnt = get_long_price_level_cnt(short_click_same_cat3_brand_price_level_list.extend(middle_click_same_cat3_brand_price_level_list),price_bucket)
-    # rt_click_cat3_brand_level_cnt = get_long_price_level_cnt(rt_click_same_cat3_brand_price_level_list,price_bucket)
-    # l_addcart_cat3_brand_level_cnt = get_long_price_level_cnt(short_addcart_same_cat3_brand_price_level_list.extend(middle_addcart_same_cat3_brand_price_level_list),price_bucket)
-    # rt_addcart_cat3_brand_level_cnt = get_long_price_level_cnt(rt_addcart_same_cat3_brand_price_level_list,price_bucket)
-    # l_order_cat3_brand_level_cnt = get_long_price_level_cnt(short_order_same_cat3_brand_price_level_list.extend(middle_order_same_cat3_brand_price_level_list),price_bucket)
-    # rt_order_cat3_brand_level_cnt = get_long_price_level_cnt(rt_order_same_cat3_brand_price_level_list,price_bucket)
+    l_click_cat3_level_cnt = get_long_price_level_cnt(short_click_same_cat3_price_level_list.extend(middle_click_same_cat3_price_level_list),price_bucket)
+    rt_click_cat3_level_cnt = get_long_price_level_cnt(rt_click_same_cat3_price_level_list,price_bucket)
+    l_addcart_cat3_level_cnt = get_long_price_level_cnt(short_addcart_same_cat3_price_level_list.extend(middle_addcart_same_cat3_price_level_list),price_bucket)
+    rt_addcart_cat3_level_cnt = get_long_price_level_cnt(rt_addcart_same_cat3_price_level_list,price_bucket)
+    l_order_cat3_level_cnt = get_long_price_level_cnt(short_order_same_cat3_price_level_list.extend(middle_order_same_cat3_price_level_list),price_bucket)
+    rt_order_cat3_level_cnt = get_long_price_level_cnt(rt_order_same_cat3_price_level_list,price_bucket)
+    l_click_cat3_brand_level_cnt = get_long_price_level_cnt(short_click_same_cat3_brand_price_level_list.extend(middle_click_same_cat3_brand_price_level_list),price_bucket)
+    rt_click_cat3_brand_level_cnt = get_long_price_level_cnt(rt_click_same_cat3_brand_price_level_list,price_bucket)
+    l_addcart_cat3_brand_level_cnt = get_long_price_level_cnt(short_addcart_same_cat3_brand_price_level_list.extend(middle_addcart_same_cat3_brand_price_level_list),price_bucket)
+    rt_addcart_cat3_brand_level_cnt = get_long_price_level_cnt(rt_addcart_same_cat3_brand_price_level_list,price_bucket)
+    l_order_cat3_brand_level_cnt = get_long_price_level_cnt(short_order_same_cat3_brand_price_level_list.extend(middle_order_same_cat3_brand_price_level_list),price_bucket)
+    rt_order_cat3_brand_level_cnt = get_long_price_level_cnt(rt_order_same_cat3_brand_price_level_list,price_bucket)
     #
     user_price_fe = {
         "0108_dense_seq_same_cat3_short_click_price": short_click_same_cat3_price_list,
@@ -377,8 +378,11 @@ def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: Us
         "0108_sparse_aa17": sparse(segment(rt_order_same_cat3_brand_price_list[0], price_bucket, start=-1),col_id=601),
         "0108_sparse_aa18": sparse(segment(middle_order_same_cat3_brand_price_list[0], price_bucket, start=-1),col_id=601),
         "0108_dense_seq_b1":b1,"0108_dense_seq_b2":b2,"0108_dense_seq_b3":b3,"0108_dense_seq_b4":b4,"0108_dense_seq_b5":b5,"0108_dense_seq_b6":b6,
+        "0108_sparse_seq_c1": sparse_seq(c1,col_id=601),"0108_sparse_seq_c2": sparse_seq(c2,col_id=601),"0108_sparse_seq_c3": sparse_seq(c3,col_id=601),"0108_sparse_seq_c4": sparse_seq(c4,col_id=601),"0108_sparse_seq_c5": sparse_seq(c5,col_id=601),"0108_sparse_seq_c6": sparse_seq(c6,col_id=601),
         "0108_dense_seq_bb1": bb1,"0108_dense_seq_bb2": bb2,"0108_dense_seq_bb3": bb3,"0108_dense_seq_bb4": bb4,"0108_dense_seq_bb5": bb5,"0108_dense_seq_bb6": bb6,
+        "0108_sparse_seq_cc1": sparse_seq(cc1, col_id=601), "0108_sparse_seq_cc2": sparse_seq(cc2, col_id=601),"0108_sparse_seq_cc3": sparse_seq(cc3, col_id=601), "0108_sparse_seq_cc4": sparse_seq(cc4, col_id=601),"0108_sparse_seq_cc5": sparse_seq(cc5, col_id=601), "0108_sparse_seq_cc6": sparse_seq(cc6, col_id=601),
         "0108_dense_seq_bbb1": bbb1,"0108_dense_seq_bbb2": bbb2,"0108_dense_seq_bbb3": bbb3,"0108_dense_seq_bbb4": bbb4,"0108_dense_seq_bbb5": bbb5,"0108_dense_seq_bbb6": bbb6,
+        "0108_sparse_seq_ccc1": sparse_seq(ccc1, col_id=601), "0108_sparse_seq_ccc2": sparse_seq(ccc2, col_id=601),"0108_sparse_seq_ccc3": sparse_seq(ccc3, col_id=601), "0108_sparse_seq_ccc4": sparse_seq(ccc4, col_id=601),"0108_sparse_seq_ccc5": sparse_seq(ccc5, col_id=601), "0108_sparse_seq_ccc6": sparse_seq(ccc6, col_id=601),
         "0108_dense_rt_click_same_cat3_price_min":rt_click_same_cat3_price_min,
         "0108_dense_rt_click_same_cat3_price_max":rt_click_same_cat3_price_max,
         "0108_dense_rt_click_same_cat3_price_avg":rt_click_same_cat3_price_avg,
@@ -524,18 +528,18 @@ def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: Us
         "0108_sparse_rt_order_same_cat3_brand_price_avg":sparse(segment(rt_order_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
         "0108_sparse_rt_order_same_cat3_brand_price_variance":sparse(segment(rt_order_same_cat3_brand_price_variance/rt_order_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
         # 用户同cat3下的价格段次数统计
-        # "0108_sparse_seq_l_click_cat3_level_cnt": sparse_seq(l_click_cat3_level_cnt,603,fixed_length=50,field_func=lambda x:segment(x, price_level_cnt_bucket)),
-        # "0108_sparse_seq_rt_click_cat3_level_cnt": sparse_seq(rt_click_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
-        # "0108_sparse_seq_l_addcart_cat3_level_cnt": sparse_seq(l_addcart_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,price_level_cnt_bucket)),
-        # "0108_sparse_seq_rt_addcart_cat3_level_cnt": sparse_seq(rt_addcart_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
-        # "0108_sparse_seq_l_order_cat3_level_cnt": sparse_seq(l_order_cat3_level_cnt, 603,fixed_length=50,field_func=lambda x: segment(x,price_level_cnt_bucket)),
-        # "0108_sparse_seq_rt_order_cat3_level_cnt": sparse_seq(rt_order_cat3_level_cnt, 603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
-        # "0108_sparse_seq_l_click_cat3_brand_level_cnt": sparse_seq(l_click_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
-        # "0108_sparse_seq_rt_click_cat3_brand_level_cnt": sparse_seq(rt_click_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
-        # "0108_sparse_seq_l_addcart_cat3_brand_level_cnt": sparse_seq(l_addcart_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
-        # "0108_sparse_seq_rt_addcart_cat3_brand_level_cnt": sparse_seq(rt_addcart_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
-        # "0108_sparse_seq_l_order_cat3_brand_level_cnt": sparse_seq(l_order_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
-        # "0108_sparse_seq_rt_order_cat3_brand_level_cnt": sparse_seq(rt_order_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
+        "0108_sparse_seq_l_click_cat3_level_cnt": sparse_seq(l_click_cat3_level_cnt,603,fixed_length=50,field_func=lambda x:segment(x, price_level_cnt_bucket)),
+        "0108_sparse_seq_rt_click_cat3_level_cnt": sparse_seq(rt_click_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
+        "0108_sparse_seq_l_addcart_cat3_level_cnt": sparse_seq(l_addcart_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,price_level_cnt_bucket)),
+        "0108_sparse_seq_rt_addcart_cat3_level_cnt": sparse_seq(rt_addcart_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
+        "0108_sparse_seq_l_order_cat3_level_cnt": sparse_seq(l_order_cat3_level_cnt, 603,fixed_length=50,field_func=lambda x: segment(x,price_level_cnt_bucket)),
+        "0108_sparse_seq_rt_order_cat3_level_cnt": sparse_seq(rt_order_cat3_level_cnt, 603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
+        "0108_sparse_seq_l_click_cat3_brand_level_cnt": sparse_seq(l_click_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "0108_sparse_seq_rt_click_cat3_brand_level_cnt": sparse_seq(rt_click_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
+        "0108_sparse_seq_l_addcart_cat3_brand_level_cnt": sparse_seq(l_addcart_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "0108_sparse_seq_rt_addcart_cat3_brand_level_cnt": sparse_seq(rt_addcart_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
+        "0108_sparse_seq_l_order_cat3_brand_level_cnt": sparse_seq(l_order_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "0108_sparse_seq_rt_order_cat3_brand_level_cnt": sparse_seq(rt_order_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
         "0108_sparse_quantile_90_10": sparse(segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_10,price_variance_bucket, start=-1),col_id=604),
         "0108_sparse_quantile_90_25": sparse(segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_25,price_variance_bucket, start=-1),col_id=604),
         "0108_sparse_quantile_90_50": sparse(segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_50,price_variance_bucket, start=-1),col_id=604),

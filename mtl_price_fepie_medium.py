@@ -67,7 +67,7 @@ def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     # col_id 在501-545
     create_user_price_feature(user_price, feedback, qp, query_avg_price, fe)
     # col_id 在600-606
-    create_user_rt_price0108(user,user_v2,user_rt,context,qp,query_avg_price, fe)
+    create_user_rt_price0108(user,user_v2,user_rt,context,qp,query_price,query_avg_price, fe)
     return fe
 
 if __name__ == '__main__':
