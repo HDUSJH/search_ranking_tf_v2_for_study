@@ -52,9 +52,13 @@ def get_ratio_and_norm_user(input):
         res = truncate(tmp,0.1,6)
         return res
 
-
 def create_user_rt_price(user: UserSchema,user_10061: UserSchema,user_rt: UserRTSchema,context: ContextSchema,fe: FeatureExtract):
-    price_30_bucket = [27.51, 36.00, 45.00, 56.00, 68.50, 86.00, 109.00, 146.00, 217.00]
+    # user_rt.user_click_item 点击序列
+    # user_rt.user_like_item  收藏序列
+    # user_rt.user_add_cart_item 加购序列
+    # user_rt.user_like_brand 品牌偏好序列
+    # user_rt.user_like_ct3 三级品类偏好序列
+    # user_rt.user_order_item_v2 成交序列
     now_time = context.timestamp
     reject_goods_set = fetch_set(user.seq_return, lambda x: x.goods_id, UI64Set)
     rt_click_timestamp_list = fetch_seq(user_rt.user_click_item.item_info, lambda x: x.timestamp, UI64List)
@@ -63,9 +67,9 @@ def create_user_rt_price(user: UserSchema,user_10061: UserSchema,user_rt: UserRT
     last_rt_addcart_timestamp = rt_addcart_timestamp_list.get_by_index(-1, 9999999999)
     click_timestamp_list = get_raw_seq_withou_return_goods_v4(user_10061.seq_click_v2, reject_goods_set, last_rt_click_timestamp, field_func1=lambda x: x.goods_id, field_func2=lambda x: x.timestamp, field_func3=lambda x: x.timestamp, res_type=UI64List)
     addcart_timestamp_list = get_raw_seq_withou_return_goods_v4(user_10061.seq_cart_v2, reject_goods_set, last_rt_addcart_timestamp, field_func1=lambda x: x.goods_id, field_func2=lambda x: x.timestamp, field_func3=lambda x: x.timestamp, res_type=UI64List)
-    #实时的点击商品的实时价格
+    #实时的点击商品的实时价格序列
     click_price_list = get_raw_seq_withou_return_goods_v4(user_10061.seq_click_v2, reject_goods_set, last_rt_click_timestamp, field_func1=lambda x: x.goods_id, field_func2=lambda x: x.real_hand_price, field_func3=lambda x: x.timestamp, res_type=F32List)
-    #实时的加购商品的实时价格
+    #实时的加购商品的实时价格序列
     addcart_price_list = get_raw_seq_withou_return_goods_v4(user_10061.seq_cart_v2, reject_goods_set, last_rt_addcart_timestamp, field_func1=lambda x: x.goods_id, field_func2=lambda x: x.real_hand_price, field_func3=lambda x: x.timestamp, res_type=F32List)
 
     middle_click_price_list = fetch_list_within_time(context.timestamp-7*3600*24, 23*3600*24, click_price_list, click_timestamp_list, F32List)
@@ -75,6 +79,8 @@ def create_user_rt_price(user: UserSchema,user_10061: UserSchema,user_rt: UserRT
     tmp_addcart_price_list = fetch_list_within_time(context.timestamp-2*3600*24, 12*3600*24, addcart_price_list, addcart_timestamp_list, F32List)
     short_addcart_price_list = fetch_seq(user_rt.user_add_cart_item.item_info, lambda x: x.real_hand_price, F32List).extend(tmp_addcart_price_list)
 
+    # 自己的
+    price_30_bucket = [27.51, 36.00, 45.00, 56.00, 68.50, 86.00, 109.00, 146.00, 217.00]
     a1 = short_click_price_list.padding(F32.constant(0.0),50)
     a2 = middle_click_price_list.padding(F32.constant(0.0),50)
     a3 = short_addcart_price_list.padding(F32.constant(0.0),50)
@@ -146,11 +152,11 @@ def create_user_rt_price(user: UserSchema,user_10061: UserSchema,user_rt: UserRT
             "user_rt_price_sparse_e1_": sparse(e1, col_id=342),
             "user_rt_price_sparse_e2_": sparse(e2, col_id=342),
             "user_rt_price_sparse_e3_": sparse(e3, col_id=342),
-            "user_rt_price_sparse_e4_": sparse(e4, col_id=34),
-            "user_rt_price_sparse_f1_": sparse(f1, col_id=341),
-            "user_rt_price_sparse_f2_": sparse(f2, col_id=341),
-            "user_rt_price_sparse_f3_": sparse(f3, col_id=341),
-            "user_rt_price_sparse_f4_": sparse(f4, col_id=341),
+            "user_rt_price_sparse_e4_": sparse(e4, col_id=342),
+            "user_rt_price_sparse_f1_": sparse(f1, col_id=342),
+            "user_rt_price_sparse_f2_": sparse(f2, col_id=342),
+            "user_rt_price_sparse_f3_": sparse(f3, col_id=342),
+            "user_rt_price_sparse_f4_": sparse(f4, col_id=342),
         }
     )
 

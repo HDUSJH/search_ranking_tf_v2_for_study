@@ -1,5 +1,6 @@
 from fepie.frontend.api.op import loop, cond, sparse
 from fepie.frontend.api import *
+from fepie.frontend.ast.repeated import *
 from fepie.frontend.ast.repeated import I32List, UI32List, F32List
 from fepie.frontend.ast.primitive import UI32,UI64,F32
 from fepie.frontend.ast.save import FeatureExtract
@@ -25,46 +26,39 @@ msg2.feed(
         "main_price_list_map_14": {  "da":{'price_list':[111,1111]},
                                   "li":{'price_list':[222,2222]},
                                 },
+        "price_list_14":[1000.0,20.0,30.0],
+        #map<uint32,KeyPriceList> cat3_price_list_map_14 = 5;
+        "cat3_price_list_map_14":{30890:{'price_list':[111,1111]},30899:{'price_list':[222,2222]}}
     }
 )
 msg3.feed(
     {
         "query_seq_id_lst": [101,102],
-        "query_proc_intent": {'cate1':101,'cate3':[1,2,33,44]},
+        "query_proc_intent": {'cate1':101,'cate3':[372,2,33,44]},
         "query_seg_lst": ["da","li"]
 
     }
 )
-
-
 # qp_cat1_uint32 =cast(qp_cat1_uint32,UI64)
 # b = cast(qp_cat1_uint32,UI64)
 # float_2 = a.get(qp_cat1_uint32)
 # float_2 = a.get(msg3.query_proc_intent.cate1)
-
-a = msg1.query_cat1_price_14
 qp_cat1_uint32 = msg3.query_proc_intent.cate1
-
-
-float_2 = a.get(qp_cat1_uint32)
-
-a = F32List.variable([1.0,2.0,3.0])
-b = F32List.variable([1.0,2.0,3.0,4.0,5.0])
-
-a1=a.padding(F32.constant(0.0),4)
-b1=b.padding(F32.constant(0.0),4)
-
-
-aa=msg3.query_proc_intent.cate3[0]
-bb=type(msg3.query_proc_intent.cate3[0])
-
+qp_cat3_max=msg3.query_proc_intent.cate3[0]
+cat3_price_list_map_14 = msg2.cat3_price_list_map_14
+# cat3_level_map = DefaultDict[UI32, F32List].variable()
+# cat3_level_map = cat3_level_map.insert(314,[38.30,46.00,53.00,60.00,68.00,79.00,93.61,114.00,164.00])
+# price_bucket = cat3_level_map.get(qp_cat3_max, [47.61, 74.00, 99.00, 129.00, 161.00, 208.00, 279.00, 379.00, 592.20])
+# seg_list = cat3_price_list_map_14.get(qp_cat3_max,[47.61, 74.00, 99.00, 129.00, 161.00, 208.00, 279.00, 379.00, 592.20])
+user_list_1 = msg2.price_list_14[0]
+# list_ = msg3.query_seq_id_lst
+# index = segment(user_list_1, list_, start=-1)
 fe = FeatureExtract(fe_name="fe")
-fe.save('a1',aa)
-fe.save('a2',bb)
-
-
-
-
+fe.save('a1',qp_cat3_max)
+fe.save('a2',cat3_price_list_map_14)
+# fe.save('a2',price_bucket)
+# fe.save('a3',user_list_1)
+# fe.save('a4',index)
 
 
 
@@ -95,6 +89,5 @@ fe.save('a2',bb)
 # "sparse_seq_10063_lke_b": sparse_seq(user_price.price_list_14[:50], 401, fixed_length=50, ),
 
 print(fe.run())
-
 
 
