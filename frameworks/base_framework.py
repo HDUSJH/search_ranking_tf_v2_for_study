@@ -83,11 +83,13 @@ class BaseFramework:
                 if self.args.task_steps == "upsert":
                     last_restore_date = (datetime.strptime(self.args.dt, '%Y%m%d')).strftime('%Y%m%d')
                 else:
-                    last_restore_date = (datetime.strptime(self.args.dt, '%Y%m%d') + timedelta(days=-1)).strftime('%Y%m%d')
+                    last_restore_date = (datetime.strptime(self.args.dt, '%Y%m%d') + timedelta(days=-1)).strftime(
+                        '%Y%m%d')
 
                 logging.info("debug>>>>> last_restore_date is {}".format(last_restore_date))
 
-                self.restore_dthm = self.args.restore_dthm.format(last_restore_date).split('_')[0] + '_' + last_restore_date
+                self.restore_dthm = self.args.restore_dthm.format(last_restore_date).split('_')[
+                                        0] + '_' + last_restore_date
 
                 logging.info("debug>>>>> self.restore_dthm is {}".format(self.restore_dthm))
 
@@ -111,7 +113,6 @@ class BaseFramework:
         ts.init()
         tf.random.set_seed(42)
         logging.info("model_fn:" + str(self.args.model_fn))
-
 
     def get_save_dir(self, end):
         if self.restore_dthm and self.restore_dthm != '':
@@ -265,8 +266,11 @@ class BaseFramework:
                 last_ckpt = all_train_files[-1]
                 self.task_restore_dir = last_ckpt
                 self.restore_dthm = last_ckpt[last_ckpt.rfind("/") + 1:]
-                self.start_date = datetime.strptime(last_ckpt[last_ckpt.rfind("/") + 1:].split('_')[1], "%Y%m%d") + timedelta(days=1)
-                logging.info("continue train, restore_dthm={}, start_date={}".format(self.task_restore_dir, self.start_date.strftime("%Y%m%d")))
+                self.start_date = datetime.strptime(last_ckpt[last_ckpt.rfind("/") + 1:].split('_')[1],
+                                                    "%Y%m%d") + timedelta(days=1)
+                logging.info("continue train, restore_dthm={}, start_date={}".format(self.task_restore_dir,
+                                                                                     self.start_date.strftime(
+                                                                                         "%Y%m%d")))
                 self.warmup_path = None
                 self.warmup_part = None
 
@@ -283,7 +287,8 @@ class BaseFramework:
         logging.info("daily_dates : {}".format(daily_dates))
         if train_files:
             # 分批训练
-            train_files_lst = [train_files[i:i + self.save_model_n_days] for i in range(0, len(train_files), self.save_model_n_days)]
+            train_files_lst = [train_files[i:i + self.save_model_n_days] for i in
+                               range(0, len(train_files), self.save_model_n_days)]
             for train_dates in train_files_lst:
                 logging.info("train_dates : {}".format(train_dates))
                 end = max(train_dates)
@@ -324,7 +329,8 @@ class BaseFramework:
         self.conf_parser.train_ts = parse_to_ts(date_arr[-1])
         logging.info("self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
         logging.info("self.conf_parser.feature_conf : {}".format(self.conf_parser.feature_conf))
-        logging.info("self.conf_parser.feature_conf.dense_seq_feat : {}".format(self.conf_parser.feature_conf.dense_seq_feat))
+        logging.info(
+            "self.conf_parser.feature_conf.dense_seq_feat : {}".format(self.conf_parser.feature_conf.dense_seq_feat))
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
 
         estimator.train(lambda: dataset_utils.input_fn(train_files, self.conf_parser, str(date_arr[0]) + "_train"),
@@ -349,80 +355,88 @@ class BaseFramework:
             self.conf_parser.train_ts = parse_to_ts(date_arr[0])
             # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
             # logging.info("debug for date_arr : date_arr[0] : {}".format(date_arr[0]))
-            estimator.train(lambda: dataset_utils.input_fn(train_files[0], self.conf_parser, str(date_arr[0]) + "_train"),
-                            params=self.conf_parser,
-                            keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-                            save_every_n_seconds=4320000,
-                            restore_dir=self.task_restore_dir,
-                            save_dir=self.save_dir,
-                            warm_start_config=self.get_warm_params()
-                            )
+            estimator.train(
+                lambda: dataset_utils.input_fn(train_files[0], self.conf_parser, str(date_arr[0]) + "_train"),
+                params=self.conf_parser,
+                keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                save_every_n_seconds=4320000,
+                restore_dir=self.task_restore_dir,
+                save_dir=self.save_dir,
+                warm_start_config=self.get_warm_params()
+                )
 
         elif len(train_files) == 2:
             # 只restore，不保存
             self.conf_parser.train_ts = parse_to_ts(date_arr[0])
             # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
             # logging.info("debug for date_arr : date_arr[0] : {}".format(date_arr[0]))
-            estimator.train(lambda: dataset_utils.input_fn(train_files[0], self.conf_parser, str(date_arr[0]) + "_train"),
-                            params=self.conf_parser,
-                            keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-                            save_every_n_seconds=4320000,
-                            restore_dir=self.task_restore_dir,
-                            save_dir=None,
-                            warm_start_config=self.get_warm_params()
-                            )
+            estimator.train(
+                lambda: dataset_utils.input_fn(train_files[0], self.conf_parser, str(date_arr[0]) + "_train"),
+                params=self.conf_parser,
+                keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                save_every_n_seconds=4320000,
+                restore_dir=self.task_restore_dir,
+                save_dir=None,
+                warm_start_config=self.get_warm_params()
+                )
 
             self.warmup_part = None
             # 不restore，保存
             self.conf_parser.train_ts = parse_to_ts(date_arr[1])
             # logging.info("debug for train_ts : self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
             # logging.info("debug for date_arr : date_arr[1] : {}".format(date_arr[1]))
-            estimator.train(lambda: dataset_utils.input_fn(train_files[1], self.conf_parser, str(date_arr[1]) + "_train"),
-                            params=self.conf_parser,
-                            keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-                            save_every_n_seconds=4320000,
-                            restore_dir=None,
-                            save_dir=self.save_dir,
-                            warm_start_config=None
-                            )
+            estimator.train(
+                lambda: dataset_utils.input_fn(train_files[1], self.conf_parser, str(date_arr[1]) + "_train"),
+                params=self.conf_parser,
+                keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                save_every_n_seconds=4320000,
+                restore_dir=None,
+                save_dir=self.save_dir,
+                warm_start_config=None
+                )
 
         else:
             for idx, files in enumerate(train_files):
                 # 下面这行是为了给每天的特征都补上一个时间戳，所以必须要用for循环来做
                 self.conf_parser.train_ts = parse_to_ts(date_arr[idx])
-                logging.info("debug for train_ts : self.conf_parser.train_ts : {}, idx={}".format(self.conf_parser.train_ts, idx))
+                logging.info(
+                    "debug for train_ts : self.conf_parser.train_ts : {}, idx={}".format(self.conf_parser.train_ts,
+                                                                                         idx))
                 if idx == 0:
                     # 第一天：restore，不保存
-                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx]) + "_train"),
-                                    params=self.conf_parser,
-                                    keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-                                    save_every_n_seconds=4320000,
-                                    restore_dir=self.task_restore_dir,
-                                    save_dir=None,
-                                    warm_start_config=self.get_warm_params()
-                                    )
+                    estimator.train(
+                        lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx]) + "_train"),
+                        params=self.conf_parser,
+                        keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                        save_every_n_seconds=4320000,
+                        restore_dir=self.task_restore_dir,
+                        save_dir=None,
+                        warm_start_config=self.get_warm_params()
+                        )
                 elif idx == len(train_files) - 1:
                     self.warmup_part = None
                     # 最后一天：不restore，保存
-                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx]) + "_train"),
-                                    params=self.conf_parser,
-                                    keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-                                    save_every_n_seconds=4320000,
-                                    restore_dir=None,
-                                    save_dir=self.save_dir,
-                                    warm_start_config=None
-                                    )
+                    estimator.train(
+                        lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx]) + "_train"),
+                        params=self.conf_parser,
+                        keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                        save_every_n_seconds=4320000,
+                        restore_dir=None,
+                        save_dir=self.save_dir,
+                        warm_start_config=None
+                        )
                 else:
                     # 中间态：既不保存也不restore
                     self.warmup_part = None
-                    estimator.train(lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx]) + "_train"),
-                                    params=self.conf_parser,
-                                    keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
-                                    save_every_n_seconds=4320000,
-                                    restore_dir=None,
-                                    save_dir=None,
-                                    warm_start_config=None
-                                    )
+                    estimator.train(
+                        lambda: dataset_utils.input_fn(files, self.conf_parser, str(date_arr[idx]) + "_train"),
+                        params=self.conf_parser,
+                        keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
+                        save_every_n_seconds=4320000,
+                        restore_dir=None,
+                        save_dir=None,
+                        warm_start_config=None
+                        )
 
     def predict(self, eval_files=None, remote_save_dir=None, one_date=""):
         # eval_files is : None;remote_save_dir is : None;one_date is :
@@ -432,7 +446,8 @@ class BaseFramework:
             dates_arr_list = self.get_train_dates()
             # dates_arr_list is : ['20240902', '20240903', '20240904', '20240905']。通过ai任务参数--start_date 20240902 --end_date 20240905
             eval_files = [self.task_yaml["data.path.eval"].format(one_date) for one_date in dates_arr_list]
-            remote_save_dir = predict_out.format(task=self.args.task_name, dthm=dates_arr_list[0] + '_' + dates_arr_list[-1])
+            remote_save_dir = predict_out.format(task=self.args.task_name,
+                                                 dthm=dates_arr_list[0] + '_' + dates_arr_list[-1])
             # remote_save_dir is : hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out/cyf_price_0922/20240902_20240905
 
         def loop_fn(tf_config, predictions):
@@ -443,18 +458,76 @@ class BaseFramework:
                     if index % 1000000 == 0:
                         logging.info('current predict count = %d' % index)
                     logid = pred["logid"]
-                    label_ctr = pred["labels_ratio"]
-                    pred_ctr = pred["p_ratio"]
+                    labels_original_ratio = pred["labels_original_ratio"]
+                    label_ratio = pred["labels_ratio"]
+                    p_ratio = pred["p_ratio"]
+                    p_ratio_adjust = pred["p_ratio_adjust"]
                     query_avg_price_30 = pred["query_avg_price_30"]
                     if self.args.use_calib_price == True:
                         p_price = pred["p_price"]
                         p_price_adjust = pred["p_price_adjust"]
-                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],p_price[0],p_price_adjust[0])
-                    elif self.args.use_calib_bi_cat3 == True:
-                        qp_10050_element_cate3_max = pred["qp_cate3_max"]
-                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0],qp_10050_element_cate3_max[0])
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (
+                        str(logid[0], 'utf-8'), labels_original_ratio[0], label_ratio[0], p_ratio[0], p_ratio_adjust[0],
+                        query_avg_price_30[0], p_price[0], p_price_adjust[0])
                     else:
-                        res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (
+                        str(logid[0], 'utf-8'), labels_original_ratio[0], label_ratio[0], p_ratio[0], p_ratio_adjust[0],
+                        query_avg_price_30[0])
+                    if index % 10000 == 0:
+                        logging.info("values is : {}".format(res))
+                    f.write(res)
+                    index = index + 1
+                logging.info('save_path: %s, index_num: %s' % (save_path, index))
+            logging.info('begin transfer')
+
+            if not hdfs_exist(remote_save_dir):
+                hdfs_mkdir(remote_save_dir)
+            hdfs_put(remote_save_dir, save_path)
+
+        if ts.is_chief() and hdfs_exist(remote_save_dir):
+            hdfs_rm(remote_save_dir)
+        estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+        estimator.predict(
+            input_fn=lambda: dataset_utils.input_fn(eval_files, self.conf_parser, one_date + "_predict"),
+            restore_dir=self.task_restore_dir,  # 模型恢复路径，如指定，训练前从该路径恢复参数
+            params=self.conf_parser,  # 模型配置，作为 model_fn 的 params 参数传入
+            loop_fn=loop_fn
+        )
+        logging.info('end')
+        logging.info("worker output Finished!")
+        del estimator
+        logging.info("del estimator finish!")
+
+    def predict_cread(self, eval_files=None, remote_save_dir=None, one_date=""):
+        # eval_files is : None;remote_save_dir is : None;one_date is :
+        if eval_files is None and remote_save_dir is None:
+            predict_out = self.task_yaml["predict_out"]
+            # predict_out 看task的yml文件
+            dates_arr_list = self.get_train_dates()
+            # dates_arr_list is : ['20240902', '20240903', '20240904', '20240905']。通过ai任务参数--start_date 20240902 --end_date 20240905
+            eval_files = [self.task_yaml["data.path.eval"].format(one_date) for one_date in dates_arr_list]
+            remote_save_dir = predict_out.format(task=self.args.task_name,
+                                                 dthm=dates_arr_list[0] + '_' + dates_arr_list[-1])
+            # remote_save_dir is : hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out/cyf_price_0922/20240902_20240905
+
+        def loop_fn(tf_config, predictions):
+            save_path = "%s_%s_%d" % (self.args.task_name, tf_config.task_type, tf_config.task_index)
+            with open(save_path, "w") as f:
+                index = 0
+                for pred in predictions:
+                    if index % 1000000 == 0:
+                        logging.info('current predict count = %d' % index)
+                    logid = pred["logid"]
+                    label_ratio = pred["labels_ratio"]
+                    p_ratio = pred["p_ratio"]
+                    query_avg_price_30 = pred["query_avg_price_30"]
+                    if self.args.use_calib_price == True:
+                        p_price = pred["p_price"]
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\n" % (
+                        str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0], p_price[0])
+                    else:
+                        res = "%s\t%.6f\t%.6f\t%.6f\n" % (
+                        str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0])
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
                     f.write(res)
@@ -502,8 +575,10 @@ class BaseFramework:
             if not eval_files:
                 logging.info("缺少全量不采样数据路径: " + one_date)
                 return
-            remote_save_dir_train = daily_predict_eval_train.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
-            remote_save_dir_eval = daily_predict_eval_eval.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            remote_save_dir_train = daily_predict_eval_train.format(task=self.args.task_name,
+                                                                    dthm=one_date + '_' + one_date)
+            remote_save_dir_eval = daily_predict_eval_eval.format(task=self.args.task_name,
+                                                                  dthm=one_date + '_' + one_date)
 
             # logging.info("开始预测训练集合日期:%s " % one_date)
             # self.predict(train_files, remote_save_dir_train, str(one_date) + "_train_files")
@@ -514,7 +589,7 @@ class BaseFramework:
             logging.info("完成预测全量不采样集合日期:%s " % one_date)
             dthm = ckp_start + '_' + one_date
 
-    def daily_predict_train_sample_eval_sample(self):
+    def daily_predict_mse(self):
         eval_out = self.task_yaml["eval_sample_out"]
         train_out = self.task_yaml["train_sample_out"]
         logging.info('eval_out: %s' % eval_out)
@@ -549,6 +624,136 @@ class BaseFramework:
             self.predict(train_files, remote_save_dir_train, str(one_date) + "_train_files")
             dthm = dates_arr_list[0] + '_' + one_date
 
+    def daily_predict_train_sample_eval_sample(self):
+        eval_out = self.task_yaml["eval_sample_out"]
+        train_out = self.task_yaml["train_sample_out"]
+        logging.info('eval_out: %s' % eval_out)
+        logging.info('train_out: %s' % train_out)
+        dates_arr_list = self.get_train_dates()
+        if (int(self.eval_days) > 0):
+            batch_dates = dates_arr_list[:-int(self.eval_days)]
+            daily_dates = dates_arr_list[-int(self.eval_days):]
+        else:
+            batch_dates = dates_arr_list
+            daily_dates = []
+        logging.info(
+            'dates_arr_list={}, batch_dates={}, daily_dates={}'.format(dates_arr_list, batch_dates, daily_dates))
+        dthm = dates_arr_list[0] + "_" + batch_dates[-1]
+        for one_date in daily_dates:  # [20230904,20230905,20230906,20230907,20230908]
+            # 加载模型
+            self.task_restore_dir = self.get_restore_dir(dthm)
+            logging.info('load_model_dir={}, eval_day={}'.format(self.task_restore_dir, one_date))
+            eval_files = [self.task_yaml["data.path.eval"].format(one_date)]
+            train_files = [self.task_yaml["data.path.train"].format(one_date)]
+            logging.info('eval_files: {}'.format(eval_files))
+            logging.info('train_files: {}'.format(train_files))
+            if not eval_files:
+                logging.info("no eval_files: " + one_date)
+                return
+            if not train_files:
+                logging.info("no train_files: " + one_date)
+                return
+            remote_save_dir_eval = eval_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            remote_save_dir_train = train_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            self.predict_cread(eval_files, remote_save_dir_eval, str(one_date) + "_eval_files")
+            self.predict_cread(train_files, remote_save_dir_train, str(one_date) + "_train_files")
+            dthm = dates_arr_list[0] + '_' + one_date
+
+    def predict_ce(self, eval_files=None, remote_save_dir=None, one_date=""):
+        # eval_files is : None;remote_save_dir is : None;one_date is :
+        if eval_files is None and remote_save_dir is None:
+            predict_out = self.task_yaml["predict_out"]
+            # predict_out 看task的yml文件
+            dates_arr_list = self.get_train_dates()
+            eval_files = [self.task_yaml["data.path.eval"].format(one_date) for one_date in dates_arr_list]
+            remote_save_dir = predict_out.format(task=self.args.task_name,
+                                                 dthm=dates_arr_list[0] + '_' + dates_arr_list[-1])
+
+        def loop_fn(tf_config, predictions):
+            save_path = "%s_%s_%d" % (self.args.task_name, tf_config.task_type, tf_config.task_index)
+            with open(save_path, "w") as f:
+                index = 0
+                for pred in predictions:
+                    if index % 1000000 == 0:
+                        logging.info('current predict count = %d' % index)
+                    logid = pred["logid"]
+                    label_original_ratio = pred["labels_original_ratio"]
+                    label_ratio = pred["labels_ratio"]
+                    p_ratio = pred["p_ratio"]
+                    p_ratio_adjust = pred["p_ratio_adjust"]
+                    query_avg_price_30 = pred["query_avg_price_30"]
+                    if self.args.use_calib_price == True:
+                        p_price = pred["p_price"]
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (
+                        str(logid[0], 'utf-8'), label_original_ratio[0], label_ratio[0], p_ratio[0], p_ratio_adjust[0],
+                        query_avg_price_30[0], p_price[0])
+                    else:
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'),
+                                                                      label_original_ratio[0],
+                                                                      label_ratio[0],
+                                                                      p_ratio[0],
+                                                                      p_ratio_adjust[0],
+                                                                      query_avg_price_30[0])
+                    if index % 10000 == 0:
+                        logging.info("values is : {}".format(res))
+                    f.write(res)
+                    index = index + 1
+                logging.info('save_path: %s, index_num: %s' % (save_path, index))
+            logging.info('begin transfer')
+
+            if not hdfs_exist(remote_save_dir):
+                hdfs_mkdir(remote_save_dir)
+            hdfs_put(remote_save_dir, save_path)
+
+        if ts.is_chief() and hdfs_exist(remote_save_dir):
+            hdfs_rm(remote_save_dir)
+        estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+        estimator.predict(
+            input_fn=lambda: dataset_utils.input_fn(eval_files, self.conf_parser, one_date + "_predict"),
+            restore_dir=self.task_restore_dir,  # 模型恢复路径，如指定，训练前从该路径恢复参数
+            params=self.conf_parser,  # 模型配置，作为 model_fn 的 params 参数传入
+            loop_fn=loop_fn
+        )
+        logging.info('end')
+        logging.info("worker output Finished!")
+        del estimator
+        logging.info("del estimator finish!")
+
+    def daily_predict_ce(self):
+        eval_out = self.task_yaml["eval_sample_out"]
+        train_out = self.task_yaml["train_sample_out"]
+        logging.info('eval_out: %s' % eval_out)
+        logging.info('train_out: %s' % train_out)
+        dates_arr_list = self.get_train_dates()
+        if (int(self.eval_days) > 0):
+            batch_dates = dates_arr_list[:-int(self.eval_days)]
+            daily_dates = dates_arr_list[-int(self.eval_days):]
+        else:
+            batch_dates = dates_arr_list
+            daily_dates = []
+        logging.info(
+            'dates_arr_list={}, batch_dates={}, daily_dates={}'.format(dates_arr_list, batch_dates, daily_dates))
+        dthm = dates_arr_list[0] + "_" + batch_dates[-1]
+        for one_date in daily_dates:  # [20230904,20230905,20230906,20230907,20230908]
+            # 加载模型
+            self.task_restore_dir = self.get_restore_dir(dthm)
+            logging.info('load_model_dir={}, eval_day={}'.format(self.task_restore_dir, one_date))
+            eval_files = [self.task_yaml["data.path.eval"].format(one_date)]
+            train_files = [self.task_yaml["data.path.train"].format(one_date)]
+            logging.info('eval_files: {}'.format(eval_files))
+            logging.info('train_files: {}'.format(train_files))
+            if not eval_files:
+                logging.info("no eval_files: " + one_date)
+                return
+            if not train_files:
+                logging.info("no train_files: " + one_date)
+                return
+            remote_save_dir_eval = eval_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            remote_save_dir_train = train_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            self.predict_ce(eval_files, remote_save_dir_eval, str(one_date) + "_eval_files")
+            # self.predict_ce(train_files, remote_save_dir_train, str(one_date) + "_train_files")
+            dthm = dates_arr_list[0] + '_' + one_date
+
     def export_model(self):
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
         if self.args.dt != '':
@@ -577,9 +782,9 @@ class BaseFramework:
             warmup_requests_file = "warmup_requests.tfrd"
             WarmupHandle.generate_by_conf(feature_config,
                                           outputs=[
-                                              'p_ctr',
-                                              'p_car',
-                                              'p_cvr',
+                                              'p_ratio',
+                                              'query_avg_price_30',
+                                              'qp_cate3_max',
                                               # 'p_img_ctr',
                                               # 'p_img_car',
                                               # 'p_img_cvr',
@@ -609,7 +814,73 @@ class BaseFramework:
             if ts.is_chief():
                 if self.args.thor_name != "":
                     logging.info("begin deploy thor.")
-                    #20241016
+                    # 20241016
+                    self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+                    # self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+
+    def export_model_quant(self):
+        estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+        if self.args.dt != '':
+            logging.info("export_model function:self.args.dt:%s " % self.args.dt)
+            self.get_save_dir(self.args.dt)
+            export_dir = self.saved_model_path.format(serving_name=self.args.ps_name, dthm=self.args.dt)
+            if hdfs_exist(export_dir):
+                hdfs_rm(export_dir)
+
+        logging.info("export: self.save_dir=" + str(self.save_dir))
+        if self.args.warm_export == True:
+            base_path = os.path.dirname(os.path.dirname(__file__))
+            feature_conf_path = base_path + '/config/features/' + self.args.feature_conf
+            logging.info("-------------------------feature_conf_path:{}".format(feature_conf_path))
+            feature_config = FeatureConfig.parse_old(feature_conf_path, default_seq_len=50)
+            ## for csr
+            feature_config.level_0.csr.extend(feature_config.level_0.sparse_seq)
+            feature_config.level_0.sparse_seq.clear()
+            feature_config.level_1.csr.extend(feature_config.level_1.sparse_seq)
+            feature_config.level_1.sparse_seq.clear()
+
+            assets_extra = None
+            warmup_requests_file = "warmup_requests.tfrd"
+            assets_extra = {warmup_requests_file: warmup_requests_file}
+
+            warmup_requests_file = "warmup_requests.tfrd"
+            WarmupHandle.generate_by_conf(feature_config,
+                                          outputs=[
+                                              'p_ratio',
+                                              'qp_cate3_max',
+                                              'query_avg_price_30',
+                                              'query_quantile_10',
+                                              'query_quantile_25',
+                                              'query_quantile_50',
+                                              'query_quantile_75',
+                                              'query_quantile_90',
+                                          ],
+                                          out_file=warmup_requests_file)
+
+            estimator.export_saved_model(
+                #                 lambda: dataset_utils.input_fn_serving(self.conf_parser),
+                lambda: dataset_utils.input_fn_serving_4_csr(self.conf_parser),
+                export_dir=export_dir,
+                restore_dir=self.save_dir,
+                params=self.conf_parser,
+                assets_extra=assets_extra,
+                use_local_ps=False)
+            if ts.is_chief():
+                if self.args.thor_name != "":
+                    logging.info("begin deploy thor.")
+                    self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+        else:
+            estimator.export_saved_model(
+                lambda: dataset_utils.input_fn_serving(self.conf_parser),
+                params=self.conf_parser,
+                restore_dir=self.save_dir,
+                export_dir=export_dir,
+                use_local_ps=False
+            )
+            if ts.is_chief():
+                if self.args.thor_name != "":
+                    logging.info("begin deploy thor.")
+                    # 20241016
                     self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
                     # self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
 
@@ -714,7 +985,7 @@ class BaseFramework:
             task_index = tf_config.task_index
             if tf_config.task_type == 'worker':
                 task_index = task_index + 1
-            feat_index = task_index + self.args.eval_index * 50  # + task_number * t_index
+            feat_index = task_index + self.args.eval_index * 200  # + task_number * t_index
             if feat_index >= len(mask_cols):
                 mask_col = mask_cols[0]
             else:
@@ -728,10 +999,29 @@ class BaseFramework:
                     if index % 100000 == 0:
                         logging.info('current predict count = %d' % index)
                     logid = pred["logid"]
-                    label_ctr = pred["labels_ratio"]
-                    pred_ctr = pred["p_ratio"]
-                    query_avg_price_30 = pred["query_avg_price_30"]
-                    res = "%s\t%.8f\t%.8f\t%.8f\n" % (str(logid[0],'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
+                    label_ctr = pred["labels_ctr"]
+                    label_car = pred["labels_car"]
+                    label_cvr = pred["labels_cvr"]
+                    pred_ctr = pred["p_ctr"]
+                    pred_car = pred["p_car"]
+                    pred_cvr = pred["p_cvr"]
+
+                    sample_pred_ctr = pred["sample_p_ctr"]
+                    sample_pred_car = pred["sample_p_car"]
+                    sample_pred_cvr = pred["sample_p_cvr"]
+
+                    res = "%s\t%.1f\t%.1f\t%.1f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\t%.8f\n" % (
+                        str(logid[0], 'utf-8'),
+                        label_ctr[0],
+                        label_car[0],
+                        label_cvr[0],
+                        pred_ctr[0],
+                        pred_car[0],
+                        pred_cvr[0],
+                        sample_pred_ctr[0],
+                        sample_pred_car[0],
+                        sample_pred_cvr[0],
+                    )
 
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
@@ -769,72 +1059,7 @@ class BaseFramework:
         )
         logging.info('end')
         logging.info("worker output Finished!")
-    def features_importance_dense(self):
-        def loop_fn(tf_config, predictions):
-            feature_conf = self.conf_parser.feature_conf
-            mask_cols = feature_conf.dense_feat + feature_conf.dense_seq_feat
-            logging.info("mask_cols before sort:{}".format(mask_cols))
-            mask_cols.sort()
-            logging.info("mask_cols after sort:{}".format(mask_cols))
 
-            task_index = tf_config.task_index
-            if tf_config.task_type == 'worker':
-                task_index = task_index + 1
-            feat_index = task_index + self.args.eval_index * 50  # + task_number * t_index
-            if feat_index >= len(mask_cols):
-                mask_col = mask_cols[0]
-            else:
-                mask_col = mask_cols[feat_index]
-
-            save_path = "%s_%s_%d_%d_%s" % (self.args.task_name, tf_config.task_type,
-                                            tf_config.task_index, len(tf_config.worker_cluster) + 1, mask_col)
-            with open(save_path, "w") as f:
-                index = 0
-                for pred in predictions:
-                    if index % 100000 == 0:
-                        logging.info('current predict count = %d' % index)
-                    logid = pred["logid"]
-                    label_ctr = pred["labels_ratio"]
-                    pred_ctr = pred["p_ratio"]
-                    query_avg_price_30 = pred["query_avg_price_30"]
-                    res = "%s\t%.8f\t%.8f\t%.8f\n" % (str(logid[0],'utf-8'),label_ctr[0],pred_ctr[0],query_avg_price_30[0])
-
-                    if index % 10000 == 0:
-                        logging.info("values is : {}".format(res))
-                    f.write(res)
-                    index = index + 1
-                logging.info('save_path: %s, index_num: %s' % (save_path, index))
-            if feat_index < len(mask_cols):
-                logging.info('begin transfer')
-                remote_save_dir = predict_out.format(task=self.args.task_name,
-                                                     dthm=dates_arr_list[0] + '_' + dates_arr_list[-1] + '_' + str(
-                                                         self.args.eval_index))
-                remote_save_dir = "{}/{}/{}".format(remote_save_dir, mask_col, self.args.end_date)
-                if not hdfs_exist(remote_save_dir):
-                    hdfs_mkdir(remote_save_dir)
-                hdfs_put(remote_save_dir, save_path)
-            logging.info('end')
-            logging.info("worker output Finished!")
-
-        # 提前将结果保存路径清空
-        dates_arr_list = self.get_train_dates()
-        predict_out = self.task_yaml["feature_importance_dense_sample_out"]
-        remote_save_dir = predict_out.format(task=self.args.task_name,
-                                             dthm=dates_arr_list[0] + '_' + dates_arr_list[-1] + '_' + str(
-                                                 self.args.eval_index))
-        if ts.is_chief() and hdfs_exist(remote_save_dir):
-            hdfs_rm(remote_save_dir)
-        # 评估集
-        eval_files = [self.task_yaml["data.path.features_importance"].format(one_date) for one_date in dates_arr_list]
-        estimator = ts.estimator.Estimator(model_fn=self.model_fn)
-        estimator.predict(
-            input_fn=lambda: dataset_utils.input_fn_share(eval_files, self.conf_parser),
-            restore_dir=self.task_restore_dir,  # 模型恢复路径，如指定，训练前从该路径恢复参数
-            params=self.conf_parser,  # 模型配置，作为 model_fn 的 params 参数传入
-            loop_fn=loop_fn
-        )
-        logging.info('end')
-        logging.info("worker output Finished!")
     def update_gpu_serving(self, export_dir, deploy_dthm):
         thor_domain = '%s-serving.ai.vip.com' % self.args.thor_name
         version = deploy_dthm
