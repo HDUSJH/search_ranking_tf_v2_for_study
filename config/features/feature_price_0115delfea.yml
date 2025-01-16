@@ -145,6 +145,7 @@ level_0:
   - qprice_10187_dense_39_medium
   - qprice_10187_dense_40_medium
   - qprice_10187_dense_query_medium_price_14
+  - qp_10050_element_cate3_max
   - uprice_10186_dense_b13
   - uprice_10186_dense_c13
   - uprice_10186_dense_c18
