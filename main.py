@@ -34,6 +34,11 @@ def export_model(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
     frameworker.export_model()
+def export_model_quant(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.export_model_quant()
+
 
 def predict(running_config):
     """build export model"""
@@ -108,6 +113,9 @@ def main():
         elif step == "export":
             logging.info("begin export steps")
             export_model(running_config)
+        elif step == "export_quant":
+            logging.info("begin export_quant steps")
+            export_model_quant(running_config)
         elif step == "predict":
             logging.info("begin predict steps")
             predict(running_config)
