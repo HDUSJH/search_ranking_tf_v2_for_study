@@ -37,6 +37,7 @@ level_0:
   - uprice_10186_sparse_n19:12
   - uqrt_10075_sparse_process_query_sub_query:12
   - user_10060_sparse_age:12
+  - user_10060_sparse_user_id:12
   - user_10060_sparse_browse_goods_cnt_30d:12
   - user_10060_sparse_buy_days:12
   - user_10060_sparse_cart2order_rate_90d:12
