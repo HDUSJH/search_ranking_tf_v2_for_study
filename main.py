@@ -44,6 +44,10 @@ def predict(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
     frameworker.predict(None, None)
+def predict_cread(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.predict_cread(None, None)
 
 '''
 函数功能：逐天评估一份测试集
@@ -119,6 +123,9 @@ def main():
         elif step == "predict":
             logging.info("begin predict steps")
             predict(running_config)
+        elif step == "predict_cread":
+            logging.info("begin predict_cread steps")
+            predict_cread(running_config)
         elif step == "daily_predict":
             logging.info("begin daily_predict steps")
             daily_predict(running_config)
