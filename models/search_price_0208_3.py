@@ -272,7 +272,7 @@ def model_fn(features, mode, params):
     query_bucket_value_tensor = tf.constant(task_yaml['query_bucket_value'], dtype=tf.float32)
     # logging.info("debug>>> query_bucket_value_tensor is {}".format(query_bucket_value_tensor));Tensor("Const_300:0", shape=(2, 19), dtype=float32)
     expanded_query_bucket_value_tensor = tf.expand_dims(query_bucket_value_tensor, axis=0)
-    q_value = tf.tile(expanded_query_bucket_value_tensor, [task_yaml['batch_size'], 1, 1])
+    q_value = tf.tile(expanded_query_bucket_value_tensor, [-1, 1, 1])
     logging.info("debug>>> q_value is {}".format(q_value))
 
     tf_index = tf.where(tf.equal(sparse_processed_query, query_bucket_key))
