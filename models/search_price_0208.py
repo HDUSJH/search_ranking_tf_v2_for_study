@@ -279,18 +279,19 @@ def model_fn(features, mode, params):
     # logging.info("debug>>> query_bucket is {}".format(query_bucket));query_bucket is Tensor("GatherNd:0", shape=(None, 19), dtype=float32)
     # 定义buckets
     buckets = task_yaml['buckets']
+    logging.info("debug>>> buckets is {}".format(buckets))
     final_bucket = tf.where(query_bucket > 0, query_bucket, buckets)
     logging.info("debug>>> final_bucket is {}".format(final_bucket))
     # 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
     towers = [tower + '_' + str(i) for i in range(len(buckets))]
-    # for i in range(len(buckets)):
-    #     tower = towers[i]
-    #     bucket = buckets[i]
-    #     # 大于bucket的为1，否则为0
-    #     if has_label:
-    #         tower2label[tower] = tf.cast(tf.greater(tower2label['ratio'], bucket), tf.float32)
-    if has_label:
-        tower2label[tower] = tf.cast(tf.greater(tower2label['ratio'], final_bucket), tf.float32)
+    logging.info("debug>>> towers is {}".format(towers))
+    for i in range(len(buckets)):
+        tower = towers[i]
+        # bucket = buckets[i]
+        bucket = final_bucket[i]
+        # 大于bucket的为1，否则为0
+        if has_label:
+            tower2label[tower] = tf.cast(tf.greater(tower2label['ratio'], bucket), tf.float32)
     tower2y_deep = {}
     for tower in towers:
         tower_head = build_fc_nets(expert_out,
