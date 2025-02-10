@@ -271,7 +271,9 @@ def model_fn(features, mode, params):
     # 将 NumPy 数组的值转换为 Python 的 int 类型
     # python_int = int(numpy_value)
     sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
-    python_int_sparse_processed_query = int(sparse_processed_query)
+    # python_int_sparse_processed_query = int(sparse_processed_query)、TypeError: int() argument must be a string, a bytes-like object or a number, not 'Tensor'
+    numpy_value = sparse_processed_query.numpy()
+    python_int_sparse_processed_query = int(numpy_value)
     query_bucket_map = task_yaml['query_bucket_map']
     final_buckst = 0
     if python_int_sparse_processed_query in query_bucket_map:
