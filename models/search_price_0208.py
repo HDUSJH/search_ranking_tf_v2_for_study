@@ -274,12 +274,13 @@ def model_fn(features, mode, params):
     query_bucket_key = task_yaml['query_bucket_key']
     query_bucket_value = task_yaml['query_bucket_value']
     tf_index = tf.where(tf.equal(sparse_processed_query, query_bucket_key))
-    logging.info("debug>>> tf_index is {}".format(tf_index))
+    # logging.info("debug>>> tf_index is {}".format(tf_index));tf_index is Tensor("Where:0", shape=(None, 1), dtype=int64)
     query_bucket = tf.gather_nd(query_bucket_value, tf_index)
-    logging.info("debug>>> query_bucket is {}".format(query_bucket))
+    # logging.info("debug>>> query_bucket is {}".format(query_bucket));query_bucket is Tensor("GatherNd:0", shape=(None, 19), dtype=float32)
     # 定义buckets
     # buckets = [0.5, 1, 1.5, 2, 2.5]
-    buckets = task_yaml['buckets']
+    # buckets = task_yaml['buckets']
+    buckets = query_bucket
     # 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
     towers = [tower + '_' + str(i) for i in range(len(buckets))]
     for i in range(len(buckets)):
