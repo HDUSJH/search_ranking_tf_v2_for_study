@@ -266,12 +266,7 @@ def model_fn(features, mode, params):
         expert_out = tf.concat([expert_out, cross_inputs], axis=1)
 
     # 0208
-    # 方法一，使用 .numpy() 方法将其转换为 NumPy 数组；numpy_value = tensor.numpy()；'Tensor' object has no attribute 'numpy'
-    # 将 NumPy 数组的值转换为 Python 的 int 类型，python_int = int(numpy_value)
-    # 方法二：直接python_int_sparse_processed_query = int(sparse_processed_query)；TypeError: int() argument must be a string, a bytes-like object or a number, not 'Tensor'
-    # sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
-    # 改成[2048,1]
-    sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1,1], name="fearute_sparse_processed_query")
+    sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
     query_bucket_key = task_yaml['query_bucket_key']
     query_bucket_value = task_yaml['query_bucket_value']
     tf_index = tf.where(tf.equal(sparse_processed_query, query_bucket_key))
