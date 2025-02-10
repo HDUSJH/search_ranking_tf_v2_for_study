@@ -266,25 +266,20 @@ def model_fn(features, mode, params):
         expert_out = tf.concat([expert_out, cross_inputs], axis=1)
 
     # 0208
-    # 使用 .numpy() 方法将其转换为 NumPy 数组
-    # numpy_value = tensor.numpy()
-    # 将 NumPy 数组的值转换为 Python 的 int 类型
-    # python_int = int(numpy_value)
+    # 方法一，使用 .numpy() 方法将其转换为 NumPy 数组；numpy_value = tensor.numpy()；'Tensor' object has no attribute 'numpy'
+    # 将 NumPy 数组的值转换为 Python 的 int 类型，python_int = int(numpy_value)
+    # 方法二：直接python_int_sparse_processed_query = int(sparse_processed_query)；TypeError: int() argument must be a string, a bytes-like object or a number, not 'Tensor'
     sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
-    # python_int_sparse_processed_query = int(sparse_processed_query)、TypeError: int() argument must be a string, a bytes-like object or a number, not 'Tensor'
-    numpy_value = sparse_processed_query.numpy()
-    python_int_sparse_processed_query = int(numpy_value)
-    query_bucket_map = task_yaml['query_bucket_map']
-    final_buckst = 0
-    if python_int_sparse_processed_query in query_bucket_map:
-        final_buckst = query_bucket_map[python_int_sparse_processed_query]
-        logging.info("debug>>> final_buckst use query_bucket_map")
-    else:
-        final_buckst = task_yaml['buckets']
+    # condition = tf.equal(tensor, 3)
+    query_bucket_key = task_yaml['query_bucket_key']
+    query_bucket_value = task_yaml['query_bucket_value']
+    tf_index = tf.where(tf.equal(sparse_processed_query, query_bucket_key))
+    logging.info("debug>>> tf_index is {}".format(tf_index))
+    query_bucket = tf.gather_nd(query_bucket_value, tf_index)
+    logging.info("debug>>> query_bucket is {}".format(query_bucket))
     # 定义buckets
     # buckets = [0.5, 1, 1.5, 2, 2.5]
-    # buckets = task_yaml['buckets']
-    buckets = final_buckst
+    buckets = task_yaml['buckets']
     # 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
     towers = [tower + '_' + str(i) for i in range(len(buckets))]
     for i in range(len(buckets)):
