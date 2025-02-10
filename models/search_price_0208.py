@@ -266,8 +266,8 @@ def model_fn(features, mode, params):
         expert_out = tf.concat([expert_out, cross_inputs], axis=1)
 
     # 0208
-    # sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
-    sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1,1], name="fearute_sparse_processed_query")
+    sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
+    # sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1,1], name="fearute_sparse_processed_query")
     query_bucket_key = task_yaml['query_bucket_key']
     query_bucket_value = task_yaml['query_bucket_value']
     tf_index = tf.where(tf.equal(sparse_processed_query, query_bucket_key))
