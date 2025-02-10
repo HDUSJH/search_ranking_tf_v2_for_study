@@ -269,19 +269,21 @@ def model_fn(features, mode, params):
     # 方法一，使用 .numpy() 方法将其转换为 NumPy 数组；numpy_value = tensor.numpy()；'Tensor' object has no attribute 'numpy'
     # 将 NumPy 数组的值转换为 Python 的 int 类型，python_int = int(numpy_value)
     # 方法二：直接python_int_sparse_processed_query = int(sparse_processed_query)；TypeError: int() argument must be a string, a bytes-like object or a number, not 'Tensor'
-    sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
-    # condition = tf.equal(tensor, 3)
+    # sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
+    # 改成[2048,1]
+    sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1,1], name="fearute_sparse_processed_query")
     query_bucket_key = task_yaml['query_bucket_key']
     query_bucket_value = task_yaml['query_bucket_value']
     tf_index = tf.where(tf.equal(sparse_processed_query, query_bucket_key))
-    # logging.info("debug>>> tf_index is {}".format(tf_index));tf_index is Tensor("Where:0", shape=(None, 1), dtype=int64)
+    logging.info("debug>>> tf_index is {}".format(tf_index))
+    # tf_index is Tensor("Where:0", shape=(None, 1), dtype=int64)
     query_bucket = tf.gather_nd(query_bucket_value, tf_index)
-    # logging.info("debug>>> query_bucket is {}".format(query_bucket));query_bucket is Tensor("GatherNd:0", shape=(None, 19), dtype=float32)
+    logging.info("debug>>> query_bucket is {}".format(query_bucket))
+    # query_bucket is Tensor("GatherNd:0", shape=(None, 19), dtype=float32)
     # 定义buckets
     buckets = task_yaml['buckets']
-    logging.info("debug>>> buckets is {}".format(buckets))
     final_bucket = tf.where(query_bucket > 0, query_bucket, buckets)
-    logging.info("debug>>> final_bucket is {}".format(final_bucket))
+    # logging.info("debug>>> final_bucket is {}".format(final_bucket));final_bucket is Tensor("SelectV2:0", shape=(None, 19), dtype=float32)
     # 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
     towers = [tower + '_' + str(i) for i in range(len(buckets))]
     logging.info("debug>>> towers is {}".format(towers))
@@ -318,7 +320,6 @@ def model_fn(features, mode, params):
         logit = tf.reshape(y, shape=[-1], name="logit")
         tower2logit[tower] = logit
         tower2pred[tower] = tf.nn.sigmoid(logit, name="pred_" + tower)
-
         tf.compat.v1.summary.histogram('pred/deep_{}'.format(tower), tower2y_deep[tower])
     # tower2pred['ratio'] 是 towers 中每个tower的pred的和buckets相邻差的加权平均
     new_buckets = [0] + buckets
