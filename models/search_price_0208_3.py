@@ -284,13 +284,15 @@ def model_fn(features, mode, params):
     # 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
     towers = [tower + '_' + str(i) for i in range(len(buckets))]
     logging.info("debug>>> towers is {}".format(towers))
+    logging.info("debug>>> tower2label_ratio is {}".format(tower2label['ratio']))
     for i in range(len(buckets)):
         tower = towers[i]
-        # bucket = buckets[i]
-        bucket = final_bucket[i]
+        # bucket = final_bucket[i]
         # 大于bucket的为1，否则为0
+        bucket = tf.gather(final_bucket, indices=i, axis=1)
         if has_label:
             tower2label[tower] = tf.cast(tf.greater(tower2label['ratio'], bucket), tf.float32)
+            logging.info("debug>>> tower2label[tower] is {}".format(tower2label[tower]))
     tower2y_deep = {}
     for tower in towers:
         tower_head = build_fc_nets(expert_out,
