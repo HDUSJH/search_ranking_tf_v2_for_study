@@ -266,26 +266,21 @@ def model_fn(features, mode, params):
         expert_out = tf.concat([expert_out, cross_inputs], axis=1)
 
     # 0208
-    # sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1], name="fearute_sparse_processed_query")
     sparse_processed_query = tf.reshape(features['qprice_10187_sparse_processed_query'], shape=[-1,1], name="fearute_sparse_processed_query")
     query_bucket_key = task_yaml['query_bucket_key']
-    query_bucket_value_tensor = tf.constant(task_yaml['query_bucket_value'], dtype=tf.float32)
-    # logging.info("debug>>> query_bucket_value_tensor is {}".format(query_bucket_value_tensor));Tensor("Const_300:0", shape=(2, 19), dtype=float32)
-    expanded_query_bucket_value_tensor = tf.expand_dims(query_bucket_value_tensor, axis=0)
-    q_value = tf.tile(expanded_query_bucket_value_tensor, [-1, 1, 1])
-    logging.info("debug>>> q_value is {}".format(q_value))
-
-    tf_index = tf.where(tf.equal(sparse_processed_query, query_bucket_key))
-    logging.info("debug>>> tf_index is {}".format(tf_index))
-    # tf_index is Tensor("Where:0", shape=(None, 1), dtype=int64)
-    # query_bucket = tf.gather_nd(query_bucket_value, tf_index)
-    query_bucket = tf.gather(q_value, tf_index)
-    logging.info("debug>>> query_bucket is {}".format(query_bucket))
-    # query_bucket is Tensor("GatherNd:0", shape=(None, 19), dtype=float32)
+    query_bucket_value = task_yaml['query_bucket_value']#(2,19)
+    tf_1 = tf.equal(sparse_processed_query, query_bucket_key)
+    logging.info("debug>>> tf_1 is {}".format(tf_1))
+    tf_2 = tf.cast(tf_1, tf.int64)
+    logging.info("debug>>> tf_2 is {}".format(tf_1))
+    query_bucket_value_tf = tf.constant(query_bucket_value, dtype=tf.float32)
+    logging.info("debug>>> query_bucket_value_tf is {}".format(query_bucket_value_tf))
+    query_bucket = tf.linalg.matmul(tf_2, query_bucket_value_tf)
+    logging.info("debug>>> this_bucket is {}".format(query_bucket))
     # 定义buckets
     buckets = task_yaml['buckets']
     final_bucket = tf.where(query_bucket > 0, query_bucket, buckets)
-    # logging.info("debug>>> final_bucket is {}".format(final_bucket));final_bucket is Tensor("SelectV2:0", shape=(None, 19), dtype=float32)
+    logging.info("debug>>> final_bucket is {}".format(final_bucket))#final_bucket is Tensor("SelectV2:0", shape=(None, 19), dtype=float32)
     # 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
     towers = [tower + '_' + str(i) for i in range(len(buckets))]
     logging.info("debug>>> towers is {}".format(towers))
