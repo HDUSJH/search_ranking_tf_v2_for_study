@@ -292,7 +292,6 @@ def model_fn(features, mode, params):
         bucket = tf.gather(final_bucket, indices=i, axis=1)
         if has_label:
             tower2label[tower] = tf.cast(tf.greater(tower2label['ratio'], bucket), tf.float32)
-            logging.info("debug>>> tower2label[tower] is {}".format(tower2label[tower]))
     tower2y_deep = {}
     for tower in towers:
         tower_head = build_fc_nets(expert_out,

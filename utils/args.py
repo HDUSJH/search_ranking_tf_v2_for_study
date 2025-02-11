@@ -61,6 +61,7 @@ def get_args():
     parser.add_argument('--feature_importance_dense', type=bool, default=False,
                         help='is dense feature importance assessment enabled, default False')
     parser.add_argument('--use_calib_bi_cat3', type=bool, default=False,help='use_calib_bi_cat3, default False')
+    parser.add_argument('--use_top_query_num', type=int, default=0,help='use_top_query_num, default 0')
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''
