@@ -2,7 +2,7 @@
 # coding=utf-8
 # query_rt
 
-import heapq
+import heapq,random
 import os
 import time
 from datetime import timedelta, datetime
@@ -289,6 +289,58 @@ class BaseFramework:
             # 分批训练
             train_files_lst = [train_files[i:i + self.save_model_n_days] for i in
                                range(0, len(train_files), self.save_model_n_days)]
+            for train_dates in train_files_lst:
+                logging.info("train_dates : {}".format(train_dates))
+                end = max(train_dates)
+                self.get_save_dir(end)
+                logging.info("save_dir: {}".format(self.save_dir))
+                logging.info("task_restore_dir before: {}".format(self.task_restore_dir))
+                train_files = [self.task_yaml["data.path.train"].format(f) for f in train_dates]
+                train_files = [f for f in train_files if hdfs_exist(os.path.dirname(f))]
+                self.train(train_files, train_dates)
+                self.task_restore_dir = self.save_dir
+                logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
+                self.warmup_path = None
+                self.warmup_part = None
+
+        self.daily_train_pure(date_arr=daily_dates)
+    def batch_train_ct_shuffle(self):
+        # hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/train/{task}/{dthm}  last_slash_index=80
+        last_slash_index = self.checkpoint_path.rfind("/")
+        # hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/train/{task}/
+        save_dir_root = self.checkpoint_path[:last_slash_index + 1].format(task=self.args.task_name)
+        if hdfs_exist(save_dir_root):
+            all_train_files = hdfs_ls(save_dir_root)
+            if all_train_files:
+                last_ckpt = all_train_files[-1]
+                self.task_restore_dir = last_ckpt
+                self.restore_dthm = last_ckpt[last_ckpt.rfind("/") + 1:]
+                self.start_date = datetime.strptime(last_ckpt[last_ckpt.rfind("/") + 1:].split('_')[1],
+                                                    "%Y%m%d") + timedelta(days=1)
+                logging.info("continue train, restore_dthm={}, start_date={}".format(self.task_restore_dir,
+                                                                                     self.start_date.strftime(
+                                                                                         "%Y%m%d")))
+                self.warmup_path = None
+                self.warmup_part = None
+
+        dates_arr = self.get_train_dates()
+        if int(self.eval_days) > 0:
+            batch_dates = dates_arr[:-int(self.eval_days)]
+            daily_dates = dates_arr[-int(self.eval_days):]
+        else:
+            batch_dates = dates_arr
+            daily_dates = []
+
+        train_files = batch_dates
+        logging.info("train_files/batch_dates : {}".format(train_files))
+        logging.info("daily_dates : {}".format(daily_dates))
+        if train_files:
+            # 分批训练
+            train_files_lst = [train_files[i:i + self.save_model_n_days] for i in
+                               range(0, len(train_files), self.save_model_n_days)]
+            logging.info("341,train_files_lst: {}".format(train_files_lst))
+            train_files_lst = random.shuffle(train_files_lst)
+            logging.info("343,train_files_lst: {}".format(train_files_lst))
             for train_dates in train_files_lst:
                 logging.info("train_dates : {}".format(train_dates))
                 end = max(train_dates)
