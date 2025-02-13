@@ -338,11 +338,14 @@ class BaseFramework:
             # 分批训练
             train_files_lst = [train_files[i:i + self.save_model_n_days] for i in
                                range(0, len(train_files), self.save_model_n_days)]
-            logging.info("341,train_files_lst: {}".format(train_files_lst))
-            train_files_lst = random.shuffle(train_files_lst)
-            logging.info("343,train_files_lst: {}".format(train_files_lst))
+            # logging.info("341,train_files_lst: {}".format(train_files_lst))
+            # 341, train_files_lst: [['20240814', '20240815', '20240816', '20240817', '20240818', '20240819', '20240820', '20240821','20240822', '20240823', '20240824', '20240825', '20240826', '20240827', '20240828'],
+            #                         ['20240829', '20240830', '20240831', '20240901', '20240902', '20240903', '20240904', '20240905','20240906', '20240907', '20240908', '20240909', '20240910', '20240911', '20240912'],
+            #                     ]
             for train_dates in train_files_lst:
                 logging.info("train_dates : {}".format(train_dates))
+                train_dates = random.shuffle(train_dates)
+                logging.info("348,train_dates : {}".format(train_dates))
                 end = max(train_dates)
                 self.get_save_dir(end)
                 logging.info("save_dir: {}".format(self.save_dir))
