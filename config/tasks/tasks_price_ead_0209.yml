@@ -1,4 +1,4 @@
-model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train/queque{task}/{dthm}
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train/{task}/{dthm}
 export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
 predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out_order/{task}/{dthm}
 daily_predict_eval_train: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/daily_predict_eval_train/{task}/{dthm}
