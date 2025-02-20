@@ -32,6 +32,11 @@ def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
             "qp_10050_sparse_seq_hot_cate3": sparse_seq(qp.query_proc_stat.hot_cate3_lst[:50], col_id=112, fixed_length=50),
             # query 统计数据-热门品牌列表
             "qp_10050_sparse_seq_hot_brandsn": sparse_seq(qp.query_proc_stat.hot_brandsn_lst[:50], col_id=113, fixed_length=50),
+            # 以上是特征没有精简过的版本，20250220更改
+            # "qp_10050_sparse_query": sparse(qp.query, col_id=101),
+            # "qp_10050_sparse_seq_brandsn": sparse_seq(qp.query_proc_intent.brandsn[:50], col_id=104, fixed_length=50),
+            # "qp_10050_element_cate3_max": qp_cat3_cast,
+            # "qp_10050_sparse_seq_gender": sparse_seq(qp.query_process_result.gender[:50], col_id=110, fixed_length=50),
 
         }
     )

@@ -28,6 +28,15 @@ def create_context_features(context: ContextSchema, fe: FeatureExtract):
             "context_10049_sparse_week_of_year": sparse(context.week_of_year, col_id=218),
             "context_10049_sparse_season": sparse(context.season, col_id=219),
             "context_10049_sparse_page": sparse(cond(context.page_limit > 0,cond_true=lambda: v.set(cast(context.page_offset / context.page_limit, I32))),col_id=220),
+            # 以上是特征没有精简过的版本，20250220更改
+            # "context_10049_sparse_hh24": sparse(context.hh24, col_id=203),
+            # "context_10049_sparse_area_id": sparse(context.area_id, col_id=204),
+            # "context_10049_sparse_os_version": sparse(context.os_version, col_id=210),
+            # "context_10049_sparse_manufacturer": sparse(context.manufacturer, col_id=213),
+            # "context_10049_sparse_phone_model": sparse(context.phone_model, col_id=214),
+            # "context_10049_sparse_scene": sparse(context.scene, col_id=215),
+            # "context_10049_sparse_time_of_day": sparse(context.time_of_day, col_id=216),
+            # "context_10049_sparse_page": sparse(cond(context.page_limit > 0, cond_true=lambda: v.set(cast(context.page_offset / context.page_limit, I32))), col_id=220),
 
         }
     )
