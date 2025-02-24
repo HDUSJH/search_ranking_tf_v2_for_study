@@ -25,20 +25,20 @@ def create_query_feedback_features(feedback: QueryFeedbackSchema, fe: FeatureExt
 
     fe.save_by_dict(
         {
-            "qf_10002_sparse_cat3": sparse(max_score_cat3_id, col_id=151),
-            "qf_10002_sparse_cat3_female": sparse(max_score_cat3_female_id, col_id=152),
-            "qf_10002_sparse_cat3_male": sparse(max_score_cat3_male_id, col_id=153),
-            "qf_10002_sparse_brandsn": sparse(max_score_brandsn, col_id=154),
-            "qf_10002_sparse_query_type": sparse(query_type, col_id=155),
-            "qf_10002_sparse_cat2": sparse(max_score_cat2_id, col_id=156),
-            "qf_10002_sparse_cat2_female": sparse(max_score_cat2_female_id, col_id=157),
-            "qf_10002_sparse_cat2_male": sparse(max_score_cat2_male_id, col_id=158),
-            # 以上是特征没有精简过的版本，20250220更改
             # "qf_10002_sparse_cat3": sparse(max_score_cat3_id, col_id=151),
             # "qf_10002_sparse_cat3_female": sparse(max_score_cat3_female_id, col_id=152),
             # "qf_10002_sparse_cat3_male": sparse(max_score_cat3_male_id, col_id=153),
+            # "qf_10002_sparse_brandsn": sparse(max_score_brandsn, col_id=154),
             # "qf_10002_sparse_query_type": sparse(query_type, col_id=155),
             # "qf_10002_sparse_cat2": sparse(max_score_cat2_id, col_id=156),
             # "qf_10002_sparse_cat2_female": sparse(max_score_cat2_female_id, col_id=157),
+            # "qf_10002_sparse_cat2_male": sparse(max_score_cat2_male_id, col_id=158),
+            # 以上是特征没有精简过的版本，20250224更改
+            "qf_10002_sparse_cat3": sparse(max_score_cat3_id, col_id=151),
+            "qf_10002_sparse_cat3_female": sparse(max_score_cat3_female_id, col_id=152),
+            "qf_10002_sparse_cat3_male": sparse(max_score_cat3_male_id, col_id=153),
+            "qf_10002_sparse_query_type": sparse(query_type, col_id=155),
+            "qf_10002_sparse_cat2": sparse(max_score_cat2_id, col_id=156),
+            "qf_10002_sparse_cat2_female": sparse(max_score_cat2_female_id, col_id=157),
         }
     )
