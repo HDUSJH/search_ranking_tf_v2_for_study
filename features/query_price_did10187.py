@@ -345,7 +345,7 @@ def create_query_price_feature(query_price: QueryPriceSchema,feedback:QueryFeedb
             "qprice_10187_dense_query_quantile_50_delless": query_avg_price.query_quantile_50_delless,
             "qprice_10187_dense_query_quantile_75": query_avg_price.query_quantile_75,
             "qprice_10187_dense_query_quantile_90": query_avg_price.query_quantile_90,
-            # "qprice_10187_sparse_processed_query": sparse(query_avg_price.processed_query, col_id=400),
+            "qprice_10187_sparse_processed_query": sparse(query_avg_price.processed_query, col_id=400),
 
         }
     )
