@@ -6,6 +6,21 @@ from fepie.frontend.ast.primitive import *
 
 def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
     qp_cat3_cast = cast(qp.query_process_result.cat3[0], F32)
+    cnt_pinleici = qp.query_process_result.ner_main_product_words.size()
+    cnt_shuxingci = qp.query_process_result.ner_property_words.size()
+    cnt_pinpaici = qp.query_process_result.confident_brandsns.size()
+    query_ppb_flag = I32.variable(0)
+    query_ppb_flag = case_when(
+        (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci == 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(1)),
+              (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci == 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(2)),
+              (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci > 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(3)),
+              (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci > 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(4)),
+              (logical_and(logical_and(cnt_pinleici > 0, cnt_shuxingci == 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(5)),
+              (logical_and(logical_and(cnt_pinleici > 0, cnt_shuxingci == 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(6)),
+              (logical_and(logical_and(cnt_pinleici > 0, cnt_shuxingci > 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(7)),
+              (logical_and(logical_and(cnt_pinleici > 0, cnt_shuxingci > 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(8)),
+        default=lambda: query_ppb_flag.set(-1),
+    )
     fe.save_by_dict(
         {
             # 搜索词
@@ -37,6 +52,7 @@ def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
             "qp_10050_sparse_seq_brandsn": sparse_seq(qp.query_proc_intent.brandsn[:50], col_id=104, fixed_length=50),
             "qp_10050_element_cate3_max": qp_cat3_cast,
             "qp_10050_sparse_seq_gender": sparse_seq(qp.query_process_result.gender[:50], col_id=110, fixed_length=50),
-
+            # 20250225添加
+            "qp_10050_element_query_ppb_flag": query_ppb_flag,
         }
     )
