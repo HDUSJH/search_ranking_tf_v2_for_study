@@ -357,7 +357,7 @@ def model_fn(features, mode, params):
         tower2pred[tower] = tf.nn.sigmoid(logit, name="pred_" + tower)
         tf.compat.v1.summary.histogram('pred/deep_{}'.format(tower), tower2y_deep[tower])
     # tower2pred['ratio'] 是 towers 中每个tower的pred的和buckets相邻差的加权平均
-    new_buckets = [0] + buckets
+    new_buckets = [0] + final_bucket
     weights = [new_buckets[i] - new_buckets[i - 1] for i in range(1, len(new_buckets))]
     tower2pred['ratio'] = tf.add_n([tower2pred[tower] * weight for tower, weight in zip(towers, weights)])
 
