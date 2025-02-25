@@ -6,6 +6,8 @@ from fepie.frontend.ast.primitive import *
 
 def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
     qp_cat3_cast = cast(qp.query_process_result.cat3[0], F32)
+    qp_cate1_cast = cast(qp.query_proc_intent.cate1, F32)
+    qp_cate2_cast = cast(qp.query_proc_intent.cate2, F32)
     cnt_pinleici = qp.query_process_result.ner_main_product_words.size()
     cnt_shuxingci = qp.query_process_result.ner_property_words.size()
     cnt_pinpaici = qp.query_process_result.confident_brandsns.size()
@@ -54,7 +56,7 @@ def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
             "qp_10050_sparse_seq_gender": sparse_seq(qp.query_process_result.gender[:50], col_id=110, fixed_length=50),
             # 20250225添加
             "qp_10050_element_query_ppb_flag": query_ppb_flag,
-            "qp_10050_cate1": qp.query_proc_intent.cate1,
-            "qp_10050_cate2": qp.query_proc_intent.cate2,
+            "qp_10050_cate1": qp_cate1_cast,
+            "qp_10050_cate2": qp_cate2_cast,
         }
     )
