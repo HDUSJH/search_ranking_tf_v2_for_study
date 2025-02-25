@@ -46,32 +46,38 @@ msg3.feed(
     }
 )
 
-a = msg3.query_process_result.ner_main_product_words.size()
-b = msg3.query_process_result.ner_property_words.size()
-c = msg3.query_process_result.confident_brandsns.size()
+# a = msg3.query_process_result.ner_main_product_words.size()
+# b = msg3.query_process_result.ner_property_words.size()
+# c = msg3.query_process_result.confident_brandsns.size()
+# tmp1 = logical_and(logical_and(a==0,b==0),c==0)
+# tmp2 = logical_and(logical_and(a==0,b==0),c>0)
+# tmp3 = logical_and(logical_and(a==0,b>0),c==0)
+# tmp4 = logical_and(logical_and(a==0,b>0),c>0)
+# tmp5 = logical_and(logical_and(a>0,b==0),c==0)
+# tmp6 = logical_and(logical_and(a>0,b==0),c>0)
+# tmp7 = logical_and(logical_and(a>0,b>0),c==0)
+# tmp8 = logical_and(logical_and(a>0,b>0),c>0)
 
-# tmp1 = logical_and(a>0,b>0)
-tmp1 = logical_and(logical_and(a==0,b==0),c==0)
-tmp2 = logical_and(logical_and(a==0,b==0),c>0)
-tmp3 = logical_and(logical_and(a==0,b>0),c==0)
-tmp4 = logical_and(logical_and(a==0,b>0),c>0)
-tmp5 = logical_and(logical_and(a>0,b==0),c==0)
-tmp6 = logical_and(logical_and(a>0,b==0),c>0)
-tmp7 = logical_and(logical_and(a>0,b>0),c==0)
-tmp8 = logical_and(logical_and(a>0,b>0),c>0)
+cnt_pinleici = msg3.query_process_result.ner_main_product_words.size()
+cnt_shuxingci = msg3.query_process_result.ner_property_words.size()
+cnt_pinpaici = msg3.query_process_result.confident_brandsns.size()
+query_ppb_flag = UI64.variable(0)
+query_ppb_flag = case_when(
+        (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci == 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(1)),
+              (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci == 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(2)),
+              (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci > 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(3)),
+              (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci > 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(4)),
+              (logical_and(logical_and(cnt_pinleici > 0, cnt_shuxingci == 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(5)),
+              (logical_and(logical_and(cnt_pinleici > 0, cnt_shuxingci == 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(6)),
+              (logical_and(logical_and(cnt_pinleici > 0, cnt_shuxingci > 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(7)),
+              (logical_and(logical_and(cnt_pinleici > 0, cnt_shuxingci > 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(8)),
+        default=lambda: query_ppb_flag.set(-1),
+    )
 
 
 fe = FeatureExtract(fe_name="fe")
-fe.save('aa',a)
-fe.save('a1',tmp1)
-fe.save('a2',tmp2)
-fe.save('a3',tmp3)
-fe.save('a4',tmp4)
-fe.save('a5',tmp5)
-fe.save('a6',tmp6)
-fe.save('a7',tmp7)
-fe.save('a8',tmp8)
-fe.save('a9',x)
+
+fe.save('a9',query_ppb_flag)
 
 
 

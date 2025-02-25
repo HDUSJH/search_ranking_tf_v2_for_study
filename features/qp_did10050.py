@@ -9,7 +9,7 @@ def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
     cnt_pinleici = qp.query_process_result.ner_main_product_words.size()
     cnt_shuxingci = qp.query_process_result.ner_property_words.size()
     cnt_pinpaici = qp.query_process_result.confident_brandsns.size()
-    query_ppb_flag = I32.variable(0)
+    query_ppb_flag = UI64.variable(0)
     query_ppb_flag = case_when(
         (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci == 0), cnt_pinpaici == 0) == True, lambda: query_ppb_flag.set(1)),
               (logical_and(logical_and(cnt_pinleici == 0, cnt_shuxingci == 0), cnt_pinpaici > 0) == True, lambda: query_ppb_flag.set(2)),
