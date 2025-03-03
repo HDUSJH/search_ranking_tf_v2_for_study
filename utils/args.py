@@ -58,10 +58,12 @@ def get_args():
                         help='eval_days, like 15')
     parser.add_argument('--use_loss', type=str, default="MSE",help='use_loss, MSE')
     parser.add_argument('--use_calib_price', type=bool, default=False,help='use_calib_price, default False')
-    parser.add_argument('--feature_importance_dense', type=bool, default=False,
-                        help='is dense feature importance assessment enabled, default False')
+    parser.add_argument('--feature_importance_dense', type=bool, default=False,help='is dense feature importance assessment enabled, default False')
     parser.add_argument('--use_calib_bi_cat3', type=bool, default=False,help='use_calib_bi_cat3, default False')
     parser.add_argument('--use_top_query_num', type=int, default=0,help='use_top_query_num, default 0')
+    parser.add_argument('--use_query_type', type=str, default="",help='use_query_type, like 2|3|4|5|6|7|8')
+    parser.add_argument('--use_cate_level', type=int, default=0,help='use_cate_level, like 1 or 2 or 3, default 0')
+
     args, _ = parser.parse_known_args()
 
   #  assert args.restore_dthm != ''
