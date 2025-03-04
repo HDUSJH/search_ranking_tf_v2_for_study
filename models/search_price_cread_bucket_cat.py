@@ -273,7 +273,7 @@ def model_fn(features, mode, params):
     query_cate1_flag = tf.reshape(features['qp_10050_cate1'], shape=[-1,1], name="fearute_query_cate1") # in hive typeof(qp_10050_cate1)=bigint
     query_cate2_flag = tf.reshape(features['qp_10050_cate2'], shape=[-1,1], name="fearute_query_cate2") # in hive typeof(qp_10050_cate2)=bigint
     query_cate3_flag = tf.reshape(features['qp_10050_element_cate3_max'], shape=[-1,1], name="fearute_query_cate3") # typeof(qp_10050_element_cate3_max)=float
-    use_query_type_list = [x for x in params.args.use_query_type.split('|')] if params.args.use_query_type else []
+    use_query_type_list = [int(x) for x in params.args.use_query_type.split('|')] if params.args.use_query_type else []
     use_query_type_list_cnt = len(use_query_type_list)
     final_bucket = 0
     if use_query_type_list_cnt >= 1:
