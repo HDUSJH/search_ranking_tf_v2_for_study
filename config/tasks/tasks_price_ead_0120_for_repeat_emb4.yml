@@ -80,7 +80,7 @@ weight_ctr: 1.0
 weight_cvr: 1.0
 weight_car: 1.0
 #afm_emb_size: [ 24, 12 ]
-afm_emb_size: [ 4]
+afm_emb_size: [ 8,4]
 lm_emb_size: 64
 skip_days: [ ]
 
