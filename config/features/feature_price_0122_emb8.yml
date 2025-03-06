@@ -12,13 +12,13 @@ level_0:
   - context_10049_sparse_phone_model:8
   - context_10049_sparse_scene:8
   - context_10049_sparse_time_of_day:8
-  - qf_10002_sparse_cat2:8
-  - qf_10002_sparse_cat2_female:8
-  - qf_10002_sparse_cat3:8
-  - qf_10002_sparse_cat3_female:8
-  - qf_10002_sparse_cat3_male:8
-  - qf_10002_sparse_query_type:8
-  - qp_10050_sparse_query:8
+  - qf_10002_sparse_cat2:16
+  - qf_10002_sparse_cat2_female:16
+  - qf_10002_sparse_cat3:16
+  - qf_10002_sparse_cat3_female:16
+  - qf_10002_sparse_cat3_male:16
+  - qf_10002_sparse_query_type:16
+  - qp_10050_sparse_query:16
   - qprice_10187_sparse_qf_brand_90_medium:8
   - qprice_10187_sparse_qf_cat3_14_medium:8
   - uprice_10186_sparse_a20:8
@@ -48,17 +48,17 @@ level_0:
   - user_10060_sparse_register_days:8
   - user_10060_sparse_reject_rate_90d:8
   - user_10060_sparse_vmark:8
-  - user_cross_qp_cross_qf_sparse_qf_cat2_cross:8
-  - user_cross_qp_cross_qf_sparse_qf_cat2f_cross:8
-  - user_cross_qp_cross_qf_sparse_qf_cat2m_cross:8
-  - user_cross_qp_cross_qf_sparse_qf_cat3_cross:8
-  - user_cross_qp_cross_qf_sparse_qf_cat3f_cross:8
-  - user_cross_qp_cross_qf_sparse_qf_cat3m_cross:8
-  - user_rt_price_sparse_d1_:8
-  - user_rt_price_sparse_d2_:8
-  - user_rt_price_sparse_f2_:8
-  - user_rt_price_sparse_f3_:8
-  - user_rt_price_sparse_f4_:8
+  - user_cross_qp_cross_qf_sparse_qf_cat2_cross:16
+  - user_cross_qp_cross_qf_sparse_qf_cat2f_cross:16
+  - user_cross_qp_cross_qf_sparse_qf_cat2m_cross:16
+  - user_cross_qp_cross_qf_sparse_qf_cat3_cross:16
+  - user_cross_qp_cross_qf_sparse_qf_cat3f_cross:16
+  - user_cross_qp_cross_qf_sparse_qf_cat3m_cross:16
+  - user_rt_price_sparse_d1_:16
+  - user_rt_price_sparse_d2_:16
+  - user_rt_price_sparse_f2_:16
+  - user_rt_price_sparse_f3_:16
+  - user_rt_price_sparse_f4_:16
   - rt0108_sparse_a1:8
   - rt0108_sparse_a2:8
   - rt0108_sparse_a3:8
