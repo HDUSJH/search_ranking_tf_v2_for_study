@@ -302,4 +302,6 @@ level_0:
   - rt0108_sparse_seq_rt_click_cat3_level_cnt
   - rt0108_sparse_seq_rt_order_cat3_brand_level_cnt
   - rt0108_sparse_seq_rt_order_cat3_level_cnt
+  dense:
+    - qprice_10187_dense_query_medium_price_14
   csr: []
