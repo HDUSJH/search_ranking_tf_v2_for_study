@@ -655,8 +655,8 @@ def create_qp_features(qp: QueryProcessInfoSchema, fe: FeatureExtract):
             "qp_10050_element_cate3_max": qp_cat3_cast,
             "qp_10050_sparse_seq_gender": sparse_seq(qp.query_process_result.gender[:50], col_id=110, fixed_length=50),
             # 20250225添加
-            "qp_10050_element_query_ppb_flag": query_ppb_flag,
-            "qp_10050_cate1": cate1,
-            "qp_10050_cate2": cate2,
+            # "qp_10050_element_query_ppb_flag": query_ppb_flag,
+            # "qp_10050_cate1": cate1,
+            # "qp_10050_cate2": cate2,
         }
     )
