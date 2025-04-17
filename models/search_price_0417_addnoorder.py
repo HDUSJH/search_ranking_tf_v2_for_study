@@ -235,9 +235,10 @@ def model_fn(features, mode, params):
     float_add_weight = float(params.args.use_add_weight_to_order_cal_loss)
 
     for tower in towers:
+        logging.info("tower is {},tower2label[tower] is {}".format(tower,tower2label[tower]))
         batch_loss = tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2pred[tower])
         ones_tensor = tf.ones_like(batch_loss)
-        logging.info("tower is {},batch_loss is {}".format(tower,batch_loss))
+        # logging.info("tower is {},batch_loss is {}".format(tower,batch_loss))#tower is ratio_0,batch_loss is Tensor("log_loss/value:0", shape=(), dtype=float32)
         tower2loss[tower] = tf.reduce_mean(batch_loss,name="loss_" + tower)
         tower2loss['ratio_ce'] += tower2loss[tower]
     tower2loss['ratio_restore'] = tf.reduce_mean(tf.compat.v1.losses.huber_loss(labels=tower2label['ratio'], predictions=tower2pred['ratio']),name="loss_ratio_restore")
