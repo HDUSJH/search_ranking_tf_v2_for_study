@@ -181,8 +181,10 @@ def model_fn(features, mode, params):
         # combined_condition2 = tf.logical_and(condition2, condition3)
         clipped_ratio_order = tf.clip_by_value(raw_label_order, 0.1, 3, name="clip_labels_ratio_order")
         clipped_ratio_addnoorder = tf.clip_by_value(raw_label_addnoorder, 0.1, 3, name="clip_labels_ratio_addnoorder")
-        tower2label['ratio'] = tf.where(combined_condition1, clipped_ratio_order, clipped_ratio_addnoorder)
-        # logging.info("tower2label_ratio : {}".format(tower2label['ratio']))#Tensor("SelectV2:0", shape=(None,), dtype=float32)
+        tower2label['ratio'] = tf.where(combined_condition1, clipped_ratio_order, clipped_ratio_addnoorder) #tower2label_ratio:Tensor("SelectV2:0", shape=(None,), dtype=float32
+        ones_tensor = tf.ones_like(tower2label['ratio'])
+        float_add_weight = float(params.args.use_add_weight_to_order_cal_loss)
+        loss_weighted_tensor = tf.where(combined_condition1, ones_tensor, ones_tensor*float_add_weight)
     # 定义buckets
     # buckets = [0.5, 1, 1.5, 2, 2.5]
     buckets = task_yaml['buckets']
@@ -232,13 +234,11 @@ def model_fn(features, mode, params):
 
     tower2loss = {}
     tower2loss['ratio_ce'] = 0
-    float_add_weight = float(params.args.use_add_weight_to_order_cal_loss)
-
     for tower in towers:
-        logging.info("tower is {},tower2label[tower] is {}".format(tower,tower2label[tower]))
-        batch_loss = tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2pred[tower])
-        ones_tensor = tf.ones_like(batch_loss)
-        # logging.info("tower is {},batch_loss is {}".format(tower,batch_loss))#tower is ratio_0,batch_loss is Tensor("log_loss/value:0", shape=(), dtype=float32)
+        # tower2label[tower] is Tensor("Cast:0", shape=(None,), dtype=float32)
+        # batch_loss = tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2pred[tower]) #batch_loss is Tensor("log_loss/value:0", shape=(), dtype=float32
+        batch_loss = tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2pred[tower], weights=loss_weighted_tensor)
+        logging.info("batch_loss : {}".format(batch_loss))
         tower2loss[tower] = tf.reduce_mean(batch_loss,name="loss_" + tower)
         tower2loss['ratio_ce'] += tower2loss[tower]
     tower2loss['ratio_restore'] = tf.reduce_mean(tf.compat.v1.losses.huber_loss(labels=tower2label['ratio'], predictions=tower2pred['ratio']),name="loss_ratio_restore")
