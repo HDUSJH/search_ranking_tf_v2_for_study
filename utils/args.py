@@ -63,7 +63,7 @@ def get_args():
     parser.add_argument('--use_top_query_num', type=int, default=0,help='use_top_query_num, default 0')
     parser.add_argument('--use_query_type', type=str, default="",help='use_query_type, like 2|3|4|5|6|7|8')
     parser.add_argument('--use_cate_level', type=int, default=0,help='use_cate_level, like 1 or 2 or 3, default 0')
-    parser.add_argument('--use_add_weight_to_order_cal_loss', type=int, default=0,help='use_add_weight_to_order_cal_loss, like 1, default 0')
+    parser.add_argument('--use_add_weight_to_order_cal_loss', type=str, default=0,help='use_add_weight_to_order_cal_loss, like 1, default 0')
 
 
     args, _ = parser.parse_known_args()

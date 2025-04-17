@@ -81,23 +81,6 @@ def model_fn(features, mode, params):
         if num > len(sparse_seq_map) * 0.9:
             logging.info("{} : {}".format(feat_name, feat_split))
     logging.info("Debug >>>>>>>>>>>> sparse_seq_map end")
-    ############################################################################
-    # 将所有map结构存进一个dict 将这个字典送进save和warmup的hook
-    logging.info("debug>>> ------ build labels -------")
-    if task_yaml['label_version'] == 'unified':
-        has_label = True if 'ratio' in features else False
-    else:
-        logging.info("task_yaml['label_version'] error")
-    tower2label = {}
-    valid_towers = task_yaml["valid_towers"]
-    logging.info("debug>>> is_training: {}, has_label: {}".format(is_train, has_label))
-    if has_label:
-        # valid_towers, tower_ins_idx, tower2label = label_handler(valid_towers, features,params.tower2label_name)
-        # 做归一化
-        raw_label = tf.reshape(features['ratio'], shape=[-1], name="labels_ratio")
-        clipped_ratio = tf.clip_by_value(raw_label, 0.1, 3, name="clip_labels_ratio")
-        tower2label['ratio'] = clipped_ratio
-
     logging.info("debug>>> ------ build senet -------")
     senet_sparse_fc_inputs = []
     dcn_senet_sparse_fc_inputs = []
@@ -173,11 +156,35 @@ def model_fn(features, mode, params):
     head_layers = task_yaml[tower + "_head_layers"]
     if task_yaml['enable_dcn']:
         expert_out = tf.concat([expert_out, cross_inputs], axis=1)
-
+    ############################################################################
+    logging.info("debug>>> ------ build labels -------")
+    if task_yaml['label_version'] == 'unified':
+        has_label = True if 'ratio_order' in features else False
+    else:
+        logging.info("task_yaml['label_version'] error")
+    tower2label = {}
+    valid_towers = task_yaml["valid_towers"]
+    logging.info("debug>>> is_training: {}, has_label: {}".format(is_train, has_label))
+    if has_label:
+        # valid_towers, tower_ins_idx, tower2label = label_handler(valid_towers, features,params.tower2label_name)
+        # 做归一化
+        # raw_label = tf.reshape(features['ratio'], shape=[-1], name="labels_ratio")
+        # clipped_ratio = tf.clip_by_value(raw_label, 0.1, 3, name="clip_labels_ratio")
+        # tower2label['ratio'] = clipped_ratio
+        raw_label_order = tf.reshape(features['ratio_order'], shape=[-1], name="labels_ratio_order")
+        raw_label_addnoorder = tf.reshape(features['ratio_addnoorder'], shape=[-1], name="labels_ratio_addnoorder")
+        condition1 = raw_label_order > 0
+        # condition2 = raw_label_order == 0
+        # condition3 = raw_label_addnoorder > 0
+        condition4 = raw_label_addnoorder == 0
+        combined_condition1 = tf.logical_and(condition1, condition4)
+        # combined_condition2 = tf.logical_and(condition2, condition3)
+        clipped_ratio_order = tf.clip_by_value(raw_label_order, 0.1, 3, name="clip_labels_ratio_order")
+        clipped_ratio_addnoorder = tf.clip_by_value(raw_label_addnoorder, 0.1, 3, name="clip_labels_ratio_addnoorder")
+        tower2label['ratio'] = tf.where(combined_condition1, clipped_ratio_order, clipped_ratio_addnoorder)
     # 定义buckets
     # buckets = [0.5, 1, 1.5, 2, 2.5]
     buckets = task_yaml['buckets']
-    # 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
     towers = [tower + '_' + str(i) for i in range(len(buckets))]
     for i in range(len(buckets)):
         tower = towers[i]
@@ -237,13 +244,14 @@ def model_fn(features, mode, params):
     # 三个loss相加，权重分别是 100， 10， 1
     loss_weights = task_yaml['loss_weights']
     tower2loss['ratio'] = loss_weights[0] * tower2loss['ratio_ce'] + loss_weights[1] * tower2loss['ratio_ord'] + loss_weights[2] * tower2loss['ratio_restore']
-    if params.args.use_add_weight_to_order_cal_loss == 0:
+    float_add_weight = float(params.args.use_add_weight_to_order_cal_loss)
+    if float_add_weight == 0.0:
         logging.info("debug>>> ------ only order -------")
     else:
         logging.info("debug>>> ------  not only order -------")
-        add_weight_to_order = tf.reshape(features['is_spu_add_not_order'], shape=[-1, 1],name="is_spu_add_not_order")
-        tf_1 = tf.equal(add_weight_to_order, 1)
-        tf_2 = tf.cast(tf_1, tf.float32)
+        logging.info("tower2loss_ratio : {}".format(tower2loss['ratio']))
+        # tf_1 = tf.equal(add_weight_to_order, 1)
+        # tf_2 = tf.cast(tf_1, tf.float32)
     logging.info("debug>>> ------ build predictions -------")
     logging.info("debug>>> ------ build metric -------")
     tower2auc = {}
