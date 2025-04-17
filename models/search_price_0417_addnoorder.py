@@ -182,6 +182,7 @@ def model_fn(features, mode, params):
         clipped_ratio_order = tf.clip_by_value(raw_label_order, 0.1, 3, name="clip_labels_ratio_order")
         clipped_ratio_addnoorder = tf.clip_by_value(raw_label_addnoorder, 0.1, 3, name="clip_labels_ratio_addnoorder")
         tower2label['ratio'] = tf.where(combined_condition1, clipped_ratio_order, clipped_ratio_addnoorder)
+        logging.info("tower2label_ratio : {}".format(tower2label['ratio']))
     # 定义buckets
     # buckets = [0.5, 1, 1.5, 2, 2.5]
     buckets = task_yaml['buckets']
