@@ -237,11 +237,11 @@ def model_fn(features, mode, params):
     for tower in towers:
         # tower2label[tower] is Tensor("Cast:0", shape=(None,), dtype=float32)
         # batch_loss = tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2pred[tower]) #batch_loss is Tensor("log_loss/value:0", shape=(), dtype=float32
-        batch_loss = tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2pred[tower], weights=loss_weighted_tensor)
-        logging.info("batch_loss : {}".format(batch_loss))
+        batch_loss = tf.compat.v1.losses.log_loss(labels=tower2label[tower], predictions=tower2pred[tower], weights=loss_weighted_tensor) #batch_loss : Tensor("log_loss/value:0", shape=(), dtype=float32)
         tower2loss[tower] = tf.reduce_mean(batch_loss,name="loss_" + tower)
         tower2loss['ratio_ce'] += tower2loss[tower]
-    tower2loss['ratio_restore'] = tf.reduce_mean(tf.compat.v1.losses.huber_loss(labels=tower2label['ratio'], predictions=tower2pred['ratio']),name="loss_ratio_restore")
+    # tower2loss['ratio_restore'] = tf.reduce_mean(tf.compat.v1.losses.huber_loss(labels=tower2label['ratio'], predictions=tower2pred['ratio']),name="loss_ratio_restore")
+    tower2loss['ratio_restore'] = tf.reduce_mean(tf.compat.v1.losses.huber_loss(labels=tower2label['ratio'], predictions=tower2pred['ratio'],weights=loss_weighted_tensor),name="loss_ratio_restore")
     # 计算ratio_ord, 是 tower2pred 相邻差值的最大值，如果最大值为负数，则取 0
     pred_diffs = [tower2pred[towers[i]] - tower2pred[towers[i - 1]] for i in range(1, len(towers))]
     # pred_diffs.append(0)
@@ -266,9 +266,10 @@ def model_fn(features, mode, params):
     for tower in valid_towers:
         loss_weight_name = weight_prefix + tower
         loss_weight_names.append(loss_weight_name)
-        raw_label_name = params.tower2label_name[tower]
-        raw_label = tf.identity(features[raw_label_name], name=raw_label_name)
-        tf.compat.v1.summary.histogram('label/' + raw_label_name, raw_label)
+        # raw_label_name = params.tower2label_name[tower]
+        # raw_label = tf.identity(features[raw_label_name], name=raw_label_name)
+        # tf.compat.v1.summary.histogram('label/' + raw_label_name, raw_label)
+        # tf.compat.v1.summary.histogram('label/' + raw_label_name, raw_label)
 
         label_avg = tf.reduce_mean(tower2label[tower], name="label_avg_" + tower)
         pred_avg = tf.reduce_mean(tower2pred[tower], name="pred_avg_" + tower)
