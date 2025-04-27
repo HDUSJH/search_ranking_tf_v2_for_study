@@ -1,10 +1,8 @@
 #!/usr/bin/env python
 # coding=utf-8
-
 import tensorflow as tf
 import tensorps_tf as ts
-
-
+from absl import logging
 def parse_fn(serialized, conf_parser):
     feat_params = conf_parser.feature_conf.feature_yaml
 
@@ -82,6 +80,7 @@ def input_fn(paths, conf_parser, dataset_key, old_version=False):
         return dataset
 def input_fn_mul_file(paths_list, conf_parser, dataset_key, old_version=False):
     batch_size = conf_parser.task_yaml['batch_size']
+    logging.info("start input_fn_mul_file,paths_list is: {}".format(paths_list))
     dataset = ts.data.FileFeederDataset(paths_list)
     dataset = dataset.flat_map(lambda filename: tf.data.TFRecordDataset(filename, compression_type="GZIP", buffer_size=100 * 1024 * 1024))
     dataset = dataset.prefetch(batch_size * 4)

@@ -333,12 +333,10 @@ class BaseFramework:
                 last_ckpt = all_train_files[-1]
                 self.task_restore_dir = last_ckpt
                 self.restore_dthm = last_ckpt[last_ckpt.rfind("/") + 1:]
-                self.start_date = datetime.strptime(last_ckpt[last_ckpt.rfind("/") + 1:].split('_')[1],
-                                                    "%Y%m%d") + timedelta(days=1)
+                self.start_date = datetime.strptime(last_ckpt[last_ckpt.rfind("/") + 1:].split('_')[1],"%Y%m%d") + timedelta(days=1)
                 logging.info("continue train, restore_dthm={}, start_date={}".format(self.task_restore_dir,self.start_date.strftime("%Y%m%d")))
                 self.warmup_path = None
                 self.warmup_part = None
-
         dates_arr = self.get_train_dates()
         if int(self.eval_days) > 0:
             batch_dates = dates_arr[:-int(self.eval_days)]
@@ -366,6 +364,8 @@ class BaseFramework:
                 train_files2 = [self.task_yaml["data.path.train2"].format(f) for f in train_dates]
                 train_files2 = [f for f in train_files2 if hdfs_exist(os.path.dirname(f))]
                 train_files = train_files1+train_files2
+                logging.info("train_files is: {}".format(train_files))
+                logging.info("start train_from_mul_file")
                 self.train_from_mul_file(train_files, train_dates)
                 self.task_restore_dir = self.save_dir
                 logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
@@ -469,6 +469,7 @@ class BaseFramework:
         logging.info("self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
         logging.info("self.conf_parser.feature_conf : {}".format(self.conf_parser.feature_conf))
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+        logging.info("start estimator.train,train_files_list is: {}".format(train_files_list))
         estimator.train(lambda: dataset_utils.input_fn_mul_file(train_files_list, self.conf_parser, str(date_arr[0]) + "_train"),
                         params=self.conf_parser,
                         keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
