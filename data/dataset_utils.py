@@ -80,6 +80,17 @@ def input_fn(paths, conf_parser, dataset_key, old_version=False):
         return tf.compat.v1.data.make_one_shot_iterator(dataset).get_next()
     else:
         return dataset
+def input_fn_mul_file(paths_list, conf_parser, dataset_key, old_version=False):
+    batch_size = conf_parser.task_yaml['batch_size']
+    dataset = ts.data.FileFeederDataset(paths_list)
+    dataset = dataset.flat_map(lambda filename: tf.data.TFRecordDataset(filename, compression_type="GZIP", buffer_size=100 * 1024 * 1024))
+    dataset = dataset.prefetch(batch_size * 4)
+    dataset = dataset.batch(batch_size)
+    dataset = dataset.map(lambda serialized: parse_fn(serialized, conf_parser), num_parallel_calls=20)
+    if old_version:
+        return tf.compat.v1.data.make_one_shot_iterator(dataset).get_next()
+    else:
+        return dataset
 
 
 def input_fn_share(paths, conf_parser, old_version=False, num_epochs=1):

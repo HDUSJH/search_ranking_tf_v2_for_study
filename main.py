@@ -17,18 +17,15 @@ from utils.args import get_args
 logging.basicConfig(format='%(asctime)s - %(levelname)s: %(message)s',
                     level=logging.INFO)
 
-
 def batch_train_model(running_config):
     """build train model"""
     frameworker = BaseFramework(running_config)
     frameworker.batch_train()
 
-
 def daily_train_model(running_config):
     """build train model"""
     frameworker = BaseFramework(running_config)
     frameworker.daily_train()
-
 
 def export_model(running_config):
     """build export model"""
@@ -38,7 +35,6 @@ def export_model_quant(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
     frameworker.export_model_quant()
-
 
 def predict(running_config):
     """build export model"""
@@ -64,7 +60,10 @@ def daily_predict_train_sample_eval_sample(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
     frameworker.daily_predict_train_sample_eval_sample()
-
+def daily_predict_train_sample_eval_sample_from_mul_file(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.daily_predict_train_sample_eval_sample_from_mul_file()
 '''
 函数功能：特征重要性
 '''
@@ -88,6 +87,10 @@ def batch_train_ct_model(running_config):
     """build train model"""
     frameworker = BaseFramework(running_config)
     frameworker.batch_train_ct()
+def batch_train_ct_from_mul_file(running_config):
+    """build train model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.batch_train_ct_from_mul_file()
 
 def batch_train_ct_shuffle(running_config):
     """build train model"""
@@ -137,6 +140,9 @@ def main():
         elif step == "daily_predict_train_sample_eval_sample":
             logging.info("begin daily_predict_train_sample_eval_sample steps")
             daily_predict_train_sample_eval_sample(running_config)
+        elif step == "daily_predict_train_sample_eval_sample_from_mul_file":
+            logging.info("begin daily_predict_train_sample_eval_sample_from_mul_file steps")
+            daily_predict_train_sample_eval_sample_from_mul_file(running_config)
         elif step == "features_importance":
             logging.info("begin features_importance steps")
             features_importance(running_config)
@@ -152,6 +158,9 @@ def main():
         elif step == "batch_train_ct":
             logging.info("begin batch_train_ct steps")
             batch_train_ct_model(running_config)
+        elif step == "batch_train_ct_from_mul_file":
+            logging.info("begin batch_train_ct_from_mul_file steps")
+            batch_train_ct_from_mul_file(running_config)
         elif step == "batch_train_ct_shuffle":
             logging.info("begin batch_train_ct_shuffle steps")
             batch_train_ct_shuffle(running_config)
