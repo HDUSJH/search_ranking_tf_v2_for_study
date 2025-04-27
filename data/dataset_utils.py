@@ -85,16 +85,12 @@ def input_fn(paths, conf_parser, dataset_key, old_version=False):
 def input_fn_share(paths, conf_parser, old_version=False, num_epochs=1):
     batch_size = conf_parser.task_yaml['batch_size']
     data = tf.data.Dataset.list_files(paths, shuffle=False)
-
     prefetch_input_elements = None
-
     data = data.apply(tf.data.experimental.parallel_interleave(
         lambda filename: tf.data.TFRecordDataset(filename, compression_type='GZIP', buffer_size=batch_size * 10),
         sloppy=True,
         block_length=1, cycle_length=16, prefetch_input_elements=prefetch_input_elements))
-
     data = data.prefetch(buffer_size=batch_size * 10)
-
     data = data.repeat(num_epochs)
     data = data.map(lambda serialized: parse_fn(serialized, conf_parser), num_parallel_calls=16)
     data = data.batch(batch_size)

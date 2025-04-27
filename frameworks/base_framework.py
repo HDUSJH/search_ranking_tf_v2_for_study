@@ -384,10 +384,8 @@ class BaseFramework:
         self.conf_parser.train_ts = parse_to_ts(date_arr[-1])
         logging.info("self.conf_parser.train_ts : {}".format(self.conf_parser.train_ts))
         logging.info("self.conf_parser.feature_conf : {}".format(self.conf_parser.feature_conf))
-        logging.info(
-            "self.conf_parser.feature_conf.dense_seq_feat : {}".format(self.conf_parser.feature_conf.dense_seq_feat))
+        # logging.info("self.conf_parser.feature_conf.dense_seq_feat : {}".format(self.conf_parser.feature_conf.dense_seq_feat))
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
-
         estimator.train(lambda: dataset_utils.input_fn(train_files, self.conf_parser, str(date_arr[0]) + "_train"),
                         params=self.conf_parser,
                         keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
