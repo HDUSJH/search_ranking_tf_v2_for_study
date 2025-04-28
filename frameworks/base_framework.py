@@ -649,7 +649,7 @@ class BaseFramework:
         del estimator
         logging.info("del estimator finish!")
     def predict_cread_from_mul_file(self, eval_files=None, remote_save_dir=None, one_date=""):
-        logging.info('start predict_cread_from_mul_file')
+        logging.info('in predict_cread_from_mul_file function')
         if eval_files is None and remote_save_dir is None:
             logging.info('eval_files is None and remote_save_dir is None')
             predict_out = self.task_yaml["predict_out"]   # predict_out 看task的yml文件
@@ -659,7 +659,8 @@ class BaseFramework:
             eval_files2 = [self.task_yaml["data.path.eval2"].format(one_date) for one_date in dates_arr_list]
             eval_files = eval_files1 + eval_files2
             remote_save_dir = predict_out.format(task=self.args.task_name,dthm=dates_arr_list[0] + '_' + dates_arr_list[-1])
-
+        logging.info('eval_files and remote_save_dir is not None')
+        logging.info('start model_fn')
         def loop_fn(tf_config, predictions):
             save_path = "%s_%s_%d" % (self.args.task_name, tf_config.task_type, tf_config.task_index)
             with open(save_path, "w") as f:
@@ -696,7 +697,6 @@ class BaseFramework:
             params=self.conf_parser,  # 模型配置，作为 model_fn 的 params 参数传入
             loop_fn=loop_fn
         )
-        logging.info('end')
         logging.info("worker output Finished!")
         del estimator
         logging.info("del estimator finish!")
