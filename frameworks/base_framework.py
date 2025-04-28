@@ -229,9 +229,10 @@ class BaseFramework:
             # train_path = self.task_yaml["data.path.train"].format(one_date)
             train_path1 = self.task_yaml["data.path.train1"].format(one_date)
             train_path2 = self.task_yaml["data.path.train2"].format(one_date)
-            train_path = train_path1+train_path2
+            train_path = [train_path1]+[train_path2]
             logging.info("train_files: {}".format(train_path))
-            self.train_from_mul_file([train_path], [one_date])
+            # self.train_from_mul_file([train_path], [one_date])
+            self.train_from_mul_file(train_path, [one_date])
             self.task_restore_dir = self.save_dir
             logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
 
