@@ -543,13 +543,12 @@ class BaseFramework:
     def predict_from_mul_file(self, eval_files=None, remote_save_dir=None, one_date=""):
         # eval_files is : None;remote_save_dir is : None;one_date is :
         if eval_files is None and remote_save_dir is None:
-            predict_out = self.task_yaml["predict_out"]
-            # predict_out 看task的yml文件
-            dates_arr_list = self.get_train_dates()
-            # dates_arr_list is : ['20240902', '20240903', '20240904', '20240905']。通过ai任务参数--start_date 20240902 --end_date 20240905
+            logging.info('eval_files is None and remote_save_dir is None')
+            predict_out = self.task_yaml["predict_out"]# predict_out 看task的yml文件
+            dates_arr_list = self.get_train_dates()  # dates_arr_list is : ['20240902', '20240903', '20240904', '20240905']。通过ai任务参数--start_date 20240902 --end_date 20240905
             eval_files1 = [self.task_yaml["data.path.eval1"].format(one_date) for one_date in dates_arr_list]
             eval_files2 = [self.task_yaml["data.path.eval2"].format(one_date) for one_date in dates_arr_list]
-            eval_files  = eval_files1+eval_files2
+            eval_files = eval_files1+eval_files2
             # eval_files = [self.task_yaml["data.path.eval"].format(one_date) for one_date in dates_arr_list]
             remote_save_dir = predict_out.format(task=self.args.task_name,dthm=dates_arr_list[0] + '_' + dates_arr_list[-1])
 
@@ -569,12 +568,10 @@ class BaseFramework:
                     if self.args.use_calib_price == True:
                         p_price = pred["p_price"]
                         p_price_adjust = pred["p_price_adjust"]
-                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (
-                        str(logid[0], 'utf-8'), labels_original_ratio[0], label_ratio[0], p_ratio[0], p_ratio_adjust[0],
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'), labels_original_ratio[0], label_ratio[0], p_ratio[0], p_ratio_adjust[0],
                         query_avg_price_30[0], p_price[0], p_price_adjust[0])
                     else:
-                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (
-                        str(logid[0], 'utf-8'), labels_original_ratio[0], label_ratio[0], p_ratio[0], p_ratio_adjust[0],
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'), labels_original_ratio[0], label_ratio[0], p_ratio[0], p_ratio_adjust[0],
                         query_avg_price_30[0])
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
@@ -624,11 +621,9 @@ class BaseFramework:
                     query_avg_price_30 = pred["query_avg_price_30"]
                     if self.args.use_calib_price == True:
                         p_price = pred["p_price"]
-                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\n" % (
-                        str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0], p_price[0])
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0], p_price[0])
                     else:
-                        res = "%s\t%.6f\t%.6f\t%.6f\n" % (
-                        str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0])
+                        res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0])
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
                     f.write(res)
@@ -654,11 +649,12 @@ class BaseFramework:
         del estimator
         logging.info("del estimator finish!")
     def predict_cread_from_mul_file(self, eval_files=None, remote_save_dir=None, one_date=""):
-        # eval_files is : None;remote_save_dir is : None;one_date is :
+        logging.info('start predict_cread_from_mul_file')
         if eval_files is None and remote_save_dir is None:
-            predict_out = self.task_yaml["predict_out"]
-            # predict_out 看task的yml文件
+            logging.info('eval_files is None and remote_save_dir is None')
+            predict_out = self.task_yaml["predict_out"]   # predict_out 看task的yml文件
             dates_arr_list = self.get_train_dates()
+            # eval_files = [self.task_yaml["data.path.eval"].format(one_date) for one_date in dates_arr_list]
             eval_files1 = [self.task_yaml["data.path.eval1"].format(one_date) for one_date in dates_arr_list]
             eval_files2 = [self.task_yaml["data.path.eval2"].format(one_date) for one_date in dates_arr_list]
             eval_files = eval_files1 + eval_files2
@@ -677,11 +673,9 @@ class BaseFramework:
                     query_avg_price_30 = pred["query_avg_price_30"]
                     if self.args.use_calib_price == True:
                         p_price = pred["p_price"]
-                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\n" % (
-                        str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0], p_price[0])
+                        res = "%s\t%.6f\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0], p_price[0])
                     else:
-                        res = "%s\t%.6f\t%.6f\t%.6f\n" % (
-                        str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0])
+                        res = "%s\t%.6f\t%.6f\t%.6f\n" % (str(logid[0], 'utf-8'), label_ratio[0], p_ratio[0], query_avg_price_30[0])
                     if index % 10000 == 0:
                         logging.info("values is : {}".format(res))
                     f.write(res)
@@ -839,8 +833,8 @@ class BaseFramework:
             # train_files = [self.task_yaml["data.path.train"].format(one_date)]
             eval_files = eval_files1+eval_files2
             train_files = train_files1+train_files2
-            logging.info('eval_files: {}'.format(eval_files))
-            logging.info('train_files: {}'.format(train_files))
+            logging.info('daily_predict_train_sample_eval_sample_from_mul_file,eval_files: {}'.format(eval_files))
+            logging.info('daily_predict_train_sample_eval_sample_from_mul_file,train_files: {}'.format(train_files))
             if not eval_files:
                 logging.info("no eval_files: " + one_date)
                 return
@@ -849,8 +843,12 @@ class BaseFramework:
                 return
             remote_save_dir_eval = eval_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
             remote_save_dir_train = train_out.format(task=self.args.task_name, dthm=one_date + '_' + one_date)
+            logging.info('start predict_cread_from_mul_file eval_files: {}'.format(one_date))
             self.predict_cread_from_mul_file(eval_files, remote_save_dir_eval, str(one_date) + "_eval_files")
+            logging.info('end predict_cread_from_mul_file eval_files: {}'.format(one_date))
+            logging.info('start predict_cread_from_mul_file train_files: {}'.format(one_date))
             self.predict_cread_from_mul_file(train_files, remote_save_dir_train, str(one_date) + "_train_files")
+            logging.info('end predict_cread_from_mul_file train_files: {}'.format(one_date))
             dthm = dates_arr_list[0] + '_' + one_date
 
     def predict_ce(self, eval_files=None, remote_save_dir=None, one_date=""):

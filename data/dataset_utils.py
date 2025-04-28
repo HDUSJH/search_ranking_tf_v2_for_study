@@ -65,7 +65,6 @@ def parse_fn_export_gpu(serialized, conf_parser):
     # features["logid"] = tf.io.FixedLenFeature(shape=[1], dtype=tf.string, default_value="")
     return tf.io.parse_example(serialized, features)
 
-
 def input_fn(paths, conf_parser, dataset_key, old_version=False):
     batch_size = conf_parser.task_yaml['batch_size']
     dataset = ts.data.FileFeederDataset(paths, file_handle=dataset_key)
@@ -78,6 +77,7 @@ def input_fn(paths, conf_parser, dataset_key, old_version=False):
         return tf.compat.v1.data.make_one_shot_iterator(dataset).get_next()
     else:
         return dataset
+
 def input_fn_mul_file(paths_list, conf_parser, dataset_key, old_version=False):
     batch_size = conf_parser.task_yaml['batch_size']
     logging.info("start input_fn_mul_file,paths_list is: {}".format(paths_list))
@@ -90,7 +90,6 @@ def input_fn_mul_file(paths_list, conf_parser, dataset_key, old_version=False):
         return tf.compat.v1.data.make_one_shot_iterator(dataset).get_next()
     else:
         return dataset
-
 
 def input_fn_share(paths, conf_parser, old_version=False, num_epochs=1):
     batch_size = conf_parser.task_yaml['batch_size']
