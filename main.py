@@ -82,6 +82,10 @@ def daily_train_pure(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
     frameworker.daily_train_pure()
+def daily_train_pure_from_mul_file(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.daily_train_pure_from_mul_file()
 
 def batch_train_ct_model(running_config):
     """build train model"""
@@ -152,6 +156,9 @@ def main():
         elif step == "daily_train_pure":
             logging.info("begin daily_train_pure steps")
             daily_train_pure(running_config)
+        elif step == "daily_train_pure_from_mul_file":
+            logging.info("begin daily_train_pure_from_mul_file steps")
+            daily_train_pure_from_mul_file(running_config)
         elif step == "upsert":
             logging.info("begin upsert steps")
             upsert(running_config)
