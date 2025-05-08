@@ -249,7 +249,7 @@ def model_fn(features, mode, params):
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input]
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs]
     # inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [lm_fc_inputs] + [lm_seq_p2_fc_inputs] + [lm_seq_p3_fc_inputs]
-    dense_feature_fc_input = get_dense_feature(features, params, ['qp_10050_element_cate3_max'])
+    dense_feature_fc_input = get_dense_feature(features, params, ['qp_10050_element_cate3_max','request'])
     if dense_feature_fc_input == 'no_dense_feature':
         inputs = sparse_fc_inputs + [sparse_seq_fc_input]
     else:
