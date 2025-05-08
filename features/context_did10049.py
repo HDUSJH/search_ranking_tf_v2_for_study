@@ -37,6 +37,8 @@ def create_context_features(context: ContextSchema, fe: FeatureExtract):
             "context_10049_sparse_scene": sparse(context.scene, col_id=215),
             "context_10049_sparse_time_of_day": sparse(context.time_of_day, col_id=216),
             "context_10049_sparse_page": sparse(cond(context.page_limit > 0, cond_true=lambda: v.set(cast(context.page_offset / context.page_limit, I32))), col_id=220),
+            # 20250508为了验证线上线下一致性
+            "request_id": cast(cast(context.request_id, I64), UI64),
 
         }
     )
