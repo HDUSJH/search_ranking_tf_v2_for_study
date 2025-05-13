@@ -4,6 +4,10 @@ labels:
 
 level_0:
   sparse:
+  - request_id:12
+  - hh24:12
+  - context_timestamp:12
+  - user_id:12
   - context_10049_sparse_area_id:12
   - context_10049_sparse_hh24:12
   - context_10049_sparse_manufacturer:12
@@ -303,7 +307,6 @@ level_0:
   - rt0108_sparse_seq_rt_order_cat3_brand_level_cnt
   - rt0108_sparse_seq_rt_order_cat3_level_cnt
   dense:
-  - request_id
   - qprice_10187_dense_37_medium
   - qprice_10187_dense_38_medium
   - qprice_10187_dense_39_medium
