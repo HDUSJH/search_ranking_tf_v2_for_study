@@ -324,9 +324,7 @@ class BaseFramework:
         self.daily_train_pure(date_arr=daily_dates)
 
     def batch_train_ct_from_mul_file(self):
-        # hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/train/{task}/{dthm}  last_slash_index=80
         last_slash_index = self.checkpoint_path.rfind("/")
-        # hdfs://bipcluster08/ai/vip_searecap_reclist/user/karl01.mo/tf_model/train/{task}/
         save_dir_root = self.checkpoint_path[:last_slash_index + 1].format(task=self.args.task_name)
         if hdfs_exist(save_dir_root):
             all_train_files = hdfs_ls(save_dir_root)
@@ -365,8 +363,8 @@ class BaseFramework:
                 train_files2 = [self.task_yaml["data.path.train2"].format(f) for f in train_dates]
                 train_files2 = [f for f in train_files2 if hdfs_exist(os.path.dirname(f))]
                 train_files = train_files1+train_files2
-                logging.info("train_files is: {}".format(train_files))
-                logging.info("start train_from_mul_file")
+                logging.info("base_framework.py,train_files is: {}".format(train_files))
+                logging.info("base_framework.py,start train_from_mul_file")
                 self.train_from_mul_file(train_files, train_dates)
                 self.task_restore_dir = self.save_dir
                 logging.info("task_restore_dir after: {}".format(self.task_restore_dir))
