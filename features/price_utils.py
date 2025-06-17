@@ -228,7 +228,27 @@ def sparse_hard_search_from_cat3_to_pricediff_test(
         res = res.padding(padding_default)
     return res
 
-
+def sparse_hard_search_from_sideinfo_key_to_price(
+    item_cat3_id: Union[PrimitiveVar, str, int, float],
+    price_list: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
+    cat3_id_list: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
+    fixed_length: int = -1,
+    padding_default: F32 = 0.0,
+) -> List:
+    res = F32List.variable(size=fixed_length)
+    fixed_size = UI32.variable(fixed_length)
+    seq_size = price_list.size()
+    loop_size = UI32.variable(0)
+    loop_size = case_when(
+        (fixed_size < 1, lambda: loop_size.set(seq_size)),
+        (fixed_size < seq_size, lambda: loop_size.set(fixed_length)),
+        default=lambda: loop_size.set(seq_size),
+    )
+    res: F32List = loop(price_list,lambda i: i< loop_size,lambda i:cond(cat3_id_list[i] == item_cat3_id,cond_true = lambda: res.append(price_list[i]),),)
+    if fixed_length != -1:
+        padding_default = F32.variable(0.0)
+        res = res.padding(padding_default)
+    return res
 
 def sparse_hard_search_from_cat3_to_price(
     item_cat3_id: Union[PrimitiveVar, str, int, float],
@@ -261,6 +281,36 @@ def sparse_hard_search_from_cat3_to_price(
         res = res.padding(padding_default)
     return res
 
+def sparse_hard_search_from_sideinfo_list_to_price(
+    query_cat3_list: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
+    price_list: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
+    cat3_id_list: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
+    fixed_length: int = -1,
+    padding_default: F32 = 0.0,
+) -> List:
+    res = F32List.variable(size=fixed_length)
+    fixed_size = UI32.variable(fixed_length)
+    seq_size = price_list.size()
+    loop_size = UI32.variable(0)
+    loop_size = case_when(
+        (fixed_size < 1, lambda: loop_size.set(seq_size)),
+        (fixed_size < seq_size, lambda: loop_size.set(fixed_length)),
+        default=lambda: loop_size.set(seq_size),
+    )
+    res: F32List = loop(
+            price_list,
+            lambda i: i< loop_size,
+            lambda i:
+              cond(
+                 match_in( cat3_id_list[i], query_cat3_list)>0,
+                  cond_true = lambda: res.append(price_list[i]),
+              ),
+    )
+
+    if fixed_length != -1:
+        padding_default = F32.variable(0.0)
+        res = res.padding(padding_default)
+    return res
 
 def sparse_hard_search_from_cat3_list_to_price(
     query_cat3_list: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
