@@ -46,15 +46,8 @@ def fetch_list_within_time(context_time: Union[PrimitiveVar, str, int, float],du
     )
     return res
 
-def get_ratio_and_norm_user(input):
-    if input < 0.01:
-        return 0.0
-    else:
-        tmp = input/109.77
-        res = truncate(tmp,0.1,6)
-        return res
 
-def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: UserRTSchema,context: ContextSchema,feedback: QueryFeedbackSchema,
+def create_user_price0617(user: UserSchema,user_10061: UserSchema,user_rt: UserRTSchema,context: ContextSchema,feedback: QueryFeedbackSchema,
                              qp: QueryProcessInfoSchema,query_price: QueryPriceSchema,query_avg_price: QueryAvgPriceSchema,fe: FeatureExtract):
     now_time = context.timestamp
     reject_goods_set = fetch_set(user.seq_return, lambda x: x.goods_id, UI64Set)
@@ -1344,207 +1337,1078 @@ def create_user_rt_price0108(user: UserSchema,user_10061: UserSchema,user_rt: Us
     all_adclick_same_brand_avg_in_query_quantile_offset = segment(mean(all_adclick_same_brand),query_quantile_bucket,start=-1)
     all_clickbrand_same_brand_avg_in_query_quantile_offset = segment(mean(all_clickbrand_same_brand),query_quantile_bucket,start=-1)
     all_out_same_brand_avg_in_query_quantile_offset = segment(mean(all_out_same_brand),query_quantile_bucket,start=-1)
-
-
-    # # 价格段序列
-    short_click_same_cat3_price_level_list = get_price_level_list(price_bucket,short_click_same_cat3_price_list)
-    middle_click_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_click_same_cat3_price_list)
-    rt_click_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_click_same_cat3_price_list)
-    short_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,short_addcart_same_cat3_price_list)
-    rt_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_addcart_same_cat3_price_list)
-    middle_addcart_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_addcart_same_cat3_price_list)
-    short_order_same_cat3_price_level_list = get_price_level_list(price_bucket,short_order_same_cat3_price_list)
-    middle_order_same_cat3_price_level_list = get_price_level_list(price_bucket,middle_order_same_cat3_price_list)
-    rt_order_same_cat3_price_level_list = get_price_level_list(price_bucket,rt_order_same_cat3_price_list)
-    short_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_click_same_cat3_brand_price_list)
-    middle_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_click_same_cat3_brand_price_list)
-    rt_click_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_click_same_cat3_brand_price_list)
-    short_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_cart_same_cat3_brand_price_list)
-    rt_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_cart_same_cat3_brand_price_list)
-    middle_addcart_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_cart_same_cat3_brand_price_list)
-    short_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,short_order_same_cat3_brand_price_list)
-    middle_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,middle_order_same_cat3_brand_price_list)
-    rt_order_same_cat3_brand_price_level_list = get_price_level_list(price_bucket,rt_order_same_cat3_brand_price_list)
-    # ## 用户价格段次数
-    l_click_cat3_level_cnt = get_long_price_level_cnt(short_click_same_cat3_price_level_list.extend(middle_click_same_cat3_price_level_list),price_bucket)
-    rt_click_cat3_level_cnt = get_long_price_level_cnt(rt_click_same_cat3_price_level_list,price_bucket)
-    l_addcart_cat3_level_cnt = get_long_price_level_cnt(short_addcart_same_cat3_price_level_list.extend(middle_addcart_same_cat3_price_level_list),price_bucket)
-    rt_addcart_cat3_level_cnt = get_long_price_level_cnt(rt_addcart_same_cat3_price_level_list,price_bucket)
-    l_order_cat3_level_cnt = get_long_price_level_cnt(short_order_same_cat3_price_level_list.extend(middle_order_same_cat3_price_level_list),price_bucket)
-    rt_order_cat3_level_cnt = get_long_price_level_cnt(rt_order_same_cat3_price_level_list,price_bucket)
-    l_click_cat3_brand_level_cnt = get_long_price_level_cnt(short_click_same_cat3_brand_price_level_list.extend(middle_click_same_cat3_brand_price_level_list),price_bucket)
-    rt_click_cat3_brand_level_cnt = get_long_price_level_cnt(rt_click_same_cat3_brand_price_level_list,price_bucket)
-    l_addcart_cat3_brand_level_cnt = get_long_price_level_cnt(short_addcart_same_cat3_brand_price_level_list.extend(middle_addcart_same_cat3_brand_price_level_list),price_bucket)
-    rt_addcart_cat3_brand_level_cnt = get_long_price_level_cnt(rt_addcart_same_cat3_brand_price_level_list,price_bucket)
-    l_order_cat3_brand_level_cnt = get_long_price_level_cnt(short_order_same_cat3_brand_price_level_list.extend(middle_order_same_cat3_brand_price_level_list),price_bucket)
-    rt_order_cat3_brand_level_cnt = get_long_price_level_cnt(rt_order_same_cat3_brand_price_level_list,price_bucket)
     #
+    price_level_cnt_bucket = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20]
+    ## 将hard search之后的子序列中每个元素，过query下10-25-50-75-90分位，得位次序列
+    all_click_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_click_same_cat2)
+    all_add_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_add_same_cat2)
+    all_order_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_order_same_cat2)
+    all_like_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_like_same_cat2)
+    all_collectb_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_collectb_same_cat2)
+    all_switch_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_switch_same_cat2)
+    all_clickc_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickc_same_cat2)
+    all_clickqa_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickqa_same_cat2)
+    all_clickcs_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickcs_same_cat2)
+    all_clickl_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickl_same_cat2)
+    all_clickp_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickp_same_cat2)
+    all_clickn_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickn_same_cat2)
+    all_find_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_find_same_cat2)
+    all_adclick_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_adclick_same_cat2)
+    all_clickbrand_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickbrand_same_cat2)
+    all_out_same_cat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_out_same_cat2)
+    ## 用户价格段次数list
+    all_click_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_click_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_add_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_add_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_order_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_order_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_like_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_like_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_collectb_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_collectb_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_switch_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_switch_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickc_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickc_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickqa_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickqa_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickcs_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickcs_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickl_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickl_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickp_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickp_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickn_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickn_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_find_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_find_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_adclick_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_adclick_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickbrand_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickbrand_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_out_same_cat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_out_same_cat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    ## 将hard search之后的子序列中每个元素，过query下10-25-50-75-90分位，得位次序列
+    all_click_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_click_same_cat3)
+    all_add_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_add_same_cat3)
+    all_order_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_order_same_cat3)
+    all_like_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_like_same_cat3)
+    all_collectb_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_collectb_same_cat3)
+    all_switch_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_switch_same_cat3)
+    all_clickc_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickc_same_cat3)
+    all_clickqa_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickqa_same_cat3)
+    all_clickcs_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickcs_same_cat3)
+    all_clickl_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickl_same_cat3)
+    all_clickp_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickp_same_cat3)
+    all_clickn_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickn_same_cat3)
+    all_find_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_find_same_cat3)
+    all_adclick_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_adclick_same_cat3)
+    all_clickbrand_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickbrand_same_cat3)
+    all_out_same_cat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_out_same_cat3)
+    ## 用户价格段次数list
+    all_click_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_click_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_add_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_add_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_order_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_order_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_like_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_like_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_collectb_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_collectb_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_switch_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_switch_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickc_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickc_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickqa_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickqa_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickcs_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickcs_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickl_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickl_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickp_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickp_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickn_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickn_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_find_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_find_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_adclick_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_adclick_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickbrand_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickbrand_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_out_same_cat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_out_same_cat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    ## 将hard search之后的子序列中每个元素，过query下10-25-50-75-90分位，得位次序列
+    all_click_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_click_same_qfcat3)
+    all_add_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_add_same_qfcat3)
+    all_order_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_order_same_qfcat3)
+    all_like_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_like_same_qfcat3)
+    all_collectb_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_collectb_same_qfcat3)
+    all_switch_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_switch_same_qfcat3)
+    all_clickc_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickc_same_qfcat3)
+    all_clickqa_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickqa_same_qfcat3)
+    all_clickcs_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickcs_same_qfcat3)
+    all_clickl_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickl_same_qfcat3)
+    all_clickp_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickp_same_qfcat3)
+    all_clickn_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickn_same_qfcat3)
+    all_find_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_find_same_qfcat3)
+    all_adclick_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_adclick_same_qfcat3)
+    all_clickbrand_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickbrand_same_qfcat3)
+    all_out_same_qfcat3_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_out_same_qfcat3)
+    ## 用户价格段次数list
+    all_click_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_click_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_add_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_add_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_order_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_order_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_like_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_like_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_collectb_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_collectb_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_switch_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_switch_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickc_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickc_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickqa_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickqa_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickcs_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickcs_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickl_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickl_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickp_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickp_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickn_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickn_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_find_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_find_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_adclick_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_adclick_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickbrand_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickbrand_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_out_same_qfcat3_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_out_same_qfcat3_in_query_quantile_bucket_list,query_quantile_bucket)
+    ## 将hard search之后的子序列中每个元素，过query下10-25-50-75-90分位，得位次序列
+    all_click_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_click_same_qfcat2)
+    all_add_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_add_same_qfcat2)
+    all_order_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_order_same_qfcat2)
+    all_like_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_like_same_qfcat2)
+    all_collectb_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_collectb_same_qfcat2)
+    all_switch_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_switch_same_qfcat2)
+    all_clickc_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickc_same_qfcat2)
+    all_clickqa_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickqa_same_qfcat2)
+    all_clickcs_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickcs_same_qfcat2)
+    all_clickl_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickl_same_qfcat2)
+    all_clickp_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickp_same_qfcat2)
+    all_clickn_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickn_same_qfcat2)
+    all_find_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_find_same_qfcat2)
+    all_adclick_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_adclick_same_qfcat2)
+    all_clickbrand_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickbrand_same_qfcat2)
+    all_out_same_qfcat2_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_out_same_qfcat2)
+    ## 用户价格段次数list
+    all_click_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_click_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_add_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_add_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_order_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_order_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_like_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_like_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_collectb_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_collectb_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_switch_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_switch_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickc_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickc_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickqa_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickqa_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickcs_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickcs_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickl_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickl_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickp_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickp_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickn_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickn_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_find_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_find_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_adclick_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_adclick_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickbrand_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickbrand_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_out_same_qfcat2_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_out_same_qfcat2_in_query_quantile_bucket_list,query_quantile_bucket)
+    ## 将hard search之后的子序列中每个元素，过query下10-25-50-75-90分位，得位次序列
+    all_click_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_click_same_qfbrand)
+    all_add_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_add_same_qfbrand)
+    all_order_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_order_same_qfbrand)
+    all_like_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_like_same_qfbrand)
+    all_collectb_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_collectb_same_qfbrand)
+    all_switch_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_switch_same_qfbrand)
+    all_clickc_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickc_same_qfbrand)
+    all_clickqa_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickqa_same_qfbrand)
+    all_clickcs_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickcs_same_qfbrand)
+    all_clickl_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickl_same_qfbrand)
+    all_clickp_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickp_same_qfbrand)
+    all_clickn_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickn_same_qfbrand)
+    all_find_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_find_same_qfbrand)
+    all_adclick_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_adclick_same_qfbrand)
+    all_clickbrand_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickbrand_same_qfbrand)
+    all_out_same_qfbrand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_out_same_qfbrand)
+    ## 用户价格段次数list
+    all_click_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_click_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_add_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_add_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_order_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_order_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_like_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_like_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_collectb_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_collectb_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_switch_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_switch_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickc_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickc_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickqa_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickqa_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickcs_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickcs_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickl_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickl_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickp_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickp_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickn_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickn_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_find_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_find_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_adclick_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_adclick_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickbrand_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickbrand_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_out_same_qfbrand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_out_same_qfbrand_in_query_quantile_bucket_list,query_quantile_bucket)
+    ## 将hard search之后的子序列中每个元素，过query下10-25-50-75-90分位，得位次序列
+    all_click_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_click_same_brand)
+    all_add_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_add_same_brand)
+    all_order_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_order_same_brand)
+    all_like_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_like_same_brand)
+    all_collectb_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_collectb_same_brand)
+    all_switch_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_switch_same_brand)
+    all_clickc_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickc_same_brand)
+    all_clickqa_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickqa_same_brand)
+    all_clickcs_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickcs_same_brand)
+    all_clickl_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickl_same_brand)
+    all_clickp_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickp_same_brand)
+    all_clickn_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickn_same_brand)
+    all_find_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_find_same_brand)
+    all_adclick_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_adclick_same_brand)
+    all_clickbrand_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_clickbrand_same_brand)
+    all_out_same_brand_in_query_quantile_bucket_list = get_price_level_list(query_quantile_bucket,all_out_same_brand)
+    ## 用户价格段次数list
+    all_click_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_click_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_add_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_add_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_order_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_order_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_like_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_like_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_collectb_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_collectb_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_switch_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_switch_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickc_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickc_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickqa_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickqa_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickcs_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickcs_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickl_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickl_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickp_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickp_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickn_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickn_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_find_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_find_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_adclick_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_adclick_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_clickbrand_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_clickbrand_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+    all_out_same_brand_in_query_quantile_bucket_list_cnt_list = get_long_price_level_cnt(all_out_same_brand_in_query_quantile_bucket_list,query_quantile_bucket)
+
+
     user_price_fe = {
-
-        # 以上是特征没有精简过的版本，20250224更改
-        "rt0108_sparse_a1": sparse(short_click_same_cat3_price_list[0],col_id=600),
-        "rt0108_sparse_a2": sparse(middle_click_same_cat3_price_list[0], col_id=600),
-        "rt0108_sparse_a3": sparse(rt_click_same_cat3_price_list[0], col_id=600),
-        "rt0108_sparse_a4": sparse(short_addcart_same_cat3_price_list[0], col_id=600),
-        "rt0108_sparse_a5": sparse(middle_addcart_same_cat3_price_list[0], col_id=600),
-        "rt0108_sparse_a6": sparse(rt_addcart_same_cat3_price_list[0], col_id=600),
-        "rt0108_sparse_a7": sparse(short_order_same_cat3_price_list[0], col_id=600),
-        "rt0108_sparse_a8": sparse(middle_order_same_cat3_price_list[0], col_id=600),
-        "rt0108_sparse_a9": sparse(rt_order_same_cat3_price_list[0], col_id=600),
-        "rt0108_sparse_a10": sparse(short_click_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a11": sparse(rt_click_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a12": sparse(middle_click_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a13": sparse(short_cart_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a14": sparse(rt_cart_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a15": sparse(middle_cart_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a16": sparse(short_order_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a17": sparse(rt_order_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a18": sparse(middle_order_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_a19": sparse(middle_order_same_cat3_brand_price_list[0], col_id=600),
-        "rt0108_sparse_seq_l_addcart_cat3_brand_level_cnt": sparse_seq(l_addcart_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
-        "rt0108_sparse_seq_l_addcart_cat3_level_cnt": sparse_seq(l_addcart_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,price_level_cnt_bucket)),
-        "rt0108_sparse_seq_l_click_cat3_brand_level_cnt": sparse_seq(l_click_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
-        "rt0108_sparse_seq_l_click_cat3_level_cnt": sparse_seq(l_click_cat3_level_cnt,603,fixed_length=50,field_func=lambda x:segment(x, price_level_cnt_bucket)),
-        "rt0108_sparse_seq_l_order_cat3_brand_level_cnt": sparse_seq(l_order_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, price_level_cnt_bucket)),
-        "rt0108_sparse_seq_l_order_cat3_level_cnt": sparse_seq(l_order_cat3_level_cnt, 603,fixed_length=50,field_func=lambda x: segment(x,price_level_cnt_bucket)),
-        "rt0108_sparse_seq_rt_addcart_cat3_brand_level_cnt": sparse_seq(rt_addcart_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
-        "rt0108_sparse_seq_rt_addcart_cat3_level_cnt": sparse_seq(rt_addcart_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
-        "rt0108_sparse_seq_rt_click_cat3_brand_level_cnt": sparse_seq(rt_click_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
-        "rt0108_sparse_seq_rt_click_cat3_level_cnt": sparse_seq(rt_click_cat3_level_cnt,603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
-        "rt0108_sparse_seq_rt_order_cat3_brand_level_cnt": sparse_seq(rt_order_cat3_brand_level_cnt, 603, fixed_length=50,field_func=lambda x: segment(x, rt_price_level_cnt_bucket)),
-        "rt0108_sparse_seq_rt_order_cat3_level_cnt": sparse_seq(rt_order_cat3_level_cnt, 603,fixed_length=50, field_func=lambda x: segment(x,rt_price_level_cnt_bucket)),
-        "rt0108_sparse_cat3_brand_quantile_90_10": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_10, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_90_25": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_25, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_90_50": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_50, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_90_75": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_75, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_75_10": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_10, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_75_25": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_25, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_75_50": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_50, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_50_10": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_50 - query_avg_price.query_quantile_10, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_50_25": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_50 - query_avg_price.query_quantile_25, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_25_10": sparse(qp_cat3_max,qp_brand_max,segment(query_avg_price.query_quantile_25 - query_avg_price.query_quantile_10, price_bucket, start=-1),col_id=614),
-        "rt0108_sparse_cat3_brand_quantile_90_10_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_90_25_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_90_50_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_50) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_90_75_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_75) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_75_10_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_75_25_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_75_50_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_50) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_50_10_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_50 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_50_25_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_50 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_brand_quantile_25_10_div": sparse(qp_cat3_max,qp_brand_max,segment((query_avg_price.query_quantile_25 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=615),
-        "rt0108_sparse_cat3_quantile_90_10": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_10, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_90_25": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_25, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_90_50": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_50, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_90_75": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_75, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_75_10": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_10, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_75_25": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_25, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_75_50": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_50, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_50_10": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_50 - query_avg_price.query_quantile_10, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_50_25": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_50 - query_avg_price.query_quantile_25, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_25_10": sparse(qp_cat3_max,segment(query_avg_price.query_quantile_25 - query_avg_price.query_quantile_10, price_bucket,start=-1), col_id=612),
-        "rt0108_sparse_cat3_quantile_90_10_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_90_25_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_90_50_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_50) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_90_75_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_75) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_75_10_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_75_25_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_75_50_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_50) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_50_10_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_50 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_50_25_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_50 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_cat3_quantile_25_10_div": sparse(qp_cat3_max,segment((query_avg_price.query_quantile_25 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=613),
-        "rt0108_sparse_middle_addcart_same_cat3_brand_price_min":sparse(segment(middle_addcart_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_addcart_same_cat3_brand_price_max":sparse(segment(middle_addcart_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_addcart_same_cat3_brand_price_avg":sparse(segment(middle_addcart_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_addcart_same_cat3_brand_price_variance":sparse(segment(middle_addcart_same_cat3_brand_price_variance/middle_addcart_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_middle_addcart_same_cat3_price_min":sparse(segment(middle_addcart_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_addcart_same_cat3_price_max":sparse(segment(middle_addcart_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_addcart_same_cat3_price_avg":sparse(segment(middle_addcart_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_addcart_same_cat3_price_variance":sparse(segment(middle_addcart_same_cat3_price_variance/middle_addcart_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_middle_click_same_cat3_brand_price_min":sparse(segment(middle_click_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_click_same_cat3_brand_price_max":sparse(segment(middle_click_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_click_same_cat3_brand_price_avg":sparse(segment(middle_click_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_click_same_cat3_brand_price_variance":sparse(segment(middle_click_same_cat3_brand_price_variance/middle_click_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_middle_click_same_cat3_price_min":sparse(segment(middle_click_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_click_same_cat3_price_max":sparse(segment(middle_click_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_click_same_cat3_price_avg":sparse(segment(middle_click_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_click_same_cat3_price_variance":sparse(segment(middle_click_same_cat3_price_variance/middle_click_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_middle_order_same_cat3_brand_price_min":sparse(segment(middle_order_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_order_same_cat3_brand_price_max":sparse(segment(middle_order_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_order_same_cat3_brand_price_avg":sparse(segment(middle_order_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_order_same_cat3_brand_price_variance":sparse(segment(middle_order_same_cat3_brand_price_variance/middle_order_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_middle_order_same_cat3_price_min":sparse(segment(middle_order_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_order_same_cat3_price_max":sparse(segment(middle_order_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_order_same_cat3_price_avg":sparse(segment(middle_order_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_middle_order_same_cat3_price_variance":sparse(segment(middle_order_same_cat3_price_variance/middle_order_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_quantile_90_10": sparse(segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_10,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_90_25": sparse(segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_25,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_90_50": sparse(segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_50,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_90_75": sparse(segment(query_avg_price.query_quantile_90 - query_avg_price.query_quantile_75,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_75_10": sparse(segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_10,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_75_25": sparse(segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_25,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_75_50": sparse(segment(query_avg_price.query_quantile_75 - query_avg_price.query_quantile_50,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_50_10": sparse(segment(query_avg_price.query_quantile_50 - query_avg_price.query_quantile_10,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_50_25": sparse(segment(query_avg_price.query_quantile_50 - query_avg_price.query_quantile_25,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_25_10": sparse(segment(query_avg_price.query_quantile_25 - query_avg_price.query_quantile_10,price_bucket, start=-1),col_id=610),
-        "rt0108_sparse_quantile_90_10_div": sparse(segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1),col_id=611),
-        "rt0108_sparse_quantile_90_25_div": sparse(segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_quantile_90_50_div": sparse(segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_50) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_quantile_90_75_div": sparse(segment((query_avg_price.query_quantile_90 - query_avg_price.query_quantile_75) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_quantile_75_10_div": sparse(segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_quantile_75_25_div": sparse(segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_quantile_75_50_div": sparse(segment((query_avg_price.query_quantile_75 - query_avg_price.query_quantile_50) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_quantile_50_10_div": sparse(segment((query_avg_price.query_quantile_50 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_quantile_50_25_div": sparse(segment((query_avg_price.query_quantile_50 - query_avg_price.query_quantile_25) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_quantile_25_10_div": sparse(segment((query_avg_price.query_quantile_25 - query_avg_price.query_quantile_10) / query_avg_price.query_quantile_90,price_variance_bucket, start=-1), col_id=611),
-        "rt0108_sparse_rt_addcart_same_cat3_brand_price_min":sparse(segment(rt_addcart_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_addcart_same_cat3_brand_price_max":sparse(segment(rt_addcart_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_addcart_same_cat3_brand_price_avg":sparse(segment(rt_addcart_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_addcart_same_cat3_brand_price_variance":sparse(segment(rt_addcart_same_cat3_brand_price_variance/rt_addcart_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_rt_addcart_same_cat3_price_min":sparse(segment(rt_addcart_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_addcart_same_cat3_price_max":sparse(segment(rt_addcart_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_addcart_same_cat3_price_avg":sparse(segment(rt_addcart_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_addcart_same_cat3_price_variance":sparse(segment(rt_addcart_same_cat3_price_variance/rt_addcart_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_rt_click_same_cat3_brand_price_min":sparse(segment(rt_click_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_click_same_cat3_brand_price_max":sparse(segment(rt_click_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_click_same_cat3_brand_price_avg":sparse(segment(rt_click_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_click_same_cat3_brand_price_variancee":sparse(segment(rt_click_same_cat3_brand_price_variance/rt_click_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_rt_click_same_cat3_price_min":sparse(segment(rt_click_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_click_same_cat3_price_max":sparse(segment(rt_click_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_click_same_cat3_price_avg":sparse(segment(rt_click_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_click_same_cat3_price_variance":sparse(segment(rt_click_same_cat3_price_variance/rt_click_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_rt_order_same_cat3_price_min":sparse(segment(rt_order_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_order_same_cat3_price_max":sparse(segment(rt_order_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_order_same_cat3_price_avg":sparse(segment(rt_order_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_order_same_cat3_price_variance":sparse(segment(rt_order_same_cat3_price_variance/rt_order_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_rt_order_same_cat3_brand_price_min":sparse(segment(rt_order_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_order_same_cat3_brand_price_max":sparse(segment(rt_order_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_order_same_cat3_brand_price_avg":sparse(segment(rt_order_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_rt_order_same_cat3_brand_price_variance":sparse(segment(rt_order_same_cat3_brand_price_variance/rt_order_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_short_addcart_same_cat3_brand_price_min":sparse(segment(short_addcart_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_addcart_same_cat3_brand_price_max":sparse(segment(short_addcart_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_addcart_same_cat3_brand_price_avg":sparse(segment(short_addcart_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_addcart_same_cat3_brand_price_variance":sparse(segment(short_addcart_same_cat3_brand_price_variance/short_addcart_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_short_addcart_same_cat3_price_min":sparse(segment(short_addcart_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_addcart_same_cat3_price_max":sparse(segment(short_addcart_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_addcart_same_cat3_price_avg":sparse(segment(short_addcart_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_addcart_same_cat3_price_variance":sparse(segment(short_addcart_same_cat3_price_variance/short_addcart_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_short_click_same_cat3_brand_price_min":sparse(segment(short_click_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_click_same_cat3_brand_price_max":sparse(segment(short_click_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_click_same_cat3_brand_price_avg":sparse(segment(short_click_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_click_same_cat3_brand_price_variance":sparse(segment(short_click_same_cat3_brand_price_variance/short_click_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_short_click_same_cat3_price_min":sparse(segment(short_click_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_click_same_cat3_price_max":sparse(segment(short_click_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_click_same_cat3_price_avg":sparse(segment(short_click_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_click_same_cat3_price_variance":sparse(segment(short_click_same_cat3_price_variance/short_click_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_short_order_same_cat3_brand_price_min":sparse(segment(short_order_same_cat3_brand_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_order_same_cat3_brand_price_max":sparse(segment(short_order_same_cat3_brand_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_order_same_cat3_brand_price_avg":sparse(segment(short_order_same_cat3_brand_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_order_same_cat3_brand_price_variance":sparse(segment(short_order_same_cat3_brand_price_variance/short_order_same_cat3_brand_price_avg,price_variance_bucket,start=-1),col_id=602),
-        "rt0108_sparse_short_order_same_cat3_price_min":sparse(segment(short_order_same_cat3_price_min,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_order_same_cat3_price_max":sparse(segment(short_order_same_cat3_price_max,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_order_same_cat3_price_avg":sparse(segment(short_order_same_cat3_price_avg,price_bucket,start=-1),col_id=601),
-        "rt0108_sparse_short_order_same_cat3_price_variance":sparse(segment(short_order_same_cat3_price_variance/short_order_same_cat3_price_avg,price_variance_bucket,start=-1),col_id=602),
-
+        "up0617_sparse_all_click_same_cat2_max_offset": sparse(all_click_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_add_same_cat2_max_offset": sparse(all_add_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_order_same_cat2_max_offset": sparse(all_order_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_like_same_cat2_max_offset": sparse(all_like_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_cat2_max_offset": sparse(all_collectb_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_switch_same_cat2_max_offset": sparse(all_switch_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_cat2_max_offset": sparse(all_clickc_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_cat2_max_offset": sparse(all_clickqa_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_cat2_max_offset": sparse(all_clickcs_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_cat2_max_offset": sparse(all_clickl_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_cat2_max_offset": sparse(all_clickp_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_cat2_max_offset": sparse(all_clickn_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_find_same_cat2_max_offset": sparse(all_find_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_cat2_max_offset": sparse(all_adclick_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_cat2_max_offset": sparse(all_clickbrand_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_out_same_cat2_max_offset": sparse(all_out_same_cat2_max_offset, col_id=700),
+        "up0617_sparse_all_click_same_cat3_max_offset": sparse(all_click_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_add_same_cat3_max_offset": sparse(all_add_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_order_same_cat3_max_offset": sparse(all_order_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_like_same_cat3_max_offset": sparse(all_like_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_cat3_max_offset": sparse(all_collectb_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_switch_same_cat3_max_offset": sparse(all_switch_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_cat3_max_offset": sparse(all_clickc_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_cat3_max_offset": sparse(all_clickqa_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_cat3_max_offset": sparse(all_clickcs_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_cat3_max_offset": sparse(all_clickl_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_cat3_max_offset": sparse(all_clickp_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_cat3_max_offset": sparse(all_clickn_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_find_same_cat3_max_offset": sparse(all_find_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_cat3_max_offset": sparse(all_adclick_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_cat3_max_offset": sparse(all_clickbrand_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_out_same_cat3_max_offset": sparse(all_out_same_cat3_max_offset, col_id=700),
+        "up0617_sparse_all_click_same_qfcat3_max_offset": sparse(all_click_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_add_same_qfcat3_max_offset": sparse(all_add_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_order_same_qfcat3_max_offset": sparse(all_order_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_like_same_qfcat3_max_offset": sparse(all_like_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_qfcat3_max_offset": sparse(all_collectb_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_switch_same_qfcat3_max_offset": sparse(all_switch_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_qfcat3_max_offset": sparse(all_clickc_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_qfcat3_max_offset": sparse(all_clickqa_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_qfcat3_max_offset": sparse(all_clickcs_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_qfcat3_max_offset": sparse(all_clickl_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_qfcat3_max_offset": sparse(all_clickp_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_qfcat3_max_offset": sparse(all_clickn_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_find_same_qfcat3_max_offset": sparse(all_find_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_qfcat3_max_offset": sparse(all_adclick_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfcat3_max_offset": sparse(all_clickbrand_same_qfcat3_max_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfcat3_max_offset": sparse(all_out_same_qfcat3_max_offset, col_id=700),
+        "up0617_sparse_all_click_same_qfcat2_max_offset" : sparse(all_click_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_add_same_qfcat2_max_offset" : sparse(all_add_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_order_same_qfcat2_max_offset" : sparse(all_order_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_like_same_qfcat2_max_offset" : sparse(all_like_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_collectb_same_qfcat2_max_offset" : sparse(all_collectb_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_switch_same_qfcat2_max_offset" : sparse(all_switch_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_clickc_same_qfcat2_max_offset" : sparse(all_clickc_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_clickqa_same_qfcat2_max_offset" : sparse(all_clickqa_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_clickcs_same_qfcat2_max_offset" : sparse(all_clickcs_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_clickl_same_qfcat2_max_offset" : sparse(all_clickl_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_clickp_same_qfcat2_max_offset" : sparse(all_clickp_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_clickn_same_qfcat2_max_offset" : sparse(all_clickn_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_find_same_qfcat2_max_offset" : sparse(all_find_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_adclick_same_qfcat2_max_offset" : sparse(all_adclick_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfcat2_max_offset" : sparse(all_clickbrand_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfcat2_max_offset" : sparse(all_out_same_qfcat2_max_offset,col_id=700),
+        "up0617_sparse_all_click_same_qfbrand_max_offset": sparse(all_click_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_add_same_qfbrand_max_offset": sparse(all_add_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_order_same_qfbrand_max_offset": sparse(all_order_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_like_same_qfbrand_max_offset": sparse(all_like_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_qfbrand_max_offset": sparse(all_collectb_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_switch_same_qfbrand_max_offset": sparse(all_switch_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_qfbrand_max_offset": sparse(all_clickc_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_qfbrand_max_offset": sparse(all_clickqa_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_qfbrand_max_offset": sparse(all_clickcs_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_qfbrand_max_offset": sparse(all_clickl_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_qfbrand_max_offset": sparse(all_clickp_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_qfbrand_max_offset": sparse(all_clickn_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_find_same_qfbrand_max_offset": sparse(all_find_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_qfbrand_max_offset": sparse(all_adclick_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfbrand_max_offset": sparse(all_clickbrand_same_qfbrand_max_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfbrand_max_offset": sparse(all_out_same_qfbrand_max_offset, col_id=700),
+        "up0617_sparse_all_click_same_brand_max_offset": sparse(all_click_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_add_same_brand_max_offset": sparse(all_add_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_order_same_brand_max_offset": sparse(all_order_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_like_same_brand_max_offset": sparse(all_like_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_brand_max_offset": sparse(all_collectb_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_switch_same_brand_max_offset": sparse(all_switch_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_brand_max_offset": sparse(all_clickc_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_brand_max_offset": sparse(all_clickqa_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_brand_max_offset": sparse(all_clickcs_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_brand_max_offset": sparse(all_clickl_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_brand_max_offset": sparse(all_clickp_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_brand_max_offset": sparse(all_clickn_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_find_same_brand_max_offset": sparse(all_find_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_brand_max_offset": sparse(all_adclick_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_brand_max_offset": sparse(all_clickbrand_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_out_same_brand_max_offset": sparse(all_out_same_brand_max_offset, col_id=700),
+        "up0617_sparse_all_click_same_cat2_min_offset": sparse(all_click_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_add_same_cat2_min_offset": sparse(all_add_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_order_same_cat2_min_offset": sparse(all_order_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_like_same_cat2_min_offset": sparse(all_like_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_cat2_min_offset": sparse(all_collectb_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_switch_same_cat2_min_offset": sparse(all_switch_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_cat2_min_offset": sparse(all_clickc_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_cat2_min_offset": sparse(all_clickqa_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_cat2_min_offset": sparse(all_clickcs_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_cat2_min_offset": sparse(all_clickl_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_cat2_min_offset": sparse(all_clickp_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_cat2_min_offset": sparse(all_clickn_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_find_same_cat2_min_offset": sparse(all_find_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_cat2_min_offset": sparse(all_adclick_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_cat2_min_offset": sparse(all_clickbrand_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_out_same_cat2_min_offset": sparse(all_out_same_cat2_min_offset, col_id=700),
+        "up0617_sparse_all_click_same_cat3_min_offset": sparse(all_click_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_add_same_cat3_min_offset": sparse(all_add_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_order_same_cat3_min_offset": sparse(all_order_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_like_same_cat3_min_offset": sparse(all_like_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_cat3_min_offset": sparse(all_collectb_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_switch_same_cat3_min_offset": sparse(all_switch_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_cat3_min_offset": sparse(all_clickc_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_cat3_min_offset": sparse(all_clickqa_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_cat3_min_offset": sparse(all_clickcs_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_cat3_min_offset": sparse(all_clickl_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_cat3_min_offset": sparse(all_clickp_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_cat3_min_offset": sparse(all_clickn_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_find_same_cat3_min_offset": sparse(all_find_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_cat3_min_offset": sparse(all_adclick_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_cat3_min_offset": sparse(all_clickbrand_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_out_same_cat3_min_offset": sparse(all_out_same_cat3_min_offset, col_id=700),
+        "up0617_sparse_all_click_same_qfcat3_min_offset": sparse(all_click_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_add_same_qfcat3_min_offset": sparse(all_add_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_order_same_qfcat3_min_offset": sparse(all_order_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_like_same_qfcat3_min_offset": sparse(all_like_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_qfcat3_min_offset": sparse(all_collectb_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_switch_same_qfcat3_min_offset": sparse(all_switch_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_qfcat3_min_offset": sparse(all_clickc_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_qfcat3_min_offset": sparse(all_clickqa_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_qfcat3_min_offset": sparse(all_clickcs_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_qfcat3_min_offset": sparse(all_clickl_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_qfcat3_min_offset": sparse(all_clickp_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_qfcat3_min_offset": sparse(all_clickn_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_find_same_qfcat3_min_offset": sparse(all_find_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_qfcat3_min_offset": sparse(all_adclick_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfcat3_min_offset": sparse(all_clickbrand_same_qfcat3_min_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfcat3_min_offset": sparse(all_out_same_qfcat3_min_offset, col_id=700),
+        "up0617_sparse_all_click_same_qfcat2_min_offset": sparse(all_click_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_add_same_qfcat2_min_offset": sparse(all_add_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_order_same_qfcat2_min_offset": sparse(all_order_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_like_same_qfcat2_min_offset": sparse(all_like_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_qfcat2_min_offset": sparse(all_collectb_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_switch_same_qfcat2_min_offset": sparse(all_switch_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_qfcat2_min_offset": sparse(all_clickc_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_qfcat2_min_offset": sparse(all_clickqa_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_qfcat2_min_offset": sparse(all_clickcs_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_qfcat2_min_offset": sparse(all_clickl_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_qfcat2_min_offset": sparse(all_clickp_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_qfcat2_min_offset": sparse(all_clickn_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_find_same_qfcat2_min_offset": sparse(all_find_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_qfcat2_min_offset": sparse(all_adclick_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfcat2_min_offset": sparse(all_clickbrand_same_qfcat2_min_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfcat2_min_offset": sparse(all_out_same_qfcat2_min_offset, col_id=700),
+        "up0617_sparse_all_click_same_qfbrand_min_offset": sparse(all_click_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_add_same_qfbrand_min_offset": sparse(all_add_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_order_same_qfbrand_min_offset": sparse(all_order_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_like_same_qfbrand_min_offset": sparse(all_like_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_qfbrand_min_offset": sparse(all_collectb_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_switch_same_qfbrand_min_offset": sparse(all_switch_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_qfbrand_min_offset": sparse(all_clickc_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_qfbrand_min_offset": sparse(all_clickqa_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_qfbrand_min_offset": sparse(all_clickcs_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_qfbrand_min_offset": sparse(all_clickl_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_qfbrand_min_offset": sparse(all_clickp_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_qfbrand_min_offset": sparse(all_clickn_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_find_same_qfbrand_min_offset": sparse(all_find_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_qfbrand_min_offset": sparse(all_adclick_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfbrand_min_offset": sparse(all_clickbrand_same_qfbrand_min_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfbrand_min_offset": sparse(all_out_same_qfbrand_min_offset, col_id=700),
+        "up0617_sparse_all_click_same_brand_min_offset": sparse(all_click_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_add_same_brand_min_offset": sparse(all_add_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_order_same_brand_min_offset": sparse(all_order_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_like_same_brand_min_offset": sparse(all_like_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_brand_min_offset": sparse(all_collectb_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_switch_same_brand_min_offset": sparse(all_switch_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_brand_min_offset": sparse(all_clickc_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_brand_min_offset": sparse(all_clickqa_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_brand_min_offset": sparse(all_clickcs_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_brand_min_offset": sparse(all_clickl_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_brand_min_offset": sparse(all_clickp_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_brand_min_offset": sparse(all_clickn_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_find_same_brand_min_offset": sparse(all_find_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_brand_min_offset": sparse(all_adclick_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_brand_min_offset": sparse(all_clickbrand_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_out_same_brand_min_offset": sparse(all_out_same_brand_min_offset, col_id=700),
+        "up0617_sparse_all_click_same_cat2_avg_offset": sparse(all_click_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_add_same_cat2_avg_offset": sparse(all_add_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_order_same_cat2_avg_offset": sparse(all_order_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_like_same_cat2_avg_offset": sparse(all_like_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_cat2_avg_offset": sparse(all_collectb_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_switch_same_cat2_avg_offset": sparse(all_switch_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_cat2_avg_offset": sparse(all_clickc_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_cat2_avg_offset": sparse(all_clickqa_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_cat2_avg_offset": sparse(all_clickcs_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_cat2_avg_offset": sparse(all_clickl_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_cat2_avg_offset": sparse(all_clickp_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_cat2_avg_offset": sparse(all_clickn_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_find_same_cat2_avg_offset": sparse(all_find_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_cat2_avg_offset": sparse(all_adclick_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_cat2_avg_offset": sparse(all_clickbrand_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_out_same_cat2_avg_offset": sparse(all_out_same_cat2_avg_offset, col_id=700),
+        "up0617_sparse_all_click_same_cat3_avg_offset": sparse(all_click_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_add_same_cat3_avg_offset": sparse(all_add_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_order_same_cat3_avg_offset": sparse(all_order_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_like_same_cat3_avg_offset": sparse(all_like_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_cat3_avg_offset": sparse(all_collectb_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_switch_same_cat3_avg_offset": sparse(all_switch_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_cat3_avg_offset": sparse(all_clickc_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_cat3_avg_offset": sparse(all_clickqa_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_cat3_avg_offset": sparse(all_clickcs_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_cat3_avg_offset": sparse(all_clickl_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_cat3_avg_offset": sparse(all_clickp_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_cat3_avg_offset": sparse(all_clickn_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_find_same_cat3_avg_offset": sparse(all_find_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_cat3_avg_offset": sparse(all_adclick_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_cat3_avg_offset": sparse(all_clickbrand_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_out_same_cat3_avg_offset": sparse(all_out_same_cat3_avg_offset, col_id=700),
+        "up0617_sparse_all_click_same_qfcat3_avg_offset": sparse(all_click_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_add_same_qfcat3_avg_offset": sparse(all_add_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_order_same_qfcat3_avg_offset": sparse(all_order_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_like_same_qfcat3_avg_offset": sparse(all_like_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_qfcat3_avg_offset": sparse(all_collectb_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_switch_same_qfcat3_avg_offset": sparse(all_switch_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_qfcat3_avg_offset": sparse(all_clickc_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_qfcat3_avg_offset": sparse(all_clickqa_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_qfcat3_avg_offset": sparse(all_clickcs_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_qfcat3_avg_offset": sparse(all_clickl_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_qfcat3_avg_offset": sparse(all_clickp_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_qfcat3_avg_offset": sparse(all_clickn_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_find_same_qfcat3_avg_offset": sparse(all_find_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_qfcat3_avg_offset": sparse(all_adclick_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfcat3_avg_offset": sparse(all_clickbrand_same_qfcat3_avg_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfcat3_avg_offset": sparse(all_out_same_qfcat3_avg_offset, col_id=700),
+        "up0617_sparse_all_click_same_qfcat2_avg_offset": sparse(all_click_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_add_same_qfcat2_avg_offset": sparse(all_add_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_order_same_qfcat2_avg_offset": sparse(all_order_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_like_same_qfcat2_avg_offset": sparse(all_like_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_qfcat2_avg_offset": sparse(all_collectb_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_switch_same_qfcat2_avg_offset": sparse(all_switch_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_qfcat2_avg_offset": sparse(all_clickc_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_qfcat2_avg_offset": sparse(all_clickqa_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_qfcat2_avg_offset": sparse(all_clickcs_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_qfcat2_avg_offset": sparse(all_clickl_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_qfcat2_avg_offset": sparse(all_clickp_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_qfcat2_avg_offset": sparse(all_clickn_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_find_same_qfcat2_avg_offset": sparse(all_find_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_qfcat2_avg_offset": sparse(all_adclick_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfcat2_avg_offset": sparse(all_clickbrand_same_qfcat2_avg_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfcat2_avg_offset": sparse(all_out_same_qfcat2_avg_offset, col_id=700),
+        "up0617_sparse_all_click_same_qfbrand_avg_offset": sparse(all_click_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_add_same_qfbrand_avg_offset": sparse(all_add_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_order_same_qfbrand_avg_offset": sparse(all_order_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_like_same_qfbrand_avg_offset": sparse(all_like_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_qfbrand_avg_offset": sparse(all_collectb_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_switch_same_qfbrand_avg_offset": sparse(all_switch_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_qfbrand_avg_offset": sparse(all_clickc_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_qfbrand_avg_offset": sparse(all_clickqa_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_qfbrand_avg_offset": sparse(all_clickcs_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_qfbrand_avg_offset": sparse(all_clickl_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_qfbrand_avg_offset": sparse(all_clickp_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_qfbrand_avg_offset": sparse(all_clickn_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_find_same_qfbrand_avg_offset": sparse(all_find_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_qfbrand_avg_offset": sparse(all_adclick_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_qfbrand_avg_offset": sparse(all_clickbrand_same_qfbrand_avg_offset,col_id=700),
+        "up0617_sparse_all_out_same_qfbrand_avg_offset": sparse(all_out_same_qfbrand_avg_offset, col_id=700),
+        "up0617_sparse_all_click_same_brand_avg_offset": sparse(all_click_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_add_same_brand_avg_offset": sparse(all_add_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_order_same_brand_avg_offset": sparse(all_order_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_like_same_brand_avg_offset": sparse(all_like_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_collectb_same_brand_avg_offset": sparse(all_collectb_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_switch_same_brand_avg_offset": sparse(all_switch_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickc_same_brand_avg_offset": sparse(all_clickc_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickqa_same_brand_avg_offset": sparse(all_clickqa_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickcs_same_brand_avg_offset": sparse(all_clickcs_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickl_same_brand_avg_offset": sparse(all_clickl_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickp_same_brand_avg_offset": sparse(all_clickp_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickn_same_brand_avg_offset": sparse(all_clickn_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_find_same_brand_avg_offset": sparse(all_find_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_adclick_same_brand_avg_offset": sparse(all_adclick_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_clickbrand_same_brand_avg_offset": sparse(all_clickbrand_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_out_same_brand_avg_offset": sparse(all_out_same_brand_avg_offset, col_id=700),
+        "up0617_sparse_all_click_same_cat2_max_in_query_quantile_offset": sparse(all_click_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_cat2_max_in_query_quantile_offset": sparse(all_add_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_cat2_max_in_query_quantile_offset": sparse(all_order_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_cat2_max_in_query_quantile_offset": sparse(all_like_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_cat2_max_in_query_quantile_offset": sparse(all_collectb_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_cat2_max_in_query_quantile_offset": sparse(all_switch_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_cat2_max_in_query_quantile_offset": sparse(all_clickc_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_cat2_max_in_query_quantile_offset": sparse(all_clickqa_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_cat2_max_in_query_quantile_offset": sparse(all_clickcs_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_cat2_max_in_query_quantile_offset": sparse(all_clickl_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_cat2_max_in_query_quantile_offset": sparse(all_clickp_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_cat2_max_in_query_quantile_offset": sparse(all_clickn_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_cat2_max_in_query_quantile_offset": sparse(all_find_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_cat2_max_in_query_quantile_offset": sparse(all_adclick_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_cat2_max_in_query_quantile_offset": sparse(all_clickbrand_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_cat2_max_in_query_quantile_offset": sparse(all_out_same_cat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_cat3_max_in_query_quantile_offset": sparse(all_click_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_cat3_max_in_query_quantile_offset": sparse(all_add_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_cat3_max_in_query_quantile_offset": sparse(all_order_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_cat3_max_in_query_quantile_offset": sparse(all_like_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_cat3_max_in_query_quantile_offset": sparse(all_collectb_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_cat3_max_in_query_quantile_offset": sparse(all_switch_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_cat3_max_in_query_quantile_offset": sparse(all_clickc_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_cat3_max_in_query_quantile_offset": sparse(all_clickqa_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_cat3_max_in_query_quantile_offset": sparse(all_clickcs_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_cat3_max_in_query_quantile_offset": sparse(all_clickl_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_cat3_max_in_query_quantile_offset": sparse(all_clickp_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_cat3_max_in_query_quantile_offset": sparse(all_clickn_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_cat3_max_in_query_quantile_offset": sparse(all_find_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_cat3_max_in_query_quantile_offset": sparse(all_adclick_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_cat3_max_in_query_quantile_offset": sparse(all_clickbrand_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_cat3_max_in_query_quantile_offset": sparse(all_out_same_cat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfcat3_max_in_query_quantile_offset": sparse(all_click_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfcat3_max_in_query_quantile_offset": sparse(all_add_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfcat3_max_in_query_quantile_offset": sparse(all_order_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfcat3_max_in_query_quantile_offset": sparse(all_like_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfcat3_max_in_query_quantile_offset": sparse(all_collectb_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfcat3_max_in_query_quantile_offset": sparse(all_switch_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfcat3_max_in_query_quantile_offset": sparse(all_clickc_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfcat3_max_in_query_quantile_offset": sparse(all_clickqa_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfcat3_max_in_query_quantile_offset": sparse(all_clickcs_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfcat3_max_in_query_quantile_offset": sparse(all_clickl_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfcat3_max_in_query_quantile_offset": sparse(all_clickp_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfcat3_max_in_query_quantile_offset": sparse(all_clickn_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfcat3_max_in_query_quantile_offset": sparse(all_find_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfcat3_max_in_query_quantile_offset": sparse(all_adclick_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfcat3_max_in_query_quantile_offset": sparse(all_clickbrand_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfcat3_max_in_query_quantile_offset": sparse(all_out_same_qfcat3_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfcat2_max_in_query_quantile_offset": sparse(all_click_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfcat2_max_in_query_quantile_offset": sparse(all_add_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfcat2_max_in_query_quantile_offset": sparse(all_order_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfcat2_max_in_query_quantile_offset": sparse(all_like_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfcat2_max_in_query_quantile_offset": sparse(all_collectb_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfcat2_max_in_query_quantile_offset": sparse(all_switch_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfcat2_max_in_query_quantile_offset": sparse(all_clickc_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfcat2_max_in_query_quantile_offset": sparse(all_clickqa_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfcat2_max_in_query_quantile_offset": sparse(all_clickcs_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfcat2_max_in_query_quantile_offset": sparse(all_clickl_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfcat2_max_in_query_quantile_offset": sparse(all_clickp_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfcat2_max_in_query_quantile_offset": sparse(all_clickn_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfcat2_max_in_query_quantile_offset": sparse(all_find_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfcat2_max_in_query_quantile_offset": sparse(all_adclick_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfcat2_max_in_query_quantile_offset": sparse(all_clickbrand_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfcat2_max_in_query_quantile_offset": sparse(all_out_same_qfcat2_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfbrand_max_in_query_quantile_offset": sparse(all_click_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfbrand_max_in_query_quantile_offset": sparse(all_add_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfbrand_max_in_query_quantile_offset": sparse(all_order_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfbrand_max_in_query_quantile_offset": sparse(all_like_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfbrand_max_in_query_quantile_offset": sparse(all_collectb_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfbrand_max_in_query_quantile_offset": sparse(all_switch_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfbrand_max_in_query_quantile_offset": sparse(all_clickc_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfbrand_max_in_query_quantile_offset": sparse(all_clickqa_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfbrand_max_in_query_quantile_offset": sparse(all_clickcs_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfbrand_max_in_query_quantile_offset": sparse(all_clickl_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfbrand_max_in_query_quantile_offset": sparse(all_clickp_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfbrand_max_in_query_quantile_offset": sparse(all_clickn_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfbrand_max_in_query_quantile_offset": sparse(all_find_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfbrand_max_in_query_quantile_offset": sparse(all_adclick_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfbrand_max_in_query_quantile_offset": sparse(all_clickbrand_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfbrand_max_in_query_quantile_offset": sparse(all_out_same_qfbrand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_brand_max_in_query_quantile_offset": sparse(all_click_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_brand_max_in_query_quantile_offset": sparse(all_add_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_brand_max_in_query_quantile_offset": sparse(all_order_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_brand_max_in_query_quantile_offset": sparse(all_like_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_brand_max_in_query_quantile_offset": sparse(all_collectb_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_brand_max_in_query_quantile_offset": sparse(all_switch_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_brand_max_in_query_quantile_offset": sparse(all_clickc_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_brand_max_in_query_quantile_offset": sparse(all_clickqa_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_brand_max_in_query_quantile_offset": sparse(all_clickcs_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_brand_max_in_query_quantile_offset": sparse(all_clickl_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_brand_max_in_query_quantile_offset": sparse(all_clickp_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_brand_max_in_query_quantile_offset": sparse(all_clickn_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_brand_max_in_query_quantile_offset": sparse(all_find_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_brand_max_in_query_quantile_offset": sparse(all_adclick_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_brand_max_in_query_quantile_offset": sparse(all_clickbrand_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_brand_max_in_query_quantile_offset": sparse(all_out_same_brand_max_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_cat2_min_in_query_quantile_offset": sparse(all_click_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_cat2_min_in_query_quantile_offset": sparse(all_add_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_cat2_min_in_query_quantile_offset": sparse(all_order_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_cat2_min_in_query_quantile_offset": sparse(all_like_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_cat2_min_in_query_quantile_offset": sparse(all_collectb_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_cat2_min_in_query_quantile_offset": sparse(all_switch_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_cat2_min_in_query_quantile_offset": sparse(all_clickc_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_cat2_min_in_query_quantile_offset": sparse(all_clickqa_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_cat2_min_in_query_quantile_offset": sparse(all_clickcs_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_cat2_min_in_query_quantile_offset": sparse(all_clickl_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_cat2_min_in_query_quantile_offset": sparse(all_clickp_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_cat2_min_in_query_quantile_offset": sparse(all_clickn_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_cat2_min_in_query_quantile_offset": sparse(all_find_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_cat2_min_in_query_quantile_offset": sparse(all_adclick_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_cat2_min_in_query_quantile_offset": sparse(all_clickbrand_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_cat2_min_in_query_quantile_offset": sparse(all_out_same_cat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_cat3_min_in_query_quantile_offset": sparse(all_click_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_cat3_min_in_query_quantile_offset": sparse(all_add_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_cat3_min_in_query_quantile_offset": sparse(all_order_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_cat3_min_in_query_quantile_offset": sparse(all_like_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_cat3_min_in_query_quantile_offset": sparse(all_collectb_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_cat3_min_in_query_quantile_offset": sparse(all_switch_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_cat3_min_in_query_quantile_offset": sparse(all_clickc_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_cat3_min_in_query_quantile_offset": sparse(all_clickqa_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_cat3_min_in_query_quantile_offset": sparse(all_clickcs_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_cat3_min_in_query_quantile_offset": sparse(all_clickl_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_cat3_min_in_query_quantile_offset": sparse(all_clickp_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_cat3_min_in_query_quantile_offset": sparse(all_clickn_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_cat3_min_in_query_quantile_offset": sparse(all_find_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_cat3_min_in_query_quantile_offset": sparse(all_adclick_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_cat3_min_in_query_quantile_offset": sparse(all_clickbrand_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_cat3_min_in_query_quantile_offset": sparse(all_out_same_cat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfcat3_min_in_query_quantile_offset": sparse(all_click_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfcat3_min_in_query_quantile_offset": sparse(all_add_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfcat3_min_in_query_quantile_offset": sparse(all_order_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfcat3_min_in_query_quantile_offset": sparse(all_like_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfcat3_min_in_query_quantile_offset": sparse(all_collectb_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfcat3_min_in_query_quantile_offset": sparse(all_switch_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfcat3_min_in_query_quantile_offset": sparse(all_clickc_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfcat3_min_in_query_quantile_offset": sparse(all_clickqa_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfcat3_min_in_query_quantile_offset": sparse(all_clickcs_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfcat3_min_in_query_quantile_offset": sparse(all_clickl_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfcat3_min_in_query_quantile_offset": sparse(all_clickp_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfcat3_min_in_query_quantile_offset": sparse(all_clickn_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfcat3_min_in_query_quantile_offset": sparse(all_find_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfcat3_min_in_query_quantile_offset": sparse(all_adclick_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfcat3_min_in_query_quantile_offset": sparse(all_clickbrand_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfcat3_min_in_query_quantile_offset": sparse(all_out_same_qfcat3_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfcat2_min_in_query_quantile_offset": sparse(all_click_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfcat2_min_in_query_quantile_offset": sparse(all_add_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfcat2_min_in_query_quantile_offset": sparse(all_order_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfcat2_min_in_query_quantile_offset": sparse(all_like_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfcat2_min_in_query_quantile_offset": sparse(all_collectb_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfcat2_min_in_query_quantile_offset": sparse(all_switch_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfcat2_min_in_query_quantile_offset": sparse(all_clickc_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfcat2_min_in_query_quantile_offset": sparse(all_clickqa_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfcat2_min_in_query_quantile_offset": sparse(all_clickcs_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfcat2_min_in_query_quantile_offset": sparse(all_clickl_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfcat2_min_in_query_quantile_offset": sparse(all_clickp_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfcat2_min_in_query_quantile_offset": sparse(all_clickn_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfcat2_min_in_query_quantile_offset": sparse(all_find_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfcat2_min_in_query_quantile_offset": sparse(all_adclick_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfcat2_min_in_query_quantile_offset": sparse(all_clickbrand_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfcat2_min_in_query_quantile_offset": sparse(all_out_same_qfcat2_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfbrand_min_in_query_quantile_offset": sparse(all_click_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfbrand_min_in_query_quantile_offset": sparse(all_add_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfbrand_min_in_query_quantile_offset": sparse(all_order_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfbrand_min_in_query_quantile_offset": sparse(all_like_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfbrand_min_in_query_quantile_offset": sparse(all_collectb_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfbrand_min_in_query_quantile_offset": sparse(all_switch_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfbrand_min_in_query_quantile_offset": sparse(all_clickc_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfbrand_min_in_query_quantile_offset": sparse(all_clickqa_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfbrand_min_in_query_quantile_offset": sparse(all_clickcs_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfbrand_min_in_query_quantile_offset": sparse(all_clickl_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfbrand_min_in_query_quantile_offset": sparse(all_clickp_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfbrand_min_in_query_quantile_offset": sparse(all_clickn_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfbrand_min_in_query_quantile_offset": sparse(all_find_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfbrand_min_in_query_quantile_offset": sparse(all_adclick_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfbrand_min_in_query_quantile_offset": sparse(all_clickbrand_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfbrand_min_in_query_quantile_offset": sparse(all_out_same_qfbrand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_brand_min_in_query_quantile_offset": sparse(all_click_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_brand_min_in_query_quantile_offset": sparse(all_add_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_brand_min_in_query_quantile_offset": sparse(all_order_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_brand_min_in_query_quantile_offset": sparse(all_like_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_brand_min_in_query_quantile_offset": sparse(all_collectb_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_brand_min_in_query_quantile_offset": sparse(all_switch_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_brand_min_in_query_quantile_offset": sparse(all_clickc_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_brand_min_in_query_quantile_offset": sparse(all_clickqa_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_brand_min_in_query_quantile_offset": sparse(all_clickcs_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_brand_min_in_query_quantile_offset": sparse(all_clickl_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_brand_min_in_query_quantile_offset": sparse(all_clickp_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_brand_min_in_query_quantile_offset": sparse(all_clickn_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_brand_min_in_query_quantile_offset": sparse(all_find_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_brand_min_in_query_quantile_offset": sparse(all_adclick_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_brand_min_in_query_quantile_offset": sparse(all_clickbrand_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_brand_min_in_query_quantile_offset": sparse(all_out_same_brand_min_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_cat2_avg_in_query_quantile_offset": sparse(all_click_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_cat2_avg_in_query_quantile_offset": sparse(all_add_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_cat2_avg_in_query_quantile_offset": sparse(all_order_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_cat2_avg_in_query_quantile_offset": sparse(all_like_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_cat2_avg_in_query_quantile_offset": sparse(all_collectb_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_cat2_avg_in_query_quantile_offset": sparse(all_switch_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_cat2_avg_in_query_quantile_offset": sparse(all_clickc_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_cat2_avg_in_query_quantile_offset": sparse(all_clickqa_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_cat2_avg_in_query_quantile_offset": sparse(all_clickcs_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_cat2_avg_in_query_quantile_offset": sparse(all_clickl_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_cat2_avg_in_query_quantile_offset": sparse(all_clickp_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_cat2_avg_in_query_quantile_offset": sparse(all_clickn_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_cat2_avg_in_query_quantile_offset": sparse(all_find_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_cat2_avg_in_query_quantile_offset": sparse(all_adclick_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_cat2_avg_in_query_quantile_offset": sparse(all_clickbrand_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_cat2_avg_in_query_quantile_offset": sparse(all_out_same_cat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_cat3_avg_in_query_quantile_offset": sparse(all_click_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_cat3_avg_in_query_quantile_offset": sparse(all_add_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_cat3_avg_in_query_quantile_offset": sparse(all_order_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_cat3_avg_in_query_quantile_offset": sparse(all_like_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_cat3_avg_in_query_quantile_offset": sparse(all_collectb_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_cat3_avg_in_query_quantile_offset": sparse(all_switch_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_cat3_avg_in_query_quantile_offset": sparse(all_clickc_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_cat3_avg_in_query_quantile_offset": sparse(all_clickqa_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_cat3_avg_in_query_quantile_offset": sparse(all_clickcs_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_cat3_avg_in_query_quantile_offset": sparse(all_clickl_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_cat3_avg_in_query_quantile_offset": sparse(all_clickp_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_cat3_avg_in_query_quantile_offset": sparse(all_clickn_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_cat3_avg_in_query_quantile_offset": sparse(all_find_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_cat3_avg_in_query_quantile_offset": sparse(all_adclick_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_cat3_avg_in_query_quantile_offset": sparse(all_clickbrand_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_cat3_avg_in_query_quantile_offset": sparse(all_out_same_cat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfcat3_avg_in_query_quantile_offset": sparse(all_click_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfcat3_avg_in_query_quantile_offset": sparse(all_add_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfcat3_avg_in_query_quantile_offset": sparse(all_order_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfcat3_avg_in_query_quantile_offset": sparse(all_like_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfcat3_avg_in_query_quantile_offset": sparse(all_collectb_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfcat3_avg_in_query_quantile_offset": sparse(all_switch_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfcat3_avg_in_query_quantile_offset": sparse(all_clickc_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfcat3_avg_in_query_quantile_offset": sparse(all_clickqa_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfcat3_avg_in_query_quantile_offset": sparse(all_clickcs_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfcat3_avg_in_query_quantile_offset": sparse(all_clickl_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfcat3_avg_in_query_quantile_offset": sparse(all_clickp_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfcat3_avg_in_query_quantile_offset": sparse(all_clickn_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfcat3_avg_in_query_quantile_offset": sparse(all_find_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfcat3_avg_in_query_quantile_offset": sparse(all_adclick_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfcat3_avg_in_query_quantile_offset": sparse(all_clickbrand_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfcat3_avg_in_query_quantile_offset": sparse(all_out_same_qfcat3_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfcat2_avg_in_query_quantile_offset": sparse(all_click_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfcat2_avg_in_query_quantile_offset": sparse(all_add_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfcat2_avg_in_query_quantile_offset": sparse(all_order_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfcat2_avg_in_query_quantile_offset": sparse(all_like_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfcat2_avg_in_query_quantile_offset": sparse(all_collectb_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfcat2_avg_in_query_quantile_offset": sparse(all_switch_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfcat2_avg_in_query_quantile_offset": sparse(all_clickc_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfcat2_avg_in_query_quantile_offset": sparse(all_clickqa_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfcat2_avg_in_query_quantile_offset": sparse(all_clickcs_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfcat2_avg_in_query_quantile_offset": sparse(all_clickl_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfcat2_avg_in_query_quantile_offset": sparse(all_clickp_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfcat2_avg_in_query_quantile_offset": sparse(all_clickn_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfcat2_avg_in_query_quantile_offset": sparse(all_find_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfcat2_avg_in_query_quantile_offset": sparse(all_adclick_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfcat2_avg_in_query_quantile_offset": sparse(all_clickbrand_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfcat2_avg_in_query_quantile_offset": sparse(all_out_same_qfcat2_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_qfbrand_avg_in_query_quantile_offset": sparse(all_click_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_qfbrand_avg_in_query_quantile_offset": sparse(all_add_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_qfbrand_avg_in_query_quantile_offset": sparse(all_order_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_qfbrand_avg_in_query_quantile_offset": sparse(all_like_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_qfbrand_avg_in_query_quantile_offset": sparse(all_collectb_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_qfbrand_avg_in_query_quantile_offset": sparse(all_switch_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_qfbrand_avg_in_query_quantile_offset": sparse(all_clickc_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_qfbrand_avg_in_query_quantile_offset": sparse(all_clickqa_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_qfbrand_avg_in_query_quantile_offset": sparse(all_clickcs_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_qfbrand_avg_in_query_quantile_offset": sparse(all_clickl_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_qfbrand_avg_in_query_quantile_offset": sparse(all_clickp_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_qfbrand_avg_in_query_quantile_offset": sparse(all_clickn_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_qfbrand_avg_in_query_quantile_offset": sparse(all_find_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_qfbrand_avg_in_query_quantile_offset": sparse(all_adclick_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_qfbrand_avg_in_query_quantile_offset": sparse(all_clickbrand_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_qfbrand_avg_in_query_quantile_offset": sparse(all_out_same_qfbrand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_click_same_brand_avg_in_query_quantile_offset": sparse(all_click_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_add_same_brand_avg_in_query_quantile_offset": sparse(all_add_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_order_same_brand_avg_in_query_quantile_offset": sparse(all_order_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_like_same_brand_avg_in_query_quantile_offset": sparse(all_like_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_collectb_same_brand_avg_in_query_quantile_offset": sparse(all_collectb_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_switch_same_brand_avg_in_query_quantile_offset": sparse(all_switch_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickc_same_brand_avg_in_query_quantile_offset": sparse(all_clickc_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickqa_same_brand_avg_in_query_quantile_offset": sparse(all_clickqa_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickcs_same_brand_avg_in_query_quantile_offset": sparse(all_clickcs_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickl_same_brand_avg_in_query_quantile_offset": sparse(all_clickl_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickp_same_brand_avg_in_query_quantile_offset": sparse(all_clickp_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickn_same_brand_avg_in_query_quantile_offset": sparse(all_clickn_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_find_same_brand_avg_in_query_quantile_offset": sparse(all_find_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_adclick_same_brand_avg_in_query_quantile_offset": sparse(all_adclick_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_clickbrand_same_brand_avg_in_query_quantile_offset": sparse(all_clickbrand_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_all_out_same_brand_avg_in_query_quantile_offset": sparse(all_out_same_brand_avg_in_query_quantile_offset, col_id=701),
+        "up0617_sparse_seq_all_click_same_cat2_cnt_offset":
+            sparse_seq(all_click_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_add_same_cat2_cnt_offset":
+            sparse_seq(all_add_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_order_same_cat2_cnt_offset":
+            sparse_seq(all_order_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_like_same_cat2_cnt_offset":
+            sparse_seq(all_like_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_collectb_same_cat2_cnt_offset":
+            sparse_seq(all_collectb_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_switch_same_cat2_cnt_offset":
+            sparse_seq(all_switch_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickc_same_cat2_cnt_offset":
+            sparse_seq(all_clickc_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickqa_same_cat2_cnt_offset":
+            sparse_seq(all_clickqa_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickcs_same_cat2_cnt_offset":
+            sparse_seq(all_clickcs_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickl_same_cat2_cnt_offset":
+            sparse_seq(all_clickl_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickp_same_cat2_cnt_offset":
+            sparse_seq(all_clickp_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickn_same_cat2_cnt_offset":
+            sparse_seq(all_clickn_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_find_same_cat2_cnt_offset":
+            sparse_seq(all_find_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_adclick_same_cat2_cnt_offset":
+            sparse_seq(all_adclick_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickbrand_same_cat2_cnt_offset":
+            sparse_seq(all_clickbrand_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_out_same_cat2_cnt_offset":
+            sparse_seq(all_out_same_cat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_click_same_cat3_cnt_offset":
+            sparse_seq(all_click_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_add_same_cat3_cnt_offset":
+            sparse_seq(all_add_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_order_same_cat3_cnt_offset":
+            sparse_seq(all_order_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_like_same_cat3_cnt_offset":
+            sparse_seq(all_like_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_collectb_same_cat3_cnt_offset":
+            sparse_seq(all_collectb_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_switch_same_cat3_cnt_offset":
+            sparse_seq(all_switch_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickc_same_cat3_cnt_offset":
+            sparse_seq(all_clickc_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickqa_same_cat3_cnt_offset":
+            sparse_seq(all_clickqa_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickcs_same_cat3_cnt_offset":
+            sparse_seq(all_clickcs_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickl_same_cat3_cnt_offset":
+            sparse_seq(all_clickl_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickp_same_cat3_cnt_offset":
+            sparse_seq(all_clickp_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickn_same_cat3_cnt_offset":
+            sparse_seq(all_clickn_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_find_same_cat3_cnt_offset":
+            sparse_seq(all_find_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_adclick_same_cat3_cnt_offset":
+            sparse_seq(all_adclick_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickbrand_same_cat3_cnt_offset":
+            sparse_seq(all_clickbrand_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_out_same_cat3_cnt_offset":
+            sparse_seq(all_out_same_cat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_click_same_qfcat3_cnt_offset":
+            sparse_seq(all_click_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_add_same_qfcat3_cnt_offset":
+            sparse_seq(all_add_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_order_same_qfcat3_cnt_offset":
+            sparse_seq(all_order_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_like_same_qfcat3_cnt_offset":
+            sparse_seq(all_like_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_collectb_same_qfcat3_cnt_offset":
+            sparse_seq(all_collectb_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_switch_same_qfcat3_cnt_offset":
+            sparse_seq(all_switch_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickc_same_qfcat3_cnt_offset":
+            sparse_seq(all_clickc_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickqa_same_qfcat3_cnt_offset":
+            sparse_seq(all_clickqa_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickcs_same_qfcat3_cnt_offset":
+            sparse_seq(all_clickcs_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickl_same_qfcat3_cnt_offset":
+            sparse_seq(all_clickl_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickp_same_qfcat3_cnt_offset":
+            sparse_seq(all_clickp_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickn_same_qfcat3_cnt_offset":
+            sparse_seq(all_clickn_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_find_same_qfcat3_cnt_offset":
+            sparse_seq(all_find_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_adclick_same_qfcat3_cnt_offset":
+            sparse_seq(all_adclick_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickbrand_same_qfcat3_cnt_offset":
+            sparse_seq(all_clickbrand_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_out_same_qfcat3_cnt_offset":
+            sparse_seq(all_out_same_qfcat3_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_click_same_qfcat2_cnt_offset":
+            sparse_seq(all_click_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_add_same_qfcat2_cnt_offset":
+            sparse_seq(all_add_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_order_same_qfcat2_cnt_offset":
+            sparse_seq(all_order_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_like_same_qfcat2_cnt_offset":
+            sparse_seq(all_like_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_collectb_same_qfcat2_cnt_offset":
+            sparse_seq(all_collectb_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_switch_same_qfcat2_cnt_offset":
+            sparse_seq(all_switch_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickc_same_qfcat2_cnt_offset":
+            sparse_seq(all_clickc_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickqa_same_qfcat2_cnt_offset":
+            sparse_seq(all_clickqa_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickcs_same_qfcat2_cnt_offset":
+            sparse_seq(all_clickcs_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickl_same_qfcat2_cnt_offset":
+            sparse_seq(all_clickl_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickp_same_qfcat2_cnt_offset":
+            sparse_seq(all_clickp_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickn_same_qfcat2_cnt_offset":
+            sparse_seq(all_clickn_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_find_same_qfcat2_cnt_offset":
+            sparse_seq(all_find_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_adclick_same_qfcat2_cnt_offset":
+            sparse_seq(all_adclick_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickbrand_same_qfcat2_cnt_offset":
+            sparse_seq(all_clickbrand_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_out_same_qfcat2_cnt_offset":
+            sparse_seq(all_out_same_qfcat2_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_click_same_qfbrand_cnt_offset":
+            sparse_seq(all_click_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_add_same_qfbrand_cnt_offset":
+            sparse_seq(all_add_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_order_same_qfbrand_cnt_offset":
+            sparse_seq(all_order_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_like_same_qfbrand_cnt_offset":
+            sparse_seq(all_like_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_collectb_same_qfbrand_cnt_offset":
+            sparse_seq(all_collectb_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_switch_same_qfbrand_cnt_offset":
+            sparse_seq(all_switch_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickc_same_qfbrand_cnt_offset":
+            sparse_seq(all_clickc_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickqa_same_qfbrand_cnt_offset":
+            sparse_seq(all_clickqa_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickcs_same_qfbrand_cnt_offset":
+            sparse_seq(all_clickcs_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickl_same_qfbrand_cnt_offset":
+            sparse_seq(all_clickl_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickp_same_qfbrand_cnt_offset":
+            sparse_seq(all_clickp_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickn_same_qfbrand_cnt_offset":
+            sparse_seq(all_clickn_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_find_same_qfbrand_cnt_offset":
+            sparse_seq(all_find_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_adclick_same_qfbrand_cnt_offset":
+            sparse_seq(all_adclick_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickbrand_same_qfbrand_cnt_offset":
+            sparse_seq(all_clickbrand_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_out_same_qfbrand_cnt_offset":
+            sparse_seq(all_out_same_qfbrand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_click_same_brand_cnt_offset":
+            sparse_seq(all_click_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_add_same_brand_cnt_offset":
+            sparse_seq(all_add_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_order_same_brand_cnt_offset":
+            sparse_seq(all_order_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_like_same_brand_cnt_offset":
+            sparse_seq(all_like_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_collectb_same_brand_cnt_offset":
+            sparse_seq(all_collectb_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_switch_same_brand_cnt_offset":
+            sparse_seq(all_switch_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickc_same_brand_cnt_offset":
+            sparse_seq(all_clickc_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickqa_same_brand_cnt_offset":
+            sparse_seq(all_clickqa_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickcs_same_brand_cnt_offset":
+            sparse_seq(all_clickcs_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickl_same_brand_cnt_offset":
+            sparse_seq(all_clickl_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickp_same_brand_cnt_offset":
+            sparse_seq(all_clickp_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickn_same_brand_cnt_offset":
+            sparse_seq(all_clickn_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_find_same_brand_cnt_offset":
+            sparse_seq(all_find_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_adclick_same_brand_cnt_offset":
+            sparse_seq(all_adclick_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_clickbrand_same_brand_cnt_offset":
+            sparse_seq(all_clickbrand_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
+        "up0617_sparse_seq_all_out_same_brand_cnt_offset":
+            sparse_seq(all_out_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
+                       field_func=lambda x: segment(x, price_level_cnt_bucket)),
     }
     fe.save_by_dict(user_price_fe)
