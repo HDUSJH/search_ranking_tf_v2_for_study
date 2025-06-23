@@ -14,7 +14,8 @@ from custom_ops.price_utils import *
 # ItemInfoTest相比item_info字段更丰富
 from schema.item_info import ItemInfo
 from schema.ItemEntitySearch import ItemSchema
-from fepie.frontend.ast.repeated import MessageList, TupleList
+# from fepie.frontend.ast.repeated import MessageList, TupleList
+from fepie.frontend.ast.repeated import MessageList
 from schema.QueryAvgPrice import QueryAvgPriceSchema
 
 
@@ -83,7 +84,7 @@ def combine_rt_and_long_seq(
     """
     merged_seq, last_ts, count = loop(
         user_rt_seq,
-        lambda i: logical_all(i < user_rt_seq.size(), count < seq_len, user_rt_seq[i].timestamp * 1000 > timestamp_48h_ago),
+        lambda i: logical_all(i < user_rt_seq.size(), count < seq_len, user_rt_seq[i].timestamp * 1000 > timestamp_48h_ago, user_rt_seq[i].price>0),
         lambda i: (
             merged_seq.append(TupleType.make_tuple(user_rt_seq[i].goods_id,user_rt_seq[i].spu_id,user_rt_seq[i].ct3_id,
                                                    user_rt_seq[i].ct2_id,user_rt_seq[i].brand_id,user_rt_seq[i].timestamp * 1000,# 与曝光序列时间戳单位对齐
@@ -104,7 +105,7 @@ def combine_rt_and_long_seq(
 
     merged_seq, count = loop(
         user_seq,
-        lambda i: logical_all(i < user_seq.size(), count < seq_len, user_seq[i].timestamp * 1000 > timestamp_730d_ago),
+        lambda i: logical_all(i < user_seq.size(), count < seq_len, user_seq[i].timestamp * 1000 > timestamp_730d_ago,user_rt_seq[i].price>0),
         lambda i: cond(
             user_seq[i].timestamp * 1000 < last_ts,
             cond_true=lambda: (
@@ -162,9 +163,9 @@ def get_max_min_avg_in_bucket(seq_1:Union[List, PBRepeatedPrimitiveField, PBRepe
     price_max = max_value(seq_1, F32.variable(0.0))/query_quantile_50
     price_min = min_value(seq_1, F32.variable(0.0))/query_quantile_50
     price_mean = mean(seq_1)/query_quantile_50
-    a1 = sparse(price_max,700)
-    a2 = sparse(price_min,700)
-    a3 = sparse(price_mean,700)
+    a1 = sparse(price_max,706)
+    a2 = sparse(price_min,706)
+    a3 = sparse(price_mean,706)
 
     return a1,a2,a3
 
@@ -184,31 +185,31 @@ def norm_ratio(
 
 def get_price_query_quantile_50_bucket(query_avg_price,click_price_list,add_price_list,order_price_list,like_price_list,switch_price_list,clicka_price_list,clickl_price_list,clickc_price_list,clicks_price_list,find_price_list):
 
-    a1 = sparse_seq(norm_ratio(click_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a2 = sparse_seq(norm_ratio(add_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a3 = sparse_seq(norm_ratio(order_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a4 = sparse_seq(norm_ratio(like_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a5 = sparse_seq(norm_ratio(switch_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a6 = sparse_seq(norm_ratio(clicka_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a7 = sparse_seq(norm_ratio(clickl_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a8 = sparse_seq(norm_ratio(clickc_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a9 = sparse_seq(norm_ratio(clicks_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
-    a10 = sparse_seq(norm_ratio(find_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a1 = sparse_seq(norm_ratio(click_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a2 = sparse_seq(norm_ratio(add_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a3 = sparse_seq(norm_ratio(order_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a4 = sparse_seq(norm_ratio(like_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a5 = sparse_seq(norm_ratio(switch_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a6 = sparse_seq(norm_ratio(clicka_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a7 = sparse_seq(norm_ratio(clickl_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a8 = sparse_seq(norm_ratio(clickc_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a9 = sparse_seq(norm_ratio(clicks_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a10 = sparse_seq(norm_ratio(find_price_list,F32List,query_avg_price.query_quantile_50),706,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
 
     return a1,a2,a3,a4,a5,a6,a7,a8,a9,a10
 def get_price_query_quantile_bucket(query_avg_price,click_price_list,add_price_list,order_price_list,like_price_list,switch_price_list,clicka_price_list,clickl_price_list,clickc_price_list,clicks_price_list,find_price_list):
     query_quantile_bucket = [query_avg_price.query_quantile_10,query_avg_price.query_quantile_25,query_avg_price.query_quantile_50,query_avg_price.query_quantile_75,query_avg_price.query_quantile_90]
 
-    a1 = sparse_seq(get_price_level_list(query_quantile_bucket, click_price_list), 703, fixed_length=200)
-    a2 = sparse_seq(get_price_level_list(query_quantile_bucket, add_price_list), 703, fixed_length=200)
-    a3 = sparse_seq(get_price_level_list(query_quantile_bucket, order_price_list), 703, fixed_length=200)
-    a4 = sparse_seq(get_price_level_list(query_quantile_bucket, like_price_list,), 703, fixed_length=200)
-    a5 = sparse_seq(get_price_level_list(query_quantile_bucket, switch_price_list,), 703, fixed_length=200)
-    a6 = sparse_seq(get_price_level_list(query_quantile_bucket, clicka_price_list,), 703, fixed_length=200)
-    a7 = sparse_seq(get_price_level_list(query_quantile_bucket, clickl_price_list,), 703, fixed_length=200)
-    a8 = sparse_seq(get_price_level_list(query_quantile_bucket, clickc_price_list,), 703, fixed_length=200)
-    a9 = sparse_seq(get_price_level_list(query_quantile_bucket, clicks_price_list,), 703, fixed_length=200)
-    a10 = sparse_seq(get_price_level_list(query_quantile_bucket, find_price_list,), 703, fixed_length=200)
+    a1 = sparse_seq(get_price_level_list(query_quantile_bucket, click_price_list), 707, fixed_length=200)
+    a2 = sparse_seq(get_price_level_list(query_quantile_bucket, add_price_list), 707, fixed_length=200)
+    a3 = sparse_seq(get_price_level_list(query_quantile_bucket, order_price_list), 707, fixed_length=200)
+    a4 = sparse_seq(get_price_level_list(query_quantile_bucket, like_price_list,), 707, fixed_length=200)
+    a5 = sparse_seq(get_price_level_list(query_quantile_bucket, switch_price_list,), 707, fixed_length=200)
+    a6 = sparse_seq(get_price_level_list(query_quantile_bucket, clicka_price_list,), 707, fixed_length=200)
+    a7 = sparse_seq(get_price_level_list(query_quantile_bucket, clickl_price_list,), 707, fixed_length=200)
+    a8 = sparse_seq(get_price_level_list(query_quantile_bucket, clickc_price_list,), 707, fixed_length=200)
+    a9 = sparse_seq(get_price_level_list(query_quantile_bucket, clicks_price_list,), 707, fixed_length=200)
+    a10 = sparse_seq(get_price_level_list(query_quantile_bucket, find_price_list,), 707, fixed_length=200)
     return a1, a2, a3, a4, a5, a6, a7, a8, a9, a10
 
 def get_hardsearch_seq_from_ct2(seq,target_info):
