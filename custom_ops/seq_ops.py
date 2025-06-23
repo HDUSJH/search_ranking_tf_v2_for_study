@@ -1,0 +1,364 @@
+import os
+import sys
+from typing import Any, Callable, Type, Union
+from fepie.frontend.ast.repeated import BoolList
+from fepie.frontend.api import *
+from fepie.frontend.ast.primitive import *
+from fepie.frontend.ast.repeated import *
+from fepie.frontend.ast.entity import *
+from enum import Enum
+# from fepie.frontend.ast.primitive import PrimitiveVar
+from fepie.frontend.ast.entity import PBMessage
+from enum import Enum
+from custom_ops.price_utils import *
+# ItemInfoTest相比item_info字段更丰富
+from schema.item_info import ItemInfo
+from schema.ItemEntitySearch import ItemSchema
+from fepie.frontend.ast.repeated import MessageList, TupleList
+from schema.QueryAvgPrice import QueryAvgPriceSchema
+
+
+sys.path.append(os.path.dirname(sys.path[0]))
+
+ts_gap_buckects = [0, 10, 20, 40, 80, 160, 320, 640,1280, 2560, 5120, 10240, 20480, 40960, 81920, 163840,
+                    245760, 368640, 552960,829440, 1244160, 1866240, 2799360, 4199040, 6298560,9447840, 14171760, 21257640]
+query_quantile_50_bucket = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8,
+                            1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0]
+
+
+
+class FiledIndex(Enum):
+    goods_id = 0
+    spu_id = 1
+    ct3_id = 2
+    ct2_id = 3
+    brand_id = 4
+    timestamp = 5
+    gender_label = 6
+    brand_sn = 7
+    stay_time = 8
+    price = 9
+    limited_price = 10
+    session_id = 11
+    pre_price = 12
+    real_hand_price = 13
+    auto_reserve_status = 14
+    fake_cart = 15
+    page_id = 16
+    module_id = 17
+    xxhash64_mid = 18
+    image_id = 19
+    cls = 20
+    model_pic = 21
+    cls_angle = 22
+    bg_color = 23
+    face_feature = 24
+    body_feature = 25
+    scene_feature = 26
+    color_feature = 27
+    ocrhottext_feature = 28
+    pagetype = 29
+
+def combine_rt_and_long_seq(
+        user_rt_seq: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
+        user_seq: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
+        ts_now: UI64,
+        seq_len: int):
+
+    TupleType = Tuple[UI64,UI64,UI32,UI32,UI32,UI64,String,UI32,UI32,F32,F32,String,F32,F32,UI32,UI32,UI32,UI32,UI64,
+    String,String,String,String,String,String,String,String,String,String,UI32]
+    merged_seq = TupleList[TupleType].variable()
+
+
+    timestamp_48h_ago = ts_now - 3600 * 48  * 1000
+    # timestamp_730d_ago = ts_now - 86400 * 730 * 1000
+    timestamp_730d_ago = ts_now - 86400 * 365 * 1000
+    count = UI32.variable(0)
+    last_ts = UI64.variable(17110881040 * 1000)
+
+
+    """
+    1. 先取 user_rt_seq 中 48h 内的，最多 seq_len 个
+    2. 再取 user_seq 中 730d 内的，最多 seq_len 个
+    """
+    merged_seq, last_ts, count = loop(
+        user_rt_seq,
+        lambda i: logical_all(i < user_rt_seq.size(), count < seq_len, user_rt_seq[i].timestamp * 1000 > timestamp_48h_ago),
+        lambda i: (
+            merged_seq.append(TupleType.make_tuple(user_rt_seq[i].goods_id,user_rt_seq[i].spu_id,user_rt_seq[i].ct3_id,
+                                                   user_rt_seq[i].ct2_id,user_rt_seq[i].brand_id,user_rt_seq[i].timestamp * 1000,# 与曝光序列时间戳单位对齐
+                                                   user_rt_seq[i].gender_label,user_rt_seq[i].brand_sn,user_rt_seq[i].stay_time,
+                                                   user_rt_seq[i].price,user_rt_seq[i].limited_price,user_rt_seq[i].session_id,
+                                                   user_rt_seq[i].pre_price,user_rt_seq[i].real_hand_price,user_rt_seq[i].auto_reserve_status,
+                                                   user_rt_seq[i].fake_cart,user_rt_seq[i].page_id,user_rt_seq[i].module_id,
+                                                   user_rt_seq[i].xxhash64_mid,user_rt_seq[i].image_id,user_rt_seq[i].cls,
+                                                   user_rt_seq[i].model_pic,user_rt_seq[i].cls_angle,user_rt_seq[i].bg_color,
+                                                   user_rt_seq[i].face_feature,user_rt_seq[i].body_feature,user_rt_seq[i].scene_feature,
+                                                   user_rt_seq[i].color_feature,user_rt_seq[i].ocrhottext_feature,
+                                                   user_rt_seq[i].pagetype
+                                                    )),
+            last_ts.set(user_rt_seq[i].timestamp * 1000),
+            accumulate(count)
+        )
+    )
+
+    merged_seq, count = loop(
+        user_seq,
+        lambda i: logical_all(i < user_seq.size(), count < seq_len, user_seq[i].timestamp * 1000 > timestamp_730d_ago),
+        lambda i: cond(
+            user_seq[i].timestamp * 1000 < last_ts,
+            cond_true=lambda: (
+                merged_seq.append(
+                    TupleType.make_tuple(user_seq[i].goods_id, user_seq[i].spu_id, user_seq[i].ct3_id,
+                                         user_seq[i].ct2_id, user_seq[i].brand_id, user_seq[i].timestamp * 1000,
+                                         user_seq[i].gender_label, user_seq[i].brand_sn, user_seq[i].stay_time,
+                                         user_seq[i].price, user_seq[i].limited_price, user_seq[i].session_id,
+                                         user_seq[i].pre_price, user_seq[i].real_hand_price,
+                                         user_seq[i].auto_reserve_status,
+                                         user_seq[i].fake_cart, user_seq[i].page_id, user_seq[i].module_id,
+                                         user_seq[i].xxhash64_mid, user_seq[i].image_id, user_seq[i].cls,
+                                         user_seq[i].model_pic, user_seq[i].cls_angle, user_seq[i].bg_color,
+                                         user_seq[i].face_feature, user_seq[i].body_feature,
+                                         user_seq[i].scene_feature,
+                                         user_seq[i].color_feature, user_seq[i].ocrhottext_feature,
+                                         user_seq[i].pagetype
+                                         )),
+                accumulate(count)
+            ),
+        )
+    )
+
+    return merged_seq
+
+
+def get_seq_side_info(user_seq: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField], ts_now: UI64):
+    ct3_list = UI32List.variable()
+    ct2_list = UI32List.variable()
+    brand_list = UI32List.variable()
+    ts_gap_list = UI64List.variable()
+    od_list = UI32List.variable()
+    price_list = F32List.variable()
+    pagetype_list = UI32List.variable()
+    count = UI32.variable(0)
+    last_ts = UI64.variable(0)
+    (ct2_list, ct3_list, brand_list,ts_gap_list, od_list, pagetype_list,price_list) = loop(
+        user_seq,
+        lambda i: logical_all(i < user_seq.size()),
+        lambda i: (
+            ct3_list.append(user_seq[i][FiledIndex.ct3_id.value]),
+            ct2_list.append(user_seq[i][FiledIndex.ct2_id.value]),
+            brand_list.append(user_seq[i][FiledIndex.brand_id.value]),
+            ts_gap_list.append(ts_now - user_seq[i][FiledIndex.timestamp.value]),
+            pagetype_list.append(user_seq[i][FiledIndex.pagetype.value]),
+            accumulate(count),
+            od_list.append(count),
+            last_ts.set(user_seq[i][FiledIndex.timestamp.value]),
+            price_list.append(user_seq[i][FiledIndex.real_hand_price.value])
+        )
+    )
+    return (ct2_list,ct3_list,brand_list, ts_gap_list, od_list, pagetype_list,price_list)
+
+def norm_ratio(
+    list: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
+    res_type: Type,
+    fenmu: int = 100
+)-> List:
+    res = res_type.variable()
+    res: res_type=loop(
+            list,
+            lambda i: i< list.size(),
+            lambda i: cond(list[i]>0,
+                    cond_true = lambda: res.append(list[i]/fenmu),
+                      ),)
+    return res
+
+def get_price_query_quantile_50_bucket(query_avg_price,click_price_list,add_price_list,order_price_list,like_price_list,switch_price_list,clicka_price_list,clickl_price_list,clickc_price_list,clicks_price_list,find_price_list):
+
+    a1 = sparse_seq(norm_ratio(click_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a2 = sparse_seq(norm_ratio(add_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a3 = sparse_seq(norm_ratio(order_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a4 = sparse_seq(norm_ratio(like_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a5 = sparse_seq(norm_ratio(switch_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a6 = sparse_seq(norm_ratio(clicka_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a7 = sparse_seq(norm_ratio(clickl_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a8 = sparse_seq(norm_ratio(clickc_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a9 = sparse_seq(norm_ratio(clicks_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+    a10 = sparse_seq(norm_ratio(find_price_list,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket))
+
+    return a1,a2,a3,a4,a5,a6,a7,a8,a9,a10
+def get_price_query_quantile_bucket(query_avg_price,click_price_list,add_price_list,order_price_list,like_price_list,switch_price_list,clicka_price_list,clickl_price_list,clickc_price_list,clicks_price_list,find_price_list):
+    query_quantile_bucket = [query_avg_price.query_quantile_10,query_avg_price.query_quantile_25,query_avg_price.query_quantile_50,query_avg_price.query_quantile_75,query_avg_price.query_quantile_90]
+
+    a1 = sparse_seq(get_price_level_list(query_quantile_bucket, click_price_list), 703, fixed_length=200)
+    a2 = sparse_seq(get_price_level_list(query_quantile_bucket, add_price_list), 703, fixed_length=200)
+    a3 = sparse_seq(get_price_level_list(query_quantile_bucket, order_price_list), 703, fixed_length=200)
+    a4 = sparse_seq(get_price_level_list(query_quantile_bucket, like_price_list,), 703, fixed_length=200)
+    a5 = sparse_seq(get_price_level_list(query_quantile_bucket, switch_price_list,), 703, fixed_length=200)
+    a6 = sparse_seq(get_price_level_list(query_quantile_bucket, clicka_price_list,), 703, fixed_length=200)
+    a7 = sparse_seq(get_price_level_list(query_quantile_bucket, clickl_price_list,), 703, fixed_length=200)
+    a8 = sparse_seq(get_price_level_list(query_quantile_bucket, clickc_price_list,), 703, fixed_length=200)
+    a9 = sparse_seq(get_price_level_list(query_quantile_bucket, clicks_price_list,), 703, fixed_length=200)
+    a10 = sparse_seq(get_price_level_list(query_quantile_bucket, find_price_list,), 703, fixed_length=200)
+    return a1, a2, a3, a4, a5, a6, a7, a8, a9, a10
+
+def get_hardsearch_seq_from_ct2(seq,target_info):
+    count = UI32.variable(0)
+    ct2_list = UI32List.variable()
+    ct3_list = UI32List.variable()
+    brand_list = UI32List.variable()
+    ts_list = UI64List.variable()
+    od_list = UI32List.variable()
+    page_type_list = UI32List.variable()
+    price_list = F32List.variable()
+    last_ts = UI64.variable(0)
+
+    (count,ct2_list,ct3_list,brand_list,ts_list,od_list,page_type_list,price_list,last_ts)= loop(
+        seq,
+        lambda i:i<seq.size(),
+        lambda i:(
+            cond(
+                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                cond_true=lambda :(
+                    accumulate(count),
+                    ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
+                    brand_list.append(seq[i][FiledIndex.brand_id.value]),
+                    ts_list.append(seq[i][FiledIndex.timestamp.value]),
+                    od_list.append(count),
+
+                    page_type_list.append(seq[i][FiledIndex.pagetype.value]),
+                    price_list.append(seq[i][FiledIndex.real_hand_price.value]),
+                    last_ts.set(seq[i][FiledIndex.timestamp.value])
+                )
+            )
+        )
+    )
+    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+
+def get_hardsearch_seq_from_qfbrand(seq,target_info):
+    count = UI32.variable(0)
+    ct2_list = UI32List.variable()
+    ct3_list = UI32List.variable()
+    brand_list = UI32List.variable()
+    ts_list = UI64List.variable()
+    od_list = UI32List.variable()
+    page_type_list = UI32List.variable()
+    price_list = F32List.variable()
+    last_ts = UI64.variable(0)
+
+    (count,ct2_list,ct3_list,brand_list,ts_list,od_list,page_type_list,price_list,last_ts)= loop(
+        seq,
+        lambda i:i<seq.size(),
+        lambda i:(
+            cond(
+                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                cond_true=lambda :(
+                    accumulate(count),
+                    ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
+                    brand_list.append(seq[i][FiledIndex.brand_id.value]),
+                    ts_list.append(seq[i][FiledIndex.timestamp.value]),
+                    od_list.append(count),
+
+                    page_type_list.append(seq[i][FiledIndex.pagetype.value]),
+                    price_list.append(seq[i][FiledIndex.real_hand_price.value]),
+                    last_ts.set(seq[i][FiledIndex.timestamp.value])
+                )
+            )
+        )
+    )
+    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+def get_hardsearch_seq_from_brandlist(seq,target_info):
+    count = UI32.variable(0)
+    ct2_list = UI32List.variable()
+    ct3_list = UI32List.variable()
+    brand_list = UI32List.variable()
+    ts_list = UI64List.variable()
+    od_list = UI32List.variable()
+    page_type_list = UI32List.variable()
+    price_list = F32List.variable()
+    last_ts = UI64.variable(0)
+
+    (count,ct2_list,ct3_list,brand_list,ts_list,od_list,page_type_list,price_list,last_ts)= loop(
+        seq,
+        lambda i:i<seq.size(),
+        lambda i:(
+            cond(
+                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                cond_true=lambda :(
+                    accumulate(count),
+                    ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
+                    brand_list.append(seq[i][FiledIndex.brand_id.value]),
+                    ts_list.append(seq[i][FiledIndex.timestamp.value]),
+                    od_list.append(count),
+
+                    page_type_list.append(seq[i][FiledIndex.pagetype.value]),
+                    price_list.append(seq[i][FiledIndex.real_hand_price.value]),
+                    last_ts.set(seq[i][FiledIndex.timestamp.value])
+                )
+            )
+        )
+    )
+    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+def get_hardsearch_seq_from_ct3list(seq,target_info):
+    count = UI32.variable(0)
+    ct2_list = UI32List.variable()
+    ct3_list = UI32List.variable()
+    brand_list = UI32List.variable()
+    ts_list = UI64List.variable()
+    od_list = UI32List.variable()
+    page_type_list = UI32List.variable()
+    price_list = F32List.variable()
+    last_ts = UI64.variable(0)
+
+    (count,ct2_list,ct3_list,brand_list,ts_list,od_list,page_type_list,price_list,last_ts)= loop(
+        seq,
+        lambda i:i<seq.size(),
+        lambda i:(
+            cond(
+                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                cond_true=lambda :(
+                    accumulate(count),
+                    ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
+                    brand_list.append(seq[i][FiledIndex.brand_id.value]),
+                    ts_list.append(seq[i][FiledIndex.timestamp.value]),
+                    od_list.append(count),
+
+                    page_type_list.append(seq[i][FiledIndex.pagetype.value]),
+                    price_list.append(seq[i][FiledIndex.real_hand_price.value]),
+                    last_ts.set(seq[i][FiledIndex.timestamp.value])
+                )
+            )
+        )
+    )
+    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+def get_hardsearch_seq_from_qfct3(seq,target_info):
+    count = UI32.variable(0)
+    ct2_list = UI32List.variable()
+    ct3_list = UI32List.variable()
+    brand_list = UI32List.variable()
+    ts_list = UI64List.variable()
+    od_list = UI32List.variable()
+    page_type_list = UI32List.variable()
+    price_list = F32List.variable()
+    last_ts = UI64.variable(0)
+
+    (count,ct2_list,ct3_list,brand_list,ts_list,od_list,page_type_list,price_list,last_ts)= loop(
+        seq,
+        lambda i:i<seq.size(),
+        lambda i:(
+            cond(
+                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                cond_true=lambda :(
+                    accumulate(count),
+                    ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
+                    brand_list.append(seq[i][FiledIndex.brand_id.value]),
+                    ts_list.append(seq[i][FiledIndex.timestamp.value]),
+                    od_list.append(count),
+
+                    page_type_list.append(seq[i][FiledIndex.pagetype.value]),
+                    price_list.append(seq[i][FiledIndex.real_hand_price.value]),
+                    last_ts.set(seq[i][FiledIndex.timestamp.value])
+                )
+            )
+        )
+    )
+    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
