@@ -153,10 +153,20 @@ def get_seq_side_info(user_seq: Union[List, PBRepeatedPrimitiveField, PBRepeated
             accumulate(count),
             od_list.append(count),
             last_ts.set(user_seq[i][FiledIndex.timestamp.value]),
-            price_list.append(user_seq[i][FiledIndex.real_hand_price.value])
+            price_list.append(user_seq[i][FiledIndex.price.value])
         )
     )
     return (ct2_list,ct3_list,brand_list, ts_gap_list, od_list, pagetype_list,price_list)
+
+def get_max_min_avg_in_bucket(seq_1:Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],query_quantile_50):
+    price_max = max_value(seq_1, F32.variable(0.0))/query_quantile_50
+    price_min = min_value(seq_1, F32.variable(0.0))/query_quantile_50
+    price_mean = mean(seq_1)/query_quantile_50
+    a1 = sparse(price_max,700)
+    a2 = sparse(price_min,700)
+    a3 = sparse(price_mean,700)
+
+    return a1,a2,a3
 
 def norm_ratio(
     list: Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],
@@ -217,14 +227,14 @@ def get_hardsearch_seq_from_ct2(seq,target_info):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
-                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                match_in(seq[i][FiledIndex.ct2_id.value],target_info)>0,
                 cond_true=lambda :(
                     accumulate(count),
+                    ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
                     ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
                     brand_list.append(seq[i][FiledIndex.brand_id.value]),
                     ts_list.append(seq[i][FiledIndex.timestamp.value]),
                     od_list.append(count),
-
                     page_type_list.append(seq[i][FiledIndex.pagetype.value]),
                     price_list.append(seq[i][FiledIndex.real_hand_price.value]),
                     last_ts.set(seq[i][FiledIndex.timestamp.value])
@@ -250,14 +260,14 @@ def get_hardsearch_seq_from_qfbrand(seq,target_info):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
-                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                match_in(seq[i][FiledIndex.brand_id.value],target_info)>0,
                 cond_true=lambda :(
                     accumulate(count),
+                    ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
                     ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
                     brand_list.append(seq[i][FiledIndex.brand_id.value]),
                     ts_list.append(seq[i][FiledIndex.timestamp.value]),
                     od_list.append(count),
-
                     page_type_list.append(seq[i][FiledIndex.pagetype.value]),
                     price_list.append(seq[i][FiledIndex.real_hand_price.value]),
                     last_ts.set(seq[i][FiledIndex.timestamp.value])
@@ -282,14 +292,14 @@ def get_hardsearch_seq_from_brandlist(seq,target_info):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
-                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                match_in(seq[i][FiledIndex.brand_id.value],target_info)>0,
                 cond_true=lambda :(
                     accumulate(count),
+                    ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
                     ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
                     brand_list.append(seq[i][FiledIndex.brand_id.value]),
                     ts_list.append(seq[i][FiledIndex.timestamp.value]),
                     od_list.append(count),
-
                     page_type_list.append(seq[i][FiledIndex.pagetype.value]),
                     price_list.append(seq[i][FiledIndex.real_hand_price.value]),
                     last_ts.set(seq[i][FiledIndex.timestamp.value])
@@ -317,11 +327,11 @@ def get_hardsearch_seq_from_ct3list(seq,target_info):
                 match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
                 cond_true=lambda :(
                     accumulate(count),
+                    ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
                     ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
                     brand_list.append(seq[i][FiledIndex.brand_id.value]),
                     ts_list.append(seq[i][FiledIndex.timestamp.value]),
                     od_list.append(count),
-
                     page_type_list.append(seq[i][FiledIndex.pagetype.value]),
                     price_list.append(seq[i][FiledIndex.real_hand_price.value]),
                     last_ts.set(seq[i][FiledIndex.timestamp.value])
@@ -346,14 +356,14 @@ def get_hardsearch_seq_from_qfct3(seq,target_info):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
-                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
+                match_in(seq[i][FiledIndex.brand_id.value],target_info)>0,
                 cond_true=lambda :(
                     accumulate(count),
+                    ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
                     ct3_list.append(seq[i][FiledIndex.ct3_id.value]),
                     brand_list.append(seq[i][FiledIndex.brand_id.value]),
                     ts_list.append(seq[i][FiledIndex.timestamp.value]),
                     od_list.append(count),
-
                     page_type_list.append(seq[i][FiledIndex.pagetype.value]),
                     price_list.append(seq[i][FiledIndex.real_hand_price.value]),
                     last_ts.set(seq[i][FiledIndex.timestamp.value])

@@ -94,16 +94,36 @@ def fetch_list_within_time(context_time: Union[PrimitiveVar, str, int, float],du
 def create_user_price0617(user: UserSchema,user_10061: UserSchema,user_rt: UserRTSchema,context: ContextSchema,feedback: QueryFeedbackSchema,qp: QueryProcessInfoSchema,query_price: QueryPriceSchema,query_avg_price: QueryAvgPriceSchema,fe: FeatureExtract):
     # 1.合并实时和长期序列,并筛选
     ts_now = context.timestamp * 1000
-    click_merged_seq = combine_rt_and_long_seq(user_rt.user_click_item.item_info, user_10061.seq_click_v2, ts_now, 200)
-    add_merged_seq = combine_rt_and_long_seq(user_rt.user_add_cart_item.item_info, user_10061.seq_cart_v2, ts_now, 200)
-    order_merged_seq = combine_rt_and_long_seq(user_rt.user_order_item.item_info, user_10061.seq_order_v2, ts_now, 200)
-    like_merged_seq = combine_rt_and_long_seq(user_rt.user_like_item.item_info, user_10061.seq_collect_v2, ts_now, 200)
-    switch_color_seq = combine_rt_and_long_seq(user_rt.user_switch_color,user_10061.seq_switch_color, ts_now, 200)
-    click_answer_seq = combine_rt_and_long_seq(user_rt.user_click_question_answer,user_10061.seq_click_question_answer, ts_now, 200)
-    click_large_pic_seq = combine_rt_and_long_seq(user_rt.user_click_large_pic,user_10061.seq_click_large_pic, ts_now, 200)
-    click_comment_seq = combine_rt_and_long_seq(user_rt.user_click_comment, user_10061.seq_click_comment, ts_now, 200)
-    click_service_seq = combine_rt_and_long_seq(user_rt.user_click_customer_service, user_10061.seq_click_customer_service, ts_now, 200)
-    find_similar_seq = combine_rt_and_long_seq(user_rt.user_find_similar, user_10061.seq_find_similar, ts_now, 200)
+    # click_merged_seq = combine_rt_and_long_seq(user_rt.user_click_item.item_info, user_10061.seq_click_v2, ts_now, 200)
+    # add_merged_seq = combine_rt_and_long_seq(user_rt.user_add_cart_item.item_info, user_10061.seq_cart_v2, ts_now, 200)
+    # order_merged_seq = combine_rt_and_long_seq(user_rt.user_order_item.item_info, user_10061.seq_order_v2, ts_now, 200)
+    # like_merged_seq = combine_rt_and_long_seq(user_rt.user_like_item.item_info, user_10061.seq_collect_v2, ts_now, 200)
+    # switch_color_seq = combine_rt_and_long_seq(user_rt.user_switch_color,user_10061.seq_switch_color, ts_now, 200)
+    # click_answer_seq = combine_rt_and_long_seq(user_rt.user_click_question_answer,user_10061.seq_click_question_answer, ts_now, 200)
+    # click_large_pic_seq = combine_rt_and_long_seq(user_rt.user_click_large_pic,user_10061.seq_click_large_pic, ts_now, 200)
+    # click_comment_seq = combine_rt_and_long_seq(user_rt.user_click_comment, user_10061.seq_click_comment, ts_now, 200)
+    # click_service_seq = combine_rt_and_long_seq(user_rt.user_click_customer_service, user_10061.seq_click_customer_service, ts_now, 200)
+    # find_similar_seq = combine_rt_and_long_seq(user_rt.user_find_similar, user_10061.seq_find_similar, ts_now, 200)
+    click_merged_seq_all = combine_rt_and_long_seq(user_rt.user_click_item.item_info, user_10061.seq_click_v2, ts_now, 1500)
+    add_merged_seq_all = combine_rt_and_long_seq(user_rt.user_add_cart_item.item_info, user_10061.seq_cart_v2, ts_now, 1500)
+    order_merged_seq_all = combine_rt_and_long_seq(user_rt.user_order_item.item_info, user_10061.seq_order_v2, ts_now, 1500)
+    like_merged_seq_all = combine_rt_and_long_seq(user_rt.user_like_item.item_info, user_10061.seq_collect_v2, ts_now, 1500)
+    switch_color_seq_all = combine_rt_and_long_seq(user_rt.user_switch_color,user_10061.seq_switch_color, ts_now, 1500)
+    click_answer_seq_all = combine_rt_and_long_seq(user_rt.user_click_question_answer,user_10061.seq_click_question_answer, ts_now, 1500)
+    click_large_pic_seq_all = combine_rt_and_long_seq(user_rt.user_click_large_pic,user_10061.seq_click_large_pic, ts_now, 1500)
+    click_comment_seq_all = combine_rt_and_long_seq(user_rt.user_click_comment, user_10061.seq_click_comment, ts_now, 1500)
+    click_service_seq_all = combine_rt_and_long_seq(user_rt.user_click_customer_service, user_10061.seq_click_customer_service, ts_now, 1500)
+    find_similar_seq_all = combine_rt_and_long_seq(user_rt.user_find_similar, user_10061.seq_find_similar, ts_now, 1500)
+    click_merged_seq = click_merged_seq_all[:200]
+    add_merged_seq = add_merged_seq_all[:200]
+    order_merged_seq = order_merged_seq_all[:200]
+    like_merged_seq = like_merged_seq_all[:200]
+    switch_color_seq = switch_color_seq_all[:200]
+    click_answer_seq = click_answer_seq_all[:200]
+    click_large_pic_seq = click_large_pic_seq_all[:200]
+    click_comment_seq = click_comment_seq_all[:200]
+    click_service_seq = click_service_seq_all[:200]
+    find_similar_seq = find_similar_seq_all[:200]
     # 2.获取各种side info序列
     click_ct2_list,click_ct3_list,click_brand_list,click_ts_gap_list,click_od_list,click_page_id_list,click_price_list = get_seq_side_info(click_merged_seq,ts_now)
     add_ct2_list,add_ct3_list,add_brand_list,add_ts_gap_list,add_od_list,add_page_id_list,add_price_list = get_seq_side_info(add_merged_seq,ts_now)
@@ -214,6 +234,825 @@ def create_user_price0617(user: UserSchema,user_10061: UserSchema,user_rt: UserR
     same_qfct3_click_price_list_quantile, same_qfct3_add_price_list_quantile, same_qfct3_order_price_list_quantile, same_qfct3_like_price_list_quantile, same_qfct3_switch_price_list_quantile, same_qfct3_clicka_price_list_quantile, same_qfct3_clickl_price_list_quantile, same_qfct3_clickc_price_list_quantile, same_qfct3_clicks_price_list_quantile, same_qfct3_find_price_list_quantile = \
         get_price_query_quantile_bucket(query_avg_price, same_qfct3_click_price_list, same_qfct3_add_price_list,same_qfct3_order_price_list, same_qfct3_like_price_list,same_qfct3_switch_price_list, same_qfct3_clicka_price_list,same_qfct3_clickl_price_list, same_qfct3_clickc_price_list,same_qfct3_clicks_price_list, same_qfct3_find_price_list)
 
+    # 4.求价格序列的统计值
+    click_ct2_list_all, click_ct3_list_all, click_brand_list_all, click_ts_gap_list_all, click_od_list_all, click_page_id_list_all, click_price_list_all = get_seq_side_info(click_merged_seq, ts_now)
+    add_ct2_list_all, add_ct3_list_all, add_brand_list_all, add_ts_gap_list_all, add_od_list_all, add_page_id_list_all, add_price_list_all = get_seq_side_info(add_merged_seq, ts_now)
+    order_ct2_list_all, order_ct3_list_all, order_brand_list_all, order_ts_gap_list_all, order_od_list_all, order_page_id_list_all, order_price_list_all = get_seq_side_info(order_merged_seq, ts_now)
+    like_ct2_list_all, like_ct3_list_all, like_brand_list_all, like_ts_gap_list_all, like_od_list_all, like_page_id_list_all, like_price_list_all = get_seq_side_info(like_merged_seq, ts_now)
+    switch_ct2_list_all, switch_ct3_list_all, switch_brand_list_all, switch_ts_gap_list_all, switch_od_list_all, switch_page_id_list_all, switch_price_list_all = get_seq_side_info(switch_color_seq, ts_now)
+    clicka_ct2_list_all, clicka_ct3_list_all, clicka_brand_list_all, clicka_ts_gap_list_all, clicka_od_list_all, clicka_page_id_list_all, clicka_price_list_all = get_seq_side_info(click_answer_seq, ts_now)
+    clickl_ct2_list_all, clickl_ct3_list_all, clickl_brand_list_all, clickl_ts_gap_list_all, clickl_od_list_all, clickl_page_id_list_all, clickl_price_list_all = get_seq_side_info(click_large_pic_seq, ts_now)
+    clickc_ct2_list_all, clickc_ct3_list_all, clickc_brand_list_all, clickc_ts_gap_list_all, clickc_od_list_all, clickc_page_id_list_all, clickc_price_list_all = get_seq_side_info(click_comment_seq, ts_now)
+    clicks_ct2_list_all, clicks_ct3_list_all, clicks_brand_list_all, clicks_ts_gap_list_all, clicks_od_list_all, clicks_page_id_list_all, clicks_price_list_all = get_seq_side_info(click_service_seq, ts_now)
+    find_ct2_list_all, find_ct3_list_all, find_brand_list_all, find_ts_gap_list_all, find_od_list_all, find_page_id_list_all, find_price_list_all = get_seq_side_info(find_similar_seq, ts_now)
+
+    click_price_list_all_max,click_price_list_all_min,click_price_list_all_avg = get_max_min_avg_in_bucket(click_price_list_all)
+    add_price_list_all_max,add_price_list_all_min,add_price_list_all_avg = get_max_min_avg_in_bucket(add_price_list_all)
+    order_price_list_all_max,order_price_list_all_min,order_price_list_all_avg = get_max_min_avg_in_bucket(order_price_list_all)
+    like_price_list_all_max,like_price_list_all_min,like_price_list_all_avg = get_max_min_avg_in_bucket(like_price_list_all)
+    switch_price_list_all_max,switch_price_list_all_min,switch_price_list_all_avg = get_max_min_avg_in_bucket(switch_price_list_all)
+    clicka_price_list_all_max,clicka_price_list_all_min,clicka_price_list_all_avg = get_max_min_avg_in_bucket(clicka_price_list_all)
+    clickl_price_list_all_max,clickl_price_list_all_min,clickl_price_list_all_avg = get_max_min_avg_in_bucket(clickl_price_list_all)
+    clickc_price_list_all_max,clickc_price_list_all_min,clickc_price_list_all_avg = get_max_min_avg_in_bucket(clickc_price_list_all)
+    clicks_price_list_all_max,clicks_price_list_all_min,clicks_price_list_all_avg = get_max_min_avg_in_bucket(clicks_price_list_all)
+    find_price_list_all_max,find_price_list_all_min,find_price_list_all_avg = get_max_min_avg_in_bucket(find_price_list_all)
+
+
+    user_price_fe = {
+
+        "up0617_sparse_seq_click_ct2_list": sparse_seq(click_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_click_ct3_list": sparse_seq(click_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_click_brand_list": sparse_seq(click_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_click_ts_gap_list": sparse_seq(click_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_click_od_list": sparse_seq(click_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_click_page_id_list": sparse_seq(click_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_click_price_list_ratio": click_price_list_ratio,
+        "up0617_sparse_seq_click_price_list_quantile":click_price_list_quantile,
+
+        "up0617_sparse_seq_add_ct2_list": sparse_seq(add_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_add_ct3_list": sparse_seq(add_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_add_brand_list": sparse_seq(add_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_add_ts_gap_list": sparse_seq(add_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_add_od_list": sparse_seq(add_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_add_page_id_list": sparse_seq(add_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_add_price_list_ratio": add_price_list_ratio,
+        "up0617_sparse_seq_add_price_list_quantile": add_price_list_quantile,
+
+        "up0617_sparse_seq_order_ct2_list": sparse_seq(order_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_order_ct3_list": sparse_seq(order_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_order_brand_list": sparse_seq(order_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_order_ts_gap_list": sparse_seq(order_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_order_od_list": sparse_seq(order_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_order_page_id_list": sparse_seq(order_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_order_price_list_ratio": order_price_list_ratio,
+        "up0617_sparse_seq_order_price_list_quantile": order_price_list_quantile,
+
+        "up0617_sparse_seq_like_ct2_list": sparse_seq(like_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_like_ct3_list": sparse_seq(like_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_like_brand_list": sparse_seq(like_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_like_ts_gap_list": sparse_seq(like_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_like_od_list": sparse_seq(like_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_like_page_id_list": sparse_seq(like_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_like_price_list_ratio": like_price_list_ratio,
+        "up0617_sparse_seq_like_price_list_quantile": like_price_list_quantile,
+
+        "up0617_sparse_seq_switch_ct2_list": sparse_seq(switch_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_switch_ct3_list": sparse_seq(switch_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_switch_brand_list": sparse_seq(switch_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_switch_ts_gap_list": sparse_seq(switch_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_switch_od_list": sparse_seq(switch_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_switch_page_id_list": sparse_seq(switch_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_switch_price_list_ratio": switch_price_list_ratio,
+        "up0617_sparse_seq_switch_price_list_quantile": switch_price_list_quantile,
+
+        "up0617_sparse_seq_clicka_ct2_list": sparse_seq(clicka_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_clicka_ct3_list": sparse_seq(clicka_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_clicka_brand_list": sparse_seq(clicka_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_clicka_ts_gap_list": sparse_seq(clicka_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_clicka_od_list": sparse_seq(clicka_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_clicka_page_id_list": sparse_seq(clicka_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_clicka_price_list_ratio": clicka_price_list_ratio,
+        "up0617_sparse_seq_clicka_price_list_quantile": clicka_price_list_quantile,
+
+        "up0617_sparse_seq_clickl_ct2_list": sparse_seq(clickl_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_clickl_ct3_list": sparse_seq(clickl_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_clickl_brand_list": sparse_seq(clickl_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_clickl_ts_gap_list": sparse_seq(clickl_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_clickl_od_list": sparse_seq(clickl_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_clickl_page_id_list": sparse_seq(clickl_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_clickl_price_list_ratio": clickl_price_list_ratio,
+        "up0617_sparse_seq_clickl_price_list_quantile": clickl_price_list_quantile,
+
+        "up0617_sparse_seq_clickc_ct2_list": sparse_seq(clickc_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_clickc_ct3_list": sparse_seq(clickc_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_clickc_brand_list": sparse_seq(clickc_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_clickc_ts_gap_list": sparse_seq(clickc_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_clickc_od_list": sparse_seq(clickc_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_clickc_page_id_list": sparse_seq(clickc_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_clickc_price_list_ratio": clickc_price_list_ratio,
+        "up0617_sparse_seq_clickc_price_list_quantile": clickc_price_list_quantile,
+
+        "up0617_sparse_seq_clicks_ct2_list": sparse_seq(clicks_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_clicks_ct3_list": sparse_seq(clicks_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_clicks_brand_list": sparse_seq(clicks_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_clicks_ts_gap_list": sparse_seq(clicks_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_clicks_od_list": sparse_seq(clicks_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_clicks_page_id_list": sparse_seq(clicks_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_clicks_price_list_ratio": clicks_price_list_ratio,
+        "up0617_sparse_seq_clicks_price_list_quantile": clicks_price_list_quantile,
+
+        "up0617_sparse_seq_find_ct2_list": sparse_seq(find_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_find_ct3_list": sparse_seq(find_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_find_brand_list": sparse_seq(find_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_find_ts_gap_list": sparse_seq(find_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_find_od_list": sparse_seq(find_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_find_page_id_list": sparse_seq(find_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_find_price_list_ratio": find_price_list_ratio,
+        "up0617_sparse_seq_find_price_list_quantile": find_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_click_ct2_list": sparse_seq(same_ct2_click_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_click_ct3_list": sparse_seq(same_ct2_click_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_click_brand_list": sparse_seq(same_ct2_click_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_click_ts_gap_list": sparse_seq(same_ct2_click_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_click_od_list": sparse_seq(same_ct2_click_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_click_page_id_list": sparse_seq(same_ct2_click_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_click_price_list_ratio": same_ct2_click_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_click_price_list_quantile": same_ct2_click_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_click_ct2_list": sparse_seq(same_ct3_click_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_click_ct3_list": sparse_seq(same_ct3_click_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_click_brand_list": sparse_seq(same_ct3_click_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_click_ts_gap_list": sparse_seq(same_ct3_click_ts_gap_list, 703, fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_click_od_list": sparse_seq(same_ct3_click_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_click_page_id_list": sparse_seq(same_ct3_click_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_click_price_list_ratio": same_ct3_click_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_click_price_list_quantile": same_ct3_click_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_click_ct2_list": sparse_seq(same_qfct3_click_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_click_ct3_list": sparse_seq(same_qfct3_click_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_click_brand_list": sparse_seq(same_qfct3_click_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_click_ts_gap_list": sparse_seq(same_qfct3_click_ts_gap_list, 703,fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_click_od_list": sparse_seq(same_qfct3_click_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_click_page_id_list": sparse_seq(same_qfct3_click_page_id_list, 705,fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_click_price_list_ratio": same_qfct3_click_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_click_price_list_quantile": same_qfct3_click_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_click_ct2_list": sparse_seq(same_qfct2_click_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_click_ct3_list": sparse_seq(same_qfct2_click_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_click_brand_list": sparse_seq(same_qfct2_click_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_click_ts_gap_list": sparse_seq(same_qfct2_click_ts_gap_list, 703,fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_click_od_list": sparse_seq(same_qfct2_click_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_click_page_id_list": sparse_seq(same_qfct2_click_page_id_list, 705,fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_click_price_list_ratio": same_qfct2_click_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_click_price_list_quantile": same_qfct2_click_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_click_ct2_list": sparse_seq(same_qfbrand_click_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_click_ct3_list": sparse_seq(same_qfbrand_click_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_click_brand_list": sparse_seq(same_qfbrand_click_brand_list, 702,fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_click_ts_gap_list": sparse_seq(same_qfbrand_click_ts_gap_list, 703,fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_click_od_list": sparse_seq(same_qfbrand_click_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_click_page_id_list": sparse_seq(same_qfbrand_click_page_id_list, 705,fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_click_price_list_ratio": same_qfbrand_click_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_click_price_list_quantile": same_qfbrand_click_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_click_ct2_list": sparse_seq(same_brand_click_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_click_ct3_list": sparse_seq(same_brand_click_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_click_brand_list": sparse_seq(same_brand_click_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_brand_click_ts_gap_list": sparse_seq(same_brand_click_ts_gap_list, 703,fixed_length=200, field_func=lambda x:segment(x,ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_click_od_list": sparse_seq(same_brand_click_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_click_page_id_list": sparse_seq(same_brand_click_page_id_list, 705,fixed_length=200),
+        "up0617_sparse_seq_same_brand_click_price_list_ratio": same_brand_click_price_list_ratio,
+        "up0617_sparse_seq_same_brand_click_price_list_quantile": same_brand_click_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_add_ct2_list": sparse_seq(same_ct2_add_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_add_ct3_list": sparse_seq(same_ct2_add_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_add_brand_list": sparse_seq(same_ct2_add_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_add_ts_gap_list": sparse_seq(same_ct2_add_ts_gap_list, 703, fixed_length=200,
+                                                                 field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_add_od_list": sparse_seq(same_ct2_add_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_add_page_id_list": sparse_seq(same_ct2_add_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_add_price_list_ratio": same_ct2_add_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_add_price_list_quantile": same_ct2_add_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_add_ct2_list": sparse_seq(same_ct3_add_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_add_ct3_list": sparse_seq(same_ct3_add_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_add_brand_list": sparse_seq(same_ct3_add_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_add_ts_gap_list": sparse_seq(same_ct3_add_ts_gap_list, 703, fixed_length=200,
+                                                                 field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_add_od_list": sparse_seq(same_ct3_add_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_add_page_id_list": sparse_seq(same_ct3_add_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_add_price_list_ratio": same_ct3_add_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_add_price_list_quantile": same_ct3_add_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_add_ct2_list": sparse_seq(same_qfct3_add_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_add_ct3_list": sparse_seq(same_qfct3_add_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_add_brand_list": sparse_seq(same_qfct3_add_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_add_ts_gap_list": sparse_seq(same_qfct3_add_ts_gap_list, 703, fixed_length=200,
+                                                                   field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_add_od_list": sparse_seq(same_qfct3_add_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_add_page_id_list": sparse_seq(same_qfct3_add_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_add_price_list_ratio": same_qfct3_add_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_add_price_list_quantile": same_qfct3_add_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_add_ct2_list": sparse_seq(same_qfct2_add_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_add_ct3_list": sparse_seq(same_qfct2_add_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_add_brand_list": sparse_seq(same_qfct2_add_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_add_ts_gap_list": sparse_seq(same_qfct2_add_ts_gap_list, 703, fixed_length=200,
+                                                                   field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_add_od_list": sparse_seq(same_qfct2_add_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_add_page_id_list": sparse_seq(same_qfct2_add_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_add_price_list_ratio": same_qfct2_add_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_add_price_list_quantile": same_qfct2_add_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_add_ct2_list": sparse_seq(same_qfbrand_add_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_add_ct3_list": sparse_seq(same_qfbrand_add_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_add_brand_list": sparse_seq(same_qfbrand_add_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_add_ts_gap_list": sparse_seq(same_qfbrand_add_ts_gap_list, 703,
+                                                                     fixed_length=200,
+                                                                     field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_add_od_list": sparse_seq(same_qfbrand_add_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_add_page_id_list": sparse_seq(same_qfbrand_add_page_id_list, 705,
+                                                                      fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_add_price_list_ratio": same_qfbrand_add_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_add_price_list_quantile": same_qfbrand_add_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_add_ct2_list": sparse_seq(same_brand_add_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_add_ct3_list": sparse_seq(same_brand_add_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_add_brand_list": sparse_seq(same_brand_add_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_brand_add_ts_gap_list": sparse_seq(same_brand_add_ts_gap_list, 703, fixed_length=200,
+                                                                   field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_add_od_list": sparse_seq(same_brand_add_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_add_page_id_list": sparse_seq(same_brand_add_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_brand_add_price_list_ratio": same_brand_add_price_list_ratio,
+        "up0617_sparse_seq_same_brand_add_price_list_quantile": same_brand_add_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_order_ct2_list": sparse_seq(same_ct2_order_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_order_ct3_list": sparse_seq(same_ct2_order_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_order_brand_list": sparse_seq(same_ct2_order_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_order_ts_gap_list": sparse_seq(same_ct2_order_ts_gap_list, 703, fixed_length=200,
+                                                                   field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_order_od_list": sparse_seq(same_ct2_order_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_order_page_id_list": sparse_seq(same_ct2_order_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_order_price_list_ratio": same_ct2_order_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_order_price_list_quantile": same_ct2_order_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_order_ct2_list": sparse_seq(same_ct3_order_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_order_ct3_list": sparse_seq(same_ct3_order_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_order_brand_list": sparse_seq(same_ct3_order_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_order_ts_gap_list": sparse_seq(same_ct3_order_ts_gap_list, 703, fixed_length=200,
+                                                                   field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_order_od_list": sparse_seq(same_ct3_order_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_order_page_id_list": sparse_seq(same_ct3_order_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_order_price_list_ratio": same_ct3_order_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_order_price_list_quantile": same_ct3_order_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_order_ct2_list": sparse_seq(same_qfct3_order_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_order_ct3_list": sparse_seq(same_qfct3_order_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_order_brand_list": sparse_seq(same_qfct3_order_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_order_ts_gap_list": sparse_seq(same_qfct3_order_ts_gap_list, 703,
+                                                                     fixed_length=200,
+                                                                     field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_order_od_list": sparse_seq(same_qfct3_order_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_order_page_id_list": sparse_seq(same_qfct3_order_page_id_list, 705,
+                                                                      fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_order_price_list_ratio": same_qfct3_order_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_order_price_list_quantile": same_qfct3_order_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_order_ct2_list": sparse_seq(same_qfct2_order_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_order_ct3_list": sparse_seq(same_qfct2_order_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_order_brand_list": sparse_seq(same_qfct2_order_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_order_ts_gap_list": sparse_seq(same_qfct2_order_ts_gap_list, 703,
+                                                                     fixed_length=200,
+                                                                     field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_order_od_list": sparse_seq(same_qfct2_order_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_order_page_id_list": sparse_seq(same_qfct2_order_page_id_list, 705,
+                                                                      fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_order_price_list_ratio": same_qfct2_order_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_order_price_list_quantile": same_qfct2_order_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_order_ct2_list": sparse_seq(same_qfbrand_order_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_order_ct3_list": sparse_seq(same_qfbrand_order_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_order_brand_list": sparse_seq(same_qfbrand_order_brand_list, 702,
+                                                                      fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_order_ts_gap_list": sparse_seq(same_qfbrand_order_ts_gap_list, 703,
+                                                                       fixed_length=200, field_func=lambda x: segment(x,
+                                                                                                                      ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_order_od_list": sparse_seq(same_qfbrand_order_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_order_page_id_list": sparse_seq(same_qfbrand_order_page_id_list, 705,
+                                                                        fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_order_price_list_ratio": same_qfbrand_order_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_order_price_list_quantile": same_qfbrand_order_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_order_ct2_list": sparse_seq(same_brand_order_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_order_ct3_list": sparse_seq(same_brand_order_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_order_brand_list": sparse_seq(same_brand_order_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_brand_order_ts_gap_list": sparse_seq(same_brand_order_ts_gap_list, 703,
+                                                                     fixed_length=200,
+                                                                     field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_order_od_list": sparse_seq(same_brand_order_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_order_page_id_list": sparse_seq(same_brand_order_page_id_list, 705,
+                                                                      fixed_length=200),
+        "up0617_sparse_seq_same_brand_order_price_list_ratio": same_brand_order_price_list_ratio,
+        "up0617_sparse_seq_same_brand_order_price_list_quantile": same_brand_order_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_like_ct2_list": sparse_seq(same_ct2_like_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_like_ct3_list": sparse_seq(same_ct2_like_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_like_brand_list": sparse_seq(same_ct2_like_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_like_ts_gap_list": sparse_seq(same_ct2_like_ts_gap_list, 703, fixed_length=200,
+                                                                  field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_like_od_list": sparse_seq(same_ct2_like_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_like_page_id_list": sparse_seq(same_ct2_like_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_like_price_list_ratio": same_ct2_like_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_like_price_list_quantile": same_ct2_like_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_like_ct2_list": sparse_seq(same_ct3_like_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_like_ct3_list": sparse_seq(same_ct3_like_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_like_brand_list": sparse_seq(same_ct3_like_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_like_ts_gap_list": sparse_seq(same_ct3_like_ts_gap_list, 703, fixed_length=200,
+                                                                  field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_like_od_list": sparse_seq(same_ct3_like_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_like_page_id_list": sparse_seq(same_ct3_like_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_like_price_list_ratio": same_ct3_like_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_like_price_list_quantile": same_ct3_like_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_like_ct2_list": sparse_seq(same_qfct3_like_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_like_ct3_list": sparse_seq(same_qfct3_like_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_like_brand_list": sparse_seq(same_qfct3_like_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_like_ts_gap_list": sparse_seq(same_qfct3_like_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_like_od_list": sparse_seq(same_qfct3_like_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_like_page_id_list": sparse_seq(same_qfct3_like_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_like_price_list_ratio": same_qfct3_like_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_like_price_list_quantile": same_qfct3_like_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_like_ct2_list": sparse_seq(same_qfct2_like_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_like_ct3_list": sparse_seq(same_qfct2_like_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_like_brand_list": sparse_seq(same_qfct2_like_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_like_ts_gap_list": sparse_seq(same_qfct2_like_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_like_od_list": sparse_seq(same_qfct2_like_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_like_page_id_list": sparse_seq(same_qfct2_like_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_like_price_list_ratio": same_qfct2_like_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_like_price_list_quantile": same_qfct2_like_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_like_ct2_list": sparse_seq(same_qfbrand_like_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_like_ct3_list": sparse_seq(same_qfbrand_like_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_like_brand_list": sparse_seq(same_qfbrand_like_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_like_ts_gap_list": sparse_seq(same_qfbrand_like_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_like_od_list": sparse_seq(same_qfbrand_like_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_like_page_id_list": sparse_seq(same_qfbrand_like_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_like_price_list_ratio": same_qfbrand_like_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_like_price_list_quantile": same_qfbrand_like_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_like_ct2_list": sparse_seq(same_brand_like_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_like_ct3_list": sparse_seq(same_brand_like_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_like_brand_list": sparse_seq(same_brand_like_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_brand_like_ts_gap_list": sparse_seq(same_brand_like_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_like_od_list": sparse_seq(same_brand_like_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_like_page_id_list": sparse_seq(same_brand_like_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_brand_like_price_list_ratio": same_brand_like_price_list_ratio,
+        "up0617_sparse_seq_same_brand_like_price_list_quantile": same_brand_like_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_switch_ct2_list": sparse_seq(same_ct2_switch_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_switch_ct3_list": sparse_seq(same_ct2_switch_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_switch_brand_list": sparse_seq(same_ct2_switch_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_switch_ts_gap_list": sparse_seq(same_ct2_switch_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_switch_od_list": sparse_seq(same_ct2_switch_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_switch_page_id_list": sparse_seq(same_ct2_switch_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct2_switch_price_list_ratio": same_ct2_switch_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_switch_price_list_quantile": same_ct2_switch_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_switch_ct2_list": sparse_seq(same_ct3_switch_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_switch_ct3_list": sparse_seq(same_ct3_switch_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_switch_brand_list": sparse_seq(same_ct3_switch_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_switch_ts_gap_list": sparse_seq(same_ct3_switch_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_switch_od_list": sparse_seq(same_ct3_switch_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_switch_page_id_list": sparse_seq(same_ct3_switch_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct3_switch_price_list_ratio": same_ct3_switch_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_switch_price_list_quantile": same_ct3_switch_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_switch_ct2_list": sparse_seq(same_qfct3_switch_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_switch_ct3_list": sparse_seq(same_qfct3_switch_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_switch_brand_list": sparse_seq(same_qfct3_switch_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_switch_ts_gap_list": sparse_seq(same_qfct3_switch_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_switch_od_list": sparse_seq(same_qfct3_switch_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_switch_page_id_list": sparse_seq(same_qfct3_switch_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_switch_price_list_ratio": same_qfct3_switch_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_switch_price_list_quantile": same_qfct3_switch_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_switch_ct2_list": sparse_seq(same_qfct2_switch_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_switch_ct3_list": sparse_seq(same_qfct2_switch_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_switch_brand_list": sparse_seq(same_qfct2_switch_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_switch_ts_gap_list": sparse_seq(same_qfct2_switch_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_switch_od_list": sparse_seq(same_qfct2_switch_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_switch_page_id_list": sparse_seq(same_qfct2_switch_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_switch_price_list_ratio": same_qfct2_switch_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_switch_price_list_quantile": same_qfct2_switch_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_switch_ct2_list": sparse_seq(same_qfbrand_switch_ct2_list, 700,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_switch_ct3_list": sparse_seq(same_qfbrand_switch_ct3_list, 701,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_switch_brand_list": sparse_seq(same_qfbrand_switch_brand_list, 702,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_switch_ts_gap_list": sparse_seq(same_qfbrand_switch_ts_gap_list, 703,
+                                                                        fixed_length=200,
+                                                                        field_func=lambda x: segment(x,
+                                                                                                     ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_switch_od_list": sparse_seq(same_qfbrand_switch_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_switch_page_id_list": sparse_seq(same_qfbrand_switch_page_id_list, 705,
+                                                                         fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_switch_price_list_ratio": same_qfbrand_switch_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_switch_price_list_quantile": same_qfbrand_switch_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_switch_ct2_list": sparse_seq(same_brand_switch_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_switch_ct3_list": sparse_seq(same_brand_switch_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_switch_brand_list": sparse_seq(same_brand_switch_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_brand_switch_ts_gap_list": sparse_seq(same_brand_switch_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_switch_od_list": sparse_seq(same_brand_switch_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_switch_page_id_list": sparse_seq(same_brand_switch_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_brand_switch_price_list_ratio": same_brand_switch_price_list_ratio,
+        "up0617_sparse_seq_same_brand_switch_price_list_quantile": same_brand_switch_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_clicka_ct2_list": sparse_seq(same_ct2_clicka_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicka_ct3_list": sparse_seq(same_ct2_clicka_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicka_brand_list": sparse_seq(same_ct2_clicka_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicka_ts_gap_list": sparse_seq(same_ct2_clicka_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_clicka_od_list": sparse_seq(same_ct2_clicka_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicka_page_id_list": sparse_seq(same_ct2_clicka_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicka_price_list_ratio": same_ct2_clicka_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_clicka_price_list_quantile": same_ct2_clicka_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_clicka_ct2_list": sparse_seq(same_ct3_clicka_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicka_ct3_list": sparse_seq(same_ct3_clicka_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicka_brand_list": sparse_seq(same_ct3_clicka_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicka_ts_gap_list": sparse_seq(same_ct3_clicka_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_clicka_od_list": sparse_seq(same_ct3_clicka_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicka_page_id_list": sparse_seq(same_ct3_clicka_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicka_price_list_ratio": same_ct3_clicka_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_clicka_price_list_quantile": same_ct3_clicka_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_clicka_ct2_list": sparse_seq(same_qfct3_clicka_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicka_ct3_list": sparse_seq(same_qfct3_clicka_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicka_brand_list": sparse_seq(same_qfct3_clicka_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicka_ts_gap_list": sparse_seq(same_qfct3_clicka_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_clicka_od_list": sparse_seq(same_qfct3_clicka_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicka_page_id_list": sparse_seq(same_qfct3_clicka_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicka_price_list_ratio": same_qfct3_clicka_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_clicka_price_list_quantile": same_qfct3_clicka_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_clicka_ct2_list": sparse_seq(same_qfct2_clicka_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicka_ct3_list": sparse_seq(same_qfct2_clicka_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicka_brand_list": sparse_seq(same_qfct2_clicka_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicka_ts_gap_list": sparse_seq(same_qfct2_clicka_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_clicka_od_list": sparse_seq(same_qfct2_clicka_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicka_page_id_list": sparse_seq(same_qfct2_clicka_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicka_price_list_ratio": same_qfct2_clicka_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_clicka_price_list_quantile": same_qfct2_clicka_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_clicka_ct2_list": sparse_seq(same_qfbrand_clicka_ct2_list, 700,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicka_ct3_list": sparse_seq(same_qfbrand_clicka_ct3_list, 701,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicka_brand_list": sparse_seq(same_qfbrand_clicka_brand_list, 702,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicka_ts_gap_list": sparse_seq(same_qfbrand_clicka_ts_gap_list, 703,
+                                                                        fixed_length=200,
+                                                                        field_func=lambda x: segment(x,
+                                                                                                     ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_clicka_od_list": sparse_seq(same_qfbrand_clicka_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicka_page_id_list": sparse_seq(same_qfbrand_clicka_page_id_list, 705,
+                                                                         fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicka_price_list_ratio": same_qfbrand_clicka_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_clicka_price_list_quantile": same_qfbrand_clicka_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_clicka_ct2_list": sparse_seq(same_brand_clicka_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicka_ct3_list": sparse_seq(same_brand_clicka_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicka_brand_list": sparse_seq(same_brand_clicka_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicka_ts_gap_list": sparse_seq(same_brand_clicka_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_clicka_od_list": sparse_seq(same_brand_clicka_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicka_page_id_list": sparse_seq(same_brand_clicka_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicka_price_list_ratio": same_brand_clicka_price_list_ratio,
+        "up0617_sparse_seq_same_brand_clicka_price_list_quantile": same_brand_clicka_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_clickl_ct2_list": sparse_seq(same_ct2_clickl_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickl_ct3_list": sparse_seq(same_ct2_clickl_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickl_brand_list": sparse_seq(same_ct2_clickl_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickl_ts_gap_list": sparse_seq(same_ct2_clickl_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_clickl_od_list": sparse_seq(same_ct2_clickl_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickl_page_id_list": sparse_seq(same_ct2_clickl_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickl_price_list_ratio": same_ct2_clickl_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_clickl_price_list_quantile": same_ct2_clickl_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_clickl_ct2_list": sparse_seq(same_ct3_clickl_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickl_ct3_list": sparse_seq(same_ct3_clickl_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickl_brand_list": sparse_seq(same_ct3_clickl_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickl_ts_gap_list": sparse_seq(same_ct3_clickl_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_clickl_od_list": sparse_seq(same_ct3_clickl_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickl_page_id_list": sparse_seq(same_ct3_clickl_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickl_price_list_ratio": same_ct3_clickl_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_clickl_price_list_quantile": same_ct3_clickl_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_clickl_ct2_list": sparse_seq(same_qfct3_clickl_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickl_ct3_list": sparse_seq(same_qfct3_clickl_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickl_brand_list": sparse_seq(same_qfct3_clickl_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickl_ts_gap_list": sparse_seq(same_qfct3_clickl_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_clickl_od_list": sparse_seq(same_qfct3_clickl_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickl_page_id_list": sparse_seq(same_qfct3_clickl_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickl_price_list_ratio": same_qfct3_clickl_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_clickl_price_list_quantile": same_qfct3_clickl_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_clickl_ct2_list": sparse_seq(same_qfct2_clickl_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickl_ct3_list": sparse_seq(same_qfct2_clickl_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickl_brand_list": sparse_seq(same_qfct2_clickl_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickl_ts_gap_list": sparse_seq(same_qfct2_clickl_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_clickl_od_list": sparse_seq(same_qfct2_clickl_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickl_page_id_list": sparse_seq(same_qfct2_clickl_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickl_price_list_ratio": same_qfct2_clickl_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_clickl_price_list_quantile": same_qfct2_clickl_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_clickl_ct2_list": sparse_seq(same_qfbrand_clickl_ct2_list, 700,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickl_ct3_list": sparse_seq(same_qfbrand_clickl_ct3_list, 701,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickl_brand_list": sparse_seq(same_qfbrand_clickl_brand_list, 702,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickl_ts_gap_list": sparse_seq(same_qfbrand_clickl_ts_gap_list, 703,
+                                                                        fixed_length=200,
+                                                                        field_func=lambda x: segment(x,
+                                                                                                     ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_clickl_od_list": sparse_seq(same_qfbrand_clickl_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickl_page_id_list": sparse_seq(same_qfbrand_clickl_page_id_list, 705,
+                                                                         fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickl_price_list_ratio": same_qfbrand_clickl_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_clickl_price_list_quantile": same_qfbrand_clickl_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_clickl_ct2_list": sparse_seq(same_brand_clickl_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickl_ct3_list": sparse_seq(same_brand_clickl_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickl_brand_list": sparse_seq(same_brand_clickl_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickl_ts_gap_list": sparse_seq(same_brand_clickl_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_clickl_od_list": sparse_seq(same_brand_clickl_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickl_page_id_list": sparse_seq(same_brand_clickl_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickl_price_list_ratio": same_brand_clickl_price_list_ratio,
+        "up0617_sparse_seq_same_brand_clickl_price_list_quantile": same_brand_clickl_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_clickc_ct2_list": sparse_seq(same_ct2_clickc_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickc_ct3_list": sparse_seq(same_ct2_clickc_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickc_brand_list": sparse_seq(same_ct2_clickc_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickc_ts_gap_list": sparse_seq(same_ct2_clickc_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_clickc_od_list": sparse_seq(same_ct2_clickc_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickc_page_id_list": sparse_seq(same_ct2_clickc_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clickc_price_list_ratio": same_ct2_clickc_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_clickc_price_list_quantile": same_ct2_clickc_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_clickc_ct2_list": sparse_seq(same_ct3_clickc_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickc_ct3_list": sparse_seq(same_ct3_clickc_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickc_brand_list": sparse_seq(same_ct3_clickc_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickc_ts_gap_list": sparse_seq(same_ct3_clickc_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_clickc_od_list": sparse_seq(same_ct3_clickc_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickc_page_id_list": sparse_seq(same_ct3_clickc_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clickc_price_list_ratio": same_ct3_clickc_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_clickc_price_list_quantile": same_ct3_clickc_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_clickc_ct2_list": sparse_seq(same_qfct3_clickc_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickc_ct3_list": sparse_seq(same_qfct3_clickc_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickc_brand_list": sparse_seq(same_qfct3_clickc_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickc_ts_gap_list": sparse_seq(same_qfct3_clickc_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_clickc_od_list": sparse_seq(same_qfct3_clickc_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickc_page_id_list": sparse_seq(same_qfct3_clickc_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clickc_price_list_ratio": same_qfct3_clickc_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_clickc_price_list_quantile": same_qfct3_clickc_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_clickc_ct2_list": sparse_seq(same_qfct2_clickc_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickc_ct3_list": sparse_seq(same_qfct2_clickc_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickc_brand_list": sparse_seq(same_qfct2_clickc_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickc_ts_gap_list": sparse_seq(same_qfct2_clickc_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_clickc_od_list": sparse_seq(same_qfct2_clickc_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickc_page_id_list": sparse_seq(same_qfct2_clickc_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clickc_price_list_ratio": same_qfct2_clickc_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_clickc_price_list_quantile": same_qfct2_clickc_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_clickc_ct2_list": sparse_seq(same_qfbrand_clickc_ct2_list, 700,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickc_ct3_list": sparse_seq(same_qfbrand_clickc_ct3_list, 701,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickc_brand_list": sparse_seq(same_qfbrand_clickc_brand_list, 702,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickc_ts_gap_list": sparse_seq(same_qfbrand_clickc_ts_gap_list, 703,
+                                                                        fixed_length=200,
+                                                                        field_func=lambda x: segment(x,
+                                                                                                     ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_clickc_od_list": sparse_seq(same_qfbrand_clickc_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickc_page_id_list": sparse_seq(same_qfbrand_clickc_page_id_list, 705,
+                                                                         fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clickc_price_list_ratio": same_qfbrand_clickc_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_clickc_price_list_quantile": same_qfbrand_clickc_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_clickc_ct2_list": sparse_seq(same_brand_clickc_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickc_ct3_list": sparse_seq(same_brand_clickc_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickc_brand_list": sparse_seq(same_brand_clickc_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickc_ts_gap_list": sparse_seq(same_brand_clickc_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_clickc_od_list": sparse_seq(same_brand_clickc_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickc_page_id_list": sparse_seq(same_brand_clickc_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_brand_clickc_price_list_ratio": same_brand_clickc_price_list_ratio,
+        "up0617_sparse_seq_same_brand_clickc_price_list_quantile": same_brand_clickc_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_clicks_ct2_list": sparse_seq(same_ct2_clicks_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicks_ct3_list": sparse_seq(same_ct2_clicks_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicks_brand_list": sparse_seq(same_ct2_clicks_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicks_ts_gap_list": sparse_seq(same_ct2_clicks_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_clicks_od_list": sparse_seq(same_ct2_clicks_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicks_page_id_list": sparse_seq(same_ct2_clicks_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct2_clicks_price_list_ratio": same_ct2_clicks_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_clicks_price_list_quantile": same_ct2_clicks_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_clicks_ct2_list": sparse_seq(same_ct3_clicks_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicks_ct3_list": sparse_seq(same_ct3_clicks_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicks_brand_list": sparse_seq(same_ct3_clicks_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicks_ts_gap_list": sparse_seq(same_ct3_clicks_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_clicks_od_list": sparse_seq(same_ct3_clicks_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicks_page_id_list": sparse_seq(same_ct3_clicks_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_ct3_clicks_price_list_ratio": same_ct3_clicks_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_clicks_price_list_quantile": same_ct3_clicks_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_clicks_ct2_list": sparse_seq(same_qfct3_clicks_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicks_ct3_list": sparse_seq(same_qfct3_clicks_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicks_brand_list": sparse_seq(same_qfct3_clicks_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicks_ts_gap_list": sparse_seq(same_qfct3_clicks_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_clicks_od_list": sparse_seq(same_qfct3_clicks_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicks_page_id_list": sparse_seq(same_qfct3_clicks_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_clicks_price_list_ratio": same_qfct3_clicks_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_clicks_price_list_quantile": same_qfct3_clicks_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_clicks_ct2_list": sparse_seq(same_qfct2_clicks_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicks_ct3_list": sparse_seq(same_qfct2_clicks_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicks_brand_list": sparse_seq(same_qfct2_clicks_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicks_ts_gap_list": sparse_seq(same_qfct2_clicks_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_clicks_od_list": sparse_seq(same_qfct2_clicks_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicks_page_id_list": sparse_seq(same_qfct2_clicks_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_clicks_price_list_ratio": same_qfct2_clicks_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_clicks_price_list_quantile": same_qfct2_clicks_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_clicks_ct2_list": sparse_seq(same_qfbrand_clicks_ct2_list, 700,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicks_ct3_list": sparse_seq(same_qfbrand_clicks_ct3_list, 701,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicks_brand_list": sparse_seq(same_qfbrand_clicks_brand_list, 702,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicks_ts_gap_list": sparse_seq(same_qfbrand_clicks_ts_gap_list, 703,
+                                                                        fixed_length=200,
+                                                                        field_func=lambda x: segment(x,
+                                                                                                     ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_clicks_od_list": sparse_seq(same_qfbrand_clicks_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicks_page_id_list": sparse_seq(same_qfbrand_clicks_page_id_list, 705,
+                                                                         fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_clicks_price_list_ratio": same_qfbrand_clicks_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_clicks_price_list_quantile": same_qfbrand_clicks_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_clicks_ct2_list": sparse_seq(same_brand_clicks_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicks_ct3_list": sparse_seq(same_brand_clicks_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicks_brand_list": sparse_seq(same_brand_clicks_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicks_ts_gap_list": sparse_seq(same_brand_clicks_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_clicks_od_list": sparse_seq(same_brand_clicks_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicks_page_id_list": sparse_seq(same_brand_clicks_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_brand_clicks_price_list_ratio": same_brand_clicks_price_list_ratio,
+        "up0617_sparse_seq_same_brand_clicks_price_list_quantile": same_brand_clicks_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct2_find_ct2_list": sparse_seq(same_ct2_find_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_find_ct3_list": sparse_seq(same_ct2_find_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_find_brand_list": sparse_seq(same_ct2_find_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_find_ts_gap_list": sparse_seq(same_ct2_find_ts_gap_list, 703, fixed_length=200,
+                                                                  field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct2_find_od_list": sparse_seq(same_ct2_find_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_find_page_id_list": sparse_seq(same_ct2_find_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct2_find_price_list_ratio": same_ct2_find_price_list_ratio,
+        "up0617_sparse_seq_same_ct2_find_price_list_quantile": same_ct2_find_price_list_quantile,
+
+        "up0617_sparse_seq_same_ct3_find_ct2_list": sparse_seq(same_ct3_find_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_find_ct3_list": sparse_seq(same_ct3_find_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_find_brand_list": sparse_seq(same_ct3_find_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_find_ts_gap_list": sparse_seq(same_ct3_find_ts_gap_list, 703, fixed_length=200,
+                                                                  field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_ct3_find_od_list": sparse_seq(same_ct3_find_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_find_page_id_list": sparse_seq(same_ct3_find_page_id_list, 705, fixed_length=200),
+        "up0617_sparse_seq_same_ct3_find_price_list_ratio": same_ct3_find_price_list_ratio,
+        "up0617_sparse_seq_same_ct3_find_price_list_quantile": same_ct3_find_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct3_find_ct2_list": sparse_seq(same_qfct3_find_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_find_ct3_list": sparse_seq(same_qfct3_find_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_find_brand_list": sparse_seq(same_qfct3_find_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_find_ts_gap_list": sparse_seq(same_qfct3_find_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct3_find_od_list": sparse_seq(same_qfct3_find_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_find_page_id_list": sparse_seq(same_qfct3_find_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct3_find_price_list_ratio": same_qfct3_find_price_list_ratio,
+        "up0617_sparse_seq_same_qfct3_find_price_list_quantile": same_qfct3_find_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfct2_find_ct2_list": sparse_seq(same_qfct2_find_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_find_ct3_list": sparse_seq(same_qfct2_find_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_find_brand_list": sparse_seq(same_qfct2_find_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_find_ts_gap_list": sparse_seq(same_qfct2_find_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfct2_find_od_list": sparse_seq(same_qfct2_find_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_find_page_id_list": sparse_seq(same_qfct2_find_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfct2_find_price_list_ratio": same_qfct2_find_price_list_ratio,
+        "up0617_sparse_seq_same_qfct2_find_price_list_quantile": same_qfct2_find_price_list_quantile,
+
+        "up0617_sparse_seq_same_qfbrand_find_ct2_list": sparse_seq(same_qfbrand_find_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_find_ct3_list": sparse_seq(same_qfbrand_find_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_find_brand_list": sparse_seq(same_qfbrand_find_brand_list, 702,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_find_ts_gap_list": sparse_seq(same_qfbrand_find_ts_gap_list, 703,
+                                                                      fixed_length=200,
+                                                                      field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_qfbrand_find_od_list": sparse_seq(same_qfbrand_find_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_find_page_id_list": sparse_seq(same_qfbrand_find_page_id_list, 705,
+                                                                       fixed_length=200),
+        "up0617_sparse_seq_same_qfbrand_find_price_list_ratio": same_qfbrand_find_price_list_ratio,
+        "up0617_sparse_seq_same_qfbrand_find_price_list_quantile": same_qfbrand_find_price_list_quantile,
+
+        "up0617_sparse_seq_same_brand_find_ct2_list": sparse_seq(same_brand_find_ct2_list, 700, fixed_length=200),
+        "up0617_sparse_seq_same_brand_find_ct3_list": sparse_seq(same_brand_find_ct3_list, 701, fixed_length=200),
+        "up0617_sparse_seq_same_brand_find_brand_list": sparse_seq(same_brand_find_brand_list, 702, fixed_length=200),
+        "up0617_sparse_seq_same_brand_find_ts_gap_list": sparse_seq(same_brand_find_ts_gap_list, 703, fixed_length=200,
+                                                                    field_func=lambda x: segment(x, ts_gap_buckects)),
+        "up0617_sparse_seq_same_brand_find_od_list": sparse_seq(same_brand_find_od_list, 704, fixed_length=200),
+        "up0617_sparse_seq_same_brand_find_page_id_list": sparse_seq(same_brand_find_page_id_list, 705,
+                                                                     fixed_length=200),
+        "up0617_sparse_seq_same_brand_find_price_list_ratio": same_brand_find_price_list_ratio,
+        "up0617_sparse_seq_same_brand_find_price_list_quantile": same_brand_find_price_list_quantile,
+
+    }
 
 
 
@@ -222,38 +1061,4 @@ def create_user_price0617(user: UserSchema,user_10061: UserSchema,user_rt: UserR
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    # 2.hard search获取子序列
 
