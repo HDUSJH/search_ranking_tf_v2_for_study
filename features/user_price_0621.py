@@ -2054,7 +2054,6 @@ def create_user_price0617(user: UserSchema,user_10061: UserSchema,user_rt: UserR
         "up0617_sparse_seq_all_out_same_brand_cnt_offset":
             sparse_seq(all_out_same_brand_in_query_quantile_bucket_list_cnt_list, 702, fixed_length=50,
                        field_func=lambda x: segment(x, price_level_cnt_bucket)),
-    "up0617_sparse_seq_all_click_same_cat2_filter200_ratio":sparse_seq(norm_ratio(all_click_same_cat2_filter200,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket)),
     "up0617_sparse_seq_all_add_same_cat2_filter200_ratio":sparse_seq(norm_ratio(all_add_same_cat2_filter200,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket)),
     "up0617_sparse_seq_all_order_same_cat2_filter200_ratio":sparse_seq(norm_ratio(all_order_same_cat2_filter200,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket)),
     "up0617_sparse_seq_all_like_same_cat2_filter200_ratio":sparse_seq(norm_ratio(all_like_same_cat2_filter200,F32List,query_avg_price.query_quantile_50),703,fixed_length=200,field_func=lambda x: segment(x, query_quantile_50_bucket)),
