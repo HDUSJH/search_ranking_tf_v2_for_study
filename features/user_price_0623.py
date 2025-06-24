@@ -28,16 +28,16 @@ from custom_ops.seq_ops import *
 def create_user_price0623(user_10061: UserSchema,user_rt: UserRTSchema,context: ContextSchema,feedback: QueryFeedbackSchema,qp: QueryProcessInfoSchema,query_avg_price: QueryAvgPriceSchema,fe: FeatureExtract):
     # 1.合并实时和长期序列,并筛选
     ts_now = context.timestamp * 1000
-    click_merged_seq = combine_rt_and_long_seq(user_rt.user_click_item.item_info, user_10061.seq_click_v2, ts_now, 1500)
-    add_merged_seq = combine_rt_and_long_seq(user_rt.user_add_cart_item.item_info, user_10061.seq_cart_v2, ts_now, 1500)
-    order_merged_seq = combine_rt_and_long_seq(user_rt.user_order_item.item_info, user_10061.seq_order_v2, ts_now, 1500)
-    like_merged_seq = combine_rt_and_long_seq(user_rt.user_like_item.item_info, user_10061.seq_collect_v2, ts_now, 1500)
-    switch_color_seq = combine_rt_and_long_seq(user_rt.user_switch_color,user_10061.seq_switch_color, ts_now, 1500)
-    click_answer_seq = combine_rt_and_long_seq(user_rt.user_click_question_answer,user_10061.seq_click_question_answer, ts_now, 1500)
-    click_large_pic_seq = combine_rt_and_long_seq(user_rt.user_click_large_pic,user_10061.seq_click_large_pic, ts_now, 1500)
-    click_comment_seq = combine_rt_and_long_seq(user_rt.user_click_comment, user_10061.seq_click_comment, ts_now, 1500)
-    click_service_seq = combine_rt_and_long_seq(user_rt.user_click_customer_service, user_10061.seq_click_customer_service, ts_now, 1500)
-    find_similar_seq = combine_rt_and_long_seq(user_rt.user_find_similar, user_10061.seq_find_similar, ts_now, 1500)
+    click_merged_seq = combine_rt_and_long_seq(user_rt.user_click_item.item_info, user_10061.seq_click_v2, ts_now, 3000)
+    add_merged_seq = combine_rt_and_long_seq(user_rt.user_add_cart_item.item_info, user_10061.seq_cart_v2, ts_now, 3000)
+    order_merged_seq = combine_rt_and_long_seq(user_rt.user_order_item.item_info, user_10061.seq_order_v2, ts_now, 3000)
+    like_merged_seq = combine_rt_and_long_seq(user_rt.user_like_item.item_info, user_10061.seq_collect_v2, ts_now, 3000)
+    switch_color_seq = combine_rt_and_long_seq(user_rt.user_switch_color,user_10061.seq_switch_color, ts_now, 3000)
+    click_answer_seq = combine_rt_and_long_seq(user_rt.user_click_question_answer,user_10061.seq_click_question_answer, ts_now, 3000)
+    click_large_pic_seq = combine_rt_and_long_seq(user_rt.user_click_large_pic,user_10061.seq_click_large_pic, ts_now, 3000)
+    click_comment_seq = combine_rt_and_long_seq(user_rt.user_click_comment, user_10061.seq_click_comment, ts_now, 3000)
+    click_service_seq = combine_rt_and_long_seq(user_rt.user_click_customer_service, user_10061.seq_click_customer_service, ts_now, 3000)
+    find_similar_seq = combine_rt_and_long_seq(user_rt.user_find_similar, user_10061.seq_find_similar, ts_now, 3000)
 
     # 2.获取各种side info序列
     (click_ct2_list,click_ct3_list,click_brand_list,click_ts_gap_list,click_od_list,click_page_id_list,click_price_list) = get_seq_side_info(click_merged_seq,ts_now)
