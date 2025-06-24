@@ -245,7 +245,14 @@ def get_price_query_quantile_50_bucket(query_avg_price,click_price_list,add_pric
            ,sparse_a8_max,sparse_a8_min,sparse_a8_avg,sparse_a9_max,sparse_a9_min,sparse_a9_avg,sparse_a10_max,sparse_a10_min,sparse_a10_avg
 def get_price_query_quantile_bucket(query_avg_price,click_price_list,add_price_list,order_price_list,like_price_list,switch_price_list,clicka_price_list,clickl_price_list,clickc_price_list,clicks_price_list,find_price_list):
     # query_quantile_bucket = UI32List.variable([10,20,30,40])
-    query_quantile_bucket = F32List.variable([query_avg_price.query_quantile_10,query_avg_price.query_quantile_25,query_avg_price.query_quantile_50,query_avg_price.query_quantile_75,query_avg_price.query_quantile_90])
+    # query_quantile_bucket = F32List.variable([query_avg_price.query_quantile_10,query_avg_price.query_quantile_25,query_avg_price.query_quantile_50,query_avg_price.query_quantile_75,query_avg_price.query_quantile_90])
+    query_quantile_bucket = F32List.variable()
+    query_quantile_bucket = query_quantile_bucket.append(query_avg_price.query_quantile_10)
+    query_quantile_bucket = query_quantile_bucket.append(query_avg_price.query_quantile_25)
+    query_quantile_bucket = query_quantile_bucket.append(query_avg_price.query_quantile_50)
+    query_quantile_bucket = query_quantile_bucket.append(query_avg_price.query_quantile_75)
+    query_quantile_bucket = query_quantile_bucket.append(query_avg_price.query_quantile_90)
+
     a1 = get_price_level_list(query_quantile_bucket, click_price_list)
     a2 = get_price_level_list(query_quantile_bucket, add_price_list)
     a3 = get_price_level_list(query_quantile_bucket, order_price_list)
