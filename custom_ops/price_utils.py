@@ -622,16 +622,15 @@ def get_pirce_level(
 ):
     res = UI32.variable(-1)
     # res_list=UI32List.variable()
-    tmp=UI32.variable(0)
+    tmp = UI32.variable(0)
     tmp = loop(
             item_price_level,
             lambda i: i < item_price_level.size(),
             lambda i: cond(
                 item_price > item_price_level[i],
                 cond_true=lambda: accumulate(tmp),
-        )
+            )
     )
-    # res = res.set(tmp)
     return tmp
 
 

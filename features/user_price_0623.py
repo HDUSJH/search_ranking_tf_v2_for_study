@@ -40,16 +40,16 @@ def create_user_price0623(user_10061: UserSchema,user_rt: UserRTSchema,context: 
     find_similar_seq = combine_rt_and_long_seq(user_rt.user_find_similar, user_10061.seq_find_similar, ts_now, 1500)
 
     # 2.获取各种side info序列
-    click_ct2_list,click_ct3_list,click_brand_list,click_ts_gap_list,click_od_list,click_page_id_list,click_price_list = get_seq_side_info(click_merged_seq,ts_now)
-    add_ct2_list,add_ct3_list,add_brand_list,add_ts_gap_list,add_od_list,add_page_id_list,add_price_list = get_seq_side_info(add_merged_seq,ts_now)
-    order_ct2_list,order_ct3_list,order_brand_list,order_ts_gap_list,order_od_list,order_page_id_list,order_price_list = get_seq_side_info(order_merged_seq,ts_now)
-    like_ct2_list,like_ct3_list,like_brand_list,like_ts_gap_list,like_od_list,like_page_id_list,like_price_list = get_seq_side_info(like_merged_seq,ts_now)
-    switch_ct2_list,switch_ct3_list,switch_brand_list,switch_ts_gap_list,switch_od_list,switch_page_id_list,switch_price_list = get_seq_side_info(switch_color_seq,ts_now)
-    clicka_ct2_list,clicka_ct3_list,clicka_brand_list,clicka_ts_gap_list,clicka_od_list,clicka_page_id_list,clicka_price_list = get_seq_side_info(click_answer_seq,ts_now)
-    clickl_ct2_list,clickl_ct3_list,clickl_brand_list,clickl_ts_gap_list,clickl_od_list,clickl_page_id_list,clickl_price_list = get_seq_side_info(click_large_pic_seq,ts_now)
-    clickc_ct2_list,clickc_ct3_list,clickc_brand_list,clickc_ts_gap_list,clickc_od_list,clickc_page_id_list,clickc_price_list = get_seq_side_info(click_comment_seq,ts_now)
-    clicks_ct2_list,clicks_ct3_list,clicks_brand_list,clicks_ts_gap_list,clicks_od_list,clicks_page_id_list,clicks_price_list = get_seq_side_info(click_service_seq,ts_now)
-    find_ct2_list,find_ct3_list,find_brand_list,find_ts_gap_list,find_od_list,find_page_id_list,find_price_list = get_seq_side_info(find_similar_seq,ts_now)
+    (click_ct2_list,click_ct3_list,click_brand_list,click_ts_gap_list,click_od_list,click_page_id_list,click_price_list) = get_seq_side_info(click_merged_seq,ts_now)
+    (add_ct2_list,add_ct3_list,add_brand_list,add_ts_gap_list,add_od_list,add_page_id_list,add_price_list) = get_seq_side_info(add_merged_seq,ts_now)
+    (order_ct2_list,order_ct3_list,order_brand_list,order_ts_gap_list,order_od_list,order_page_id_list,order_price_list) = get_seq_side_info(order_merged_seq,ts_now)
+    (like_ct2_list,like_ct3_list,like_brand_list,like_ts_gap_list,like_od_list,like_page_id_list,like_price_list) = get_seq_side_info(like_merged_seq,ts_now)
+    (switch_ct2_list,switch_ct3_list,switch_brand_list,switch_ts_gap_list,switch_od_list,switch_page_id_list,switch_price_list) = get_seq_side_info(switch_color_seq,ts_now)
+    (clicka_ct2_list,clicka_ct3_list,clicka_brand_list,clicka_ts_gap_list,clicka_od_list,clicka_page_id_list,clicka_price_list) = get_seq_side_info(click_answer_seq,ts_now)
+    (clickl_ct2_list,clickl_ct3_list,clickl_brand_list,clickl_ts_gap_list,clickl_od_list,clickl_page_id_list,clickl_price_list) = get_seq_side_info(click_large_pic_seq,ts_now)
+    (clickc_ct2_list,clickc_ct3_list,clickc_brand_list,clickc_ts_gap_list,clickc_od_list,clickc_page_id_list,clickc_price_list) = get_seq_side_info(click_comment_seq,ts_now)
+    (clicks_ct2_list,clicks_ct3_list,clicks_brand_list,clicks_ts_gap_list,clicks_od_list,clicks_page_id_list,clicks_price_list) = get_seq_side_info(click_service_seq,ts_now)
+    (find_ct2_list,find_ct3_list,find_brand_list,find_ts_gap_list,find_od_list,find_page_id_list,find_price_list) = get_seq_side_info(find_similar_seq,ts_now)
     # price_list转化
     click_price_list_ratio, add_price_list_ratio, order_price_list_ratio, like_price_list_ratio, switch_price_list_ratio, clicka_price_list_ratio, clickl_price_list_ratio, clickc_price_list_ratio, clicks_price_list_ratio, find_price_list_ratio, \
     click_price_list_ratio_max, add_price_list_ratio_max, order_price_list_ratio_max, like_price_list_ratio_max, switch_price_list_ratio_max, clicka_price_list_ratio_max, clickl_price_list_ratio_max, clickc_price_list_ratio_max, clicks_price_list_ratio_max, find_price_list_ratio_max, \

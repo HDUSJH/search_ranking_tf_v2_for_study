@@ -21,8 +21,8 @@ from features.context_did10049 import create_context_features
 from features.query_avg_price_did10193 import create_query_avg_price_feature
 def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     fe = FeatureExtract(fe_name, hash_type=FepieHashType.FEPIE_HASH_LEGACY)
-    # user的col_id 在1-100
     user = UserSchema.entity_of(level=0, did=10060)
+    # user的col_id 在1-100
     create_user_feautres(user, fe)
     # qp的col_id 在101-113
     qp = QueryProcessInfoSchema.entity_of(level=0, did=10050)

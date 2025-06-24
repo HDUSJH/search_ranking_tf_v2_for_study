@@ -142,7 +142,7 @@ def get_seq_side_info(user_seq: Union[List, PBRepeatedPrimitiveField, PBRepeated
     pagetype_list = UI32List.variable()
     count = UI32.variable(0)
     last_ts = UI64.variable(0)
-    (ct2_list, ct3_list, brand_list,ts_gap_list, od_list, pagetype_list,price_list) = loop(
+    (ct2_list, ct3_list, brand_list, ts_gap_list, od_list, pagetype_list, price_list) = loop(
         user_seq,
         lambda i: logical_all(i < user_seq.size()),
         lambda i: (
@@ -150,14 +150,14 @@ def get_seq_side_info(user_seq: Union[List, PBRepeatedPrimitiveField, PBRepeated
             ct2_list.append(user_seq[i][FiledIndex.ct2_id.value]),
             brand_list.append(user_seq[i][FiledIndex.brand_id.value]),
             ts_gap_list.append(ts_now - user_seq[i][FiledIndex.timestamp.value]),
-            pagetype_list.append(user_seq[i][FiledIndex.pagetype.value]),
-            accumulate(count),
             od_list.append(count),
-            last_ts.set(user_seq[i][FiledIndex.timestamp.value]),
+            pagetype_list.append(user_seq[i][FiledIndex.pagetype.value]),
+            # accumulate(count),
+            # last_ts.set(user_seq[i][FiledIndex.timestamp.value]),
             price_list.append(user_seq[i][FiledIndex.price.value])
         )
     )
-    return (ct2_list,ct3_list,brand_list, ts_gap_list, od_list, pagetype_list,price_list)
+    return (ct2_list,ct3_list,brand_list,ts_gap_list,od_list,pagetype_list,price_list)
 
 def get_max_min_avg_in_bucket(seq_1:Union[List, PBRepeatedPrimitiveField, PBRepeatedNestedField],query_quantile_50):
     price_max = max_value(seq_1, F32.variable(0.0))/query_quantile_50
@@ -209,44 +209,45 @@ def get_price_query_quantile_50_bucket(query_avg_price,click_price_list,add_pric
     a9 = sparse_seq(clicks_price_list,709,fixed_length=200,field_func=lambda x: segment(x/fenmu, query_quantile_50_bucket))
     a10 = sparse_seq(find_price_list,710,fixed_length=200,field_func=lambda x: segment(x/fenmu, query_quantile_50_bucket))
     # 求统计值
-    sparse_a1_max = sparse(max_value(click_price_list),701)
-    sparse_a1_min = sparse(min_value(click_price_list), 701)
+    sparse_a1_max = sparse(max_value(click_price_list,999999.9),701)
+    sparse_a1_min = sparse(min_value(click_price_list,0.0), 701)
     sparse_a1_avg = sparse(mean(click_price_list), 701)
-    sparse_a2_max = sparse(max_value(add_price_list),702)
-    sparse_a2_min = sparse(min_value(add_price_list), 702)
+    sparse_a2_max = sparse(max_value(add_price_list,999999.9),702)
+    sparse_a2_min = sparse(min_value(add_price_list,0.0), 702)
     sparse_a2_avg = sparse(mean(add_price_list), 702)
-    sparse_a3_max = sparse(max_value(order_price_list),703)
-    sparse_a3_min = sparse(min_value(order_price_list), 703)
+    sparse_a3_max = sparse(max_value(order_price_list,999999.9),703)
+    sparse_a3_min = sparse(min_value(order_price_list,0.0), 703)
     sparse_a3_avg = sparse( mean(order_price_list), 703)
-    sparse_a4_max = sparse(max_value(like_price_list),704)
-    sparse_a4_min = sparse(min_value(like_price_list), 704)
+    sparse_a4_max = sparse(max_value(like_price_list,999999.9),704)
+    sparse_a4_min = sparse(min_value(like_price_list,0.0), 704)
     sparse_a4_avg = sparse(mean(like_price_list), 704)
-    sparse_a5_max = sparse( max_value(switch_price_list),705)
-    sparse_a5_min = sparse(min_value(switch_price_list), 705)
+    sparse_a5_max = sparse( max_value(switch_price_list,999999.9),705)
+    sparse_a5_min = sparse(min_value(switch_price_list,0.0), 705)
     sparse_a5_avg = sparse(mean(switch_price_list), 705)
-    sparse_a6_max = sparse(max_value(clicka_price_list),706)
-    sparse_a6_min = sparse(min_value(clicka_price_list), 706)
+    sparse_a6_max = sparse(max_value(clicka_price_list,999999.9),706)
+    sparse_a6_min = sparse(min_value(clicka_price_list,0.0), 706)
     sparse_a6_avg = sparse( mean(clicka_price_list), 706)
-    sparse_a7_max = sparse(max_value(clickl_price_list),707)
-    sparse_a7_min = sparse( min_value(clickl_price_list), 707)
+    sparse_a7_max = sparse(max_value(clickl_price_list,999999.9),707)
+    sparse_a7_min = sparse( min_value(clickl_price_list,0.0), 707)
     sparse_a7_avg = sparse(mean(clickl_price_list), 707)
-    sparse_a8_max = sparse(max_value(clickc_price_list),708)
-    sparse_a8_min = sparse(min_value(clickc_price_list), 708)
+    sparse_a8_max = sparse(max_value(clickc_price_list,999999.9),708)
+    sparse_a8_min = sparse(min_value(clickc_price_list,0.0), 708)
     sparse_a8_avg = sparse(mean(clickc_price_list), 708)
-    sparse_a9_max = sparse(max_value(clicks_price_list),709)
-    sparse_a9_min = sparse(min_value(clicks_price_list), 709)
+    sparse_a9_max = sparse(max_value(clicks_price_list,999999.9),709)
+    sparse_a9_min = sparse(min_value(clicks_price_list,0.0), 709)
     sparse_a9_avg = sparse(mean(clicks_price_list), 709)
-    sparse_a10_max = sparse(max_value(find_price_list),710)
-    sparse_a10_min = sparse(min_value(find_price_list), 710)
+    sparse_a10_max = sparse(max_value(find_price_list,999999.9),710)
+    sparse_a10_min = sparse(min_value(find_price_list,0.0), 710)
     sparse_a10_avg = sparse(mean(find_price_list), 710)
 
     return a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,sparse_a1_max,sparse_a1_min,sparse_a1_avg,sparse_a2_max,sparse_a2_min,sparse_a2_avg,sparse_a3_max,sparse_a3_min,sparse_a3_avg \
            ,sparse_a4_max,sparse_a4_min,sparse_a4_avg,sparse_a5_max,sparse_a5_min,sparse_a5_avg,sparse_a6_max,sparse_a6_min,sparse_a6_avg,sparse_a7_max,sparse_a7_min,sparse_a7_avg \
            ,sparse_a8_max,sparse_a8_min,sparse_a8_avg,sparse_a9_max,sparse_a9_min,sparse_a9_avg,sparse_a10_max,sparse_a10_min,sparse_a10_avg
 def get_price_query_quantile_bucket(query_avg_price,click_price_list,add_price_list,order_price_list,like_price_list,switch_price_list,clicka_price_list,clickl_price_list,clickc_price_list,clicks_price_list,find_price_list):
-    query_quantile_bucket = [query_avg_price.query_quantile_10,query_avg_price.query_quantile_25,query_avg_price.query_quantile_50,query_avg_price.query_quantile_75,query_avg_price.query_quantile_90]
+    # query_quantile_bucket = UI32List.variable([10,20,30,40])
+    query_quantile_bucket = F32List.variable([query_avg_price.query_quantile_10,query_avg_price.query_quantile_25,query_avg_price.query_quantile_50,query_avg_price.query_quantile_75,query_avg_price.query_quantile_90])
     a1 = get_price_level_list(query_quantile_bucket, click_price_list)
-    a2= get_price_level_list(query_quantile_bucket, add_price_list)
+    a2 = get_price_level_list(query_quantile_bucket, add_price_list)
     a3 = get_price_level_list(query_quantile_bucket, order_price_list)
     a4 = get_price_level_list(query_quantile_bucket, like_price_list)
     a5 = get_price_level_list(query_quantile_bucket, switch_price_list)
@@ -256,35 +257,35 @@ def get_price_query_quantile_bucket(query_avg_price,click_price_list,add_price_l
     a9 = get_price_level_list(query_quantile_bucket, clicks_price_list)
     a10 = get_price_level_list(query_quantile_bucket, find_price_list)
     # 求统计值
-    sparse_a1_max = sparse(max_value(a1),711)
-    sparse_a1_min = sparse(min_value(a1), 711)
+    sparse_a1_max = sparse(max_value(a1,999999),711)
+    sparse_a1_min = sparse(min_value(a1,0), 711)
     sparse_a1_avg = sparse(mean(a1), 711)
-    sparse_a2_max = sparse(max_value(a2),712)
-    sparse_a2_min = sparse(min_value(a2), 712)
+    sparse_a2_max = sparse(max_value(a2,999999),712)
+    sparse_a2_min = sparse(min_value(a2,0), 712)
     sparse_a2_avg = sparse(mean(a2), 712)
-    sparse_a3_max = sparse(max_value(a3),713)
-    sparse_a3_min = sparse(min_value(a3), 713)
+    sparse_a3_max = sparse(max_value(a3,999999),713)
+    sparse_a3_min = sparse(min_value(a3,0), 713)
     sparse_a3_avg = sparse(mean(a3), 713)
-    sparse_a4_max = sparse(max_value(a4),714)
-    sparse_a4_min = sparse(min_value(a4), 714)
+    sparse_a4_max = sparse(max_value(a4,999999),714)
+    sparse_a4_min = sparse(min_value(a4,0), 714)
     sparse_a4_avg = sparse(mean(a4), 714)
-    sparse_a5_max = sparse(max_value(a5),715)
-    sparse_a5_min = sparse(min_value(a5), 715)
+    sparse_a5_max = sparse(max_value(a5,999999),715)
+    sparse_a5_min = sparse(min_value(a5,0), 715)
     sparse_a5_avg = sparse(mean(a5), 715)
-    sparse_a6_max = sparse(max_value(a6),716)
-    sparse_a6_min = sparse(min_value(a6), 716)
+    sparse_a6_max = sparse(max_value(a6,999999),716)
+    sparse_a6_min = sparse(min_value(a6,0), 716)
     sparse_a6_avg = sparse(mean(a6), 716)
-    sparse_a7_max = sparse(max_value(a7),717)
-    sparse_a7_min = sparse(min_value(a7), 717)
+    sparse_a7_max = sparse(max_value(a7,999999),717)
+    sparse_a7_min = sparse(min_value(a7,0), 717)
     sparse_a7_avg = sparse(mean(a7), 717)
-    sparse_a8_max = sparse(max_value(a8),718)
-    sparse_a8_min = sparse(min_value(a8), 718)
+    sparse_a8_max = sparse(max_value(a8,999999),718)
+    sparse_a8_min = sparse(min_value(a8,0), 718)
     sparse_a8_avg = sparse(mean(a8), 718)
-    sparse_a9_max = sparse(max_value(a9),719)
-    sparse_a9_min = sparse(min_value(a9), 719)
+    sparse_a9_max = sparse(max_value(a9,999999),719)
+    sparse_a9_min = sparse(min_value(a9,0), 719)
     sparse_a9_avg = sparse(mean(a9), 719)
-    sparse_a10_max = sparse(max_value(a10),720)
-    sparse_a10_min = sparse(min_value(a10), 720)
+    sparse_a10_max = sparse(max_value(a10,999999),720)
+    sparse_a10_min = sparse(min_value(a10,0), 720)
     sparse_a10_avg = sparse(mean(a10), 720)
 
     a1s = sparse_seq(a1, 711, fixed_length=200)
@@ -317,8 +318,10 @@ def get_hardsearch_seq_from_ct2(seq,target_info,fix_length):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
+                # qp_cat2_int32=qp.query_proc_intent.cate2
+                # qp_cat3_int32_list = qp.query_process_result.cat3
+                seq[i][FiledIndex.ct2_id.value] == target_info,
                 # match_in(seq[i][FiledIndex.ct2_id.value],target_info)>0,
-                logical_and(match_in(seq[i][FiledIndex.ct2_id.value],target_info)>0,price_list.size()<=fix_length),
                 cond_true=lambda :(
                     accumulate(count),
                     ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
@@ -333,7 +336,9 @@ def get_hardsearch_seq_from_ct2(seq,target_info,fix_length):
             )
         )
     )
-    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    # return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    return (ct2_list[:fix_length],ct3_list[:fix_length],brand_list[:fix_length], ts_list[:fix_length], od_list[:fix_length], page_type_list[:fix_length],price_list[:fix_length])
+
 
 def get_hardsearch_seq_from_qfbrand(seq,target_info,fix_length):
     count = UI32.variable(0)
@@ -351,8 +356,7 @@ def get_hardsearch_seq_from_qfbrand(seq,target_info,fix_length):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
-                # match_in(seq[i][FiledIndex.brand_id.value],target_info)>0,
-                logical_and(match_in(seq[i][FiledIndex.brand_id.value], target_info) > 0,price_list.size() <= fix_length),
+                seq[i][FiledIndex.brand_id.value] == target_info,
                 cond_true=lambda :(
                     accumulate(count),
                     ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
@@ -367,7 +371,9 @@ def get_hardsearch_seq_from_qfbrand(seq,target_info,fix_length):
             )
         )
     )
-    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    # return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    return (ct2_list[:fix_length],ct3_list[:fix_length],brand_list[:fix_length], ts_list[:fix_length], od_list[:fix_length], page_type_list[:fix_length],price_list[:fix_length])
+
 def get_hardsearch_seq_from_brandlist(seq,target_info,fix_length):
     count = UI32.variable(0)
     ct2_list = UI32List.variable()
@@ -384,8 +390,7 @@ def get_hardsearch_seq_from_brandlist(seq,target_info,fix_length):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
-                # match_in(seq[i][FiledIndex.brand_id.value],target_info)>0,
-                logical_and(match_in(seq[i][FiledIndex.brand_id.value], target_info) > 0,price_list.size() <= fix_length),
+                match_in(seq[i][FiledIndex.brand_id.value],target_info)>0,
                 cond_true=lambda :(
                     accumulate(count),
                     ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
@@ -400,7 +405,9 @@ def get_hardsearch_seq_from_brandlist(seq,target_info,fix_length):
             )
         )
     )
-    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    # return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    return (ct2_list[:fix_length],ct3_list[:fix_length],brand_list[:fix_length], ts_list[:fix_length], od_list[:fix_length], page_type_list[:fix_length],price_list[:fix_length])
+
 def get_hardsearch_seq_from_ct3list(seq,target_info,fix_length):
     count = UI32.variable(0)
     ct2_list = UI32List.variable()
@@ -417,8 +424,7 @@ def get_hardsearch_seq_from_ct3list(seq,target_info,fix_length):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
-                # match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
-                logical_and(match_in(seq[i][FiledIndex.ct3_id.value], target_info) > 0,price_list.size() <= fix_length),
+                match_in(seq[i][FiledIndex.ct3_id.value],target_info)>0,
                 cond_true=lambda :(
                     accumulate(count),
                     ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
@@ -433,7 +439,9 @@ def get_hardsearch_seq_from_ct3list(seq,target_info,fix_length):
             )
         )
     )
-    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    # return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    return (ct2_list[:fix_length],ct3_list[:fix_length],brand_list[:fix_length], ts_list[:fix_length], od_list[:fix_length], page_type_list[:fix_length],price_list[:fix_length])
+
 def get_hardsearch_seq_from_qfct3(seq,target_info,fix_length):
     count = UI32.variable(0)
     ct2_list = UI32List.variable()
@@ -450,8 +458,7 @@ def get_hardsearch_seq_from_qfct3(seq,target_info,fix_length):
         lambda i:i<seq.size(),
         lambda i:(
             cond(
-                # match_in(seq[i][FiledIndex.brand_id.value],target_info)>0,
-                logical_and(match_in(seq[i][FiledIndex.brand_id.value], target_info) > 0,price_list.size() <= fix_length),
+                seq[i][FiledIndex.brand_id.value] == target_info,
                 cond_true=lambda :(
                     accumulate(count),
                     ct2_list.append(seq[i][FiledIndex.ct2_id.value]),
@@ -466,4 +473,5 @@ def get_hardsearch_seq_from_qfct3(seq,target_info,fix_length):
             )
         )
     )
-    return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    # return (ct2_list,ct3_list,brand_list, ts_list, od_list, page_type_list,price_list)
+    return (ct2_list[:fix_length],ct3_list[:fix_length],brand_list[:fix_length], ts_list[:fix_length], od_list[:fix_length], page_type_list[:fix_length],price_list[:fix_length])
