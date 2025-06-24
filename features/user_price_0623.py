@@ -192,7 +192,9 @@ def create_user_price0623(user_10061: UserSchema,user_rt: UserRTSchema,context: 
         get_price_query_quantile_bucket(query_avg_price, same_qfct3_click_price_list, same_qfct3_add_price_list,same_qfct3_order_price_list, same_qfct3_like_price_list,same_qfct3_switch_price_list, same_qfct3_clicka_price_list,same_qfct3_clickl_price_list, same_qfct3_clickc_price_list,same_qfct3_clicks_price_list, same_qfct3_find_price_list)
 
 
-    user_price_fe = {
+    # user_price_fe =
+    fe.save_by_dict(
+        {
         # 1.合并实时和长期的原始序列
         "up0617_sparse_seq_click_ct2_list": sparse_seq(click_ct2_list, 610, fixed_length=200),
         "up0617_sparse_seq_click_ct3_list": sparse_seq(click_ct3_list, 609, fixed_length=200),
@@ -1311,8 +1313,7 @@ def create_user_price0623(user_10061: UserSchema,user_rt: UserRTSchema,context: 
         "up0617_sparse_same_brand_find_price_list_quantile_avg": same_brand_find_price_list_quantile_avg,
 
     }
-
-    return user_price_fe
+    )
 
 
 
