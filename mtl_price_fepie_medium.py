@@ -15,18 +15,9 @@ from schema.QueryAvgPrice import QueryAvgPriceSchema
 # 特征处理
 from features.qp_did10050 import create_qp_features
 from features.query_feedback_did10002 import create_query_feedback_features
-from features.user_did10060 import create_user_feautres,create_user_feautres_v2
-from features.user_rt_did10063 import create_user_rt_feature
+from features.user_did10060 import create_user_feautres
+from features.user_price_0623 import create_user_price0623
 from features.context_did10049 import create_context_features
-from features.user_query_rt_did10075 import create_user_query_rt
-from features.user_rt_price import create_user_rt_price
-from features.user_rt_0108 import create_user_rt_price0108
-
-# 特征交叉处理
-from features.qf_cross_user import qf_cross_user,qf_cross_user_v2,qf_cross_user_rt
-from features.user_cross_qp_cross_qf import create_u_qp_qf
-# 新建特征处理
-from features.user_price_did10186 import create_user_price_feature
 from features.query_avg_price_did10193 import create_query_avg_price_feature
 def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     fe = FeatureExtract(fe_name, hash_type=FepieHashType.FEPIE_HASH_LEGACY)
@@ -45,6 +36,10 @@ def mtl_price_fepie_v1(fe_name) -> FeatureExtract:
     # 统计值分位数，dense值
     query_avg_price = QueryAvgPriceSchema.entity_of(level=0, did=10193)
     create_query_avg_price_feature(query_avg_price, fe)
+    # 用户行为序列（价格特征）
+    user_10061 = UserSchema.entity_of(level=0, did=10061)
+    user_rt = UserRTSchema.entity_of(level=0, did=10063)
+    create_user_price0623(user_10061,user_rt,context,feedback,qp,query_avg_price,fe)
 
     return fe
 
