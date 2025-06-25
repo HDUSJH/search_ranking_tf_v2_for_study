@@ -105,7 +105,9 @@ def combine_rt_and_long_seq(
 
     merged_seq, count = loop(
         user_seq,
-        lambda i: logical_all(i < user_seq.size(), count < seq_len, user_seq[i].timestamp * 1000 > timestamp_730d_ago,user_rt_seq[i].price>0),
+        # lambda i: logical_all(i < user_seq.size(), count < seq_len, user_seq[i].timestamp * 1000 > timestamp_730d_ago,user_rt_seq[i].price>0),
+        lambda i: logical_all(i < user_seq.size(), count < seq_len, user_seq[i].timestamp * 1000 > timestamp_730d_ago,user_seq[i].price > 0),
+
         lambda i: cond(
             user_seq[i].timestamp * 1000 < last_ts,
             cond_true=lambda: (
