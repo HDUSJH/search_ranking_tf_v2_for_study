@@ -13,6 +13,52 @@ def get_optimizer(optimizer, lr):
         optimizer = ts.optimizer.Adam(learning_rate=lr)
     return optimizer
 
+def extract_fea(features,key,mode):
+    CSR_INDEX_POSTFIX = "_index"
+    CSR_OFFSET_POSTFIX = "_offset"
+    if mode == "serving":
+        # 逻辑:推理时将ids转化成csr格式的fea_ids
+        # fea_ids = SimpleCSRFeature(
+        #         features[f"{key}{CSR_INDEX_POSTFIX}"],
+        #         features[f"{key}{CSR_OFFSET_POSTFIX}"])
+        fea_ids = features[key]
+    else:
+        # 逻辑:非推理时将ids回退成普通格式的fea_ids
+        # 注释:csr格式的样本会input_fn的时候解析，所以同样不需要做额外处理
+        fea_ids = features[key]
+    return fea_ids
+
+
+def remove_attn_feas(features, attn_feature_list, redund_attn_feas, mode):
+    CSR_INDEX_POSTFIX = "_index"
+    CSR_OFFSET_POSTFIX = "_offset"
+    attn_feas = {}
+    feas = {}
+
+    if mode == "serving":
+        # attn_feature_list2 = []
+        # attn_feature_list2.extend([k + CSR_INDEX_POSTFIX for k in attn_feature_list])
+        # attn_feature_list2.extend([k + CSR_OFFSET_POSTFIX for k in attn_feature_list])
+        # redund_attn_feas2 = []
+        # redund_attn_feas2.extend([k + CSR_INDEX_POSTFIX for k in redund_attn_feas])
+        # redund_attn_feas2.extend([k + CSR_OFFSET_POSTFIX for k in redund_attn_feas])
+        # 非csr的
+        attn_feature_list2 = attn_feature_list
+        redund_attn_feas2 = redund_attn_feas
+    else:
+        attn_feature_list2 = attn_feature_list
+        redund_attn_feas2 = redund_attn_feas
+    for k, v in features.items():
+        if k in redund_attn_feas2:
+            attn_feas[k] = v
+            feas[k] = v
+        elif k in attn_feature_list2:
+            attn_feas[k] = v
+        else:
+            feas[k] = v
+
+    return feas, attn_feas
+
 
 def safe_log_sigmoid(logits):
     zeros = tf.zeros_like(logits, dtype=logits.dtype)

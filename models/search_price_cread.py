@@ -320,13 +320,8 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build mmoe -------")
 
     tower = 'ratio'
-    expert_out = experts_layer_with_dice(fc_inputs, is_train,
-                                         task_yaml["expert_layers"],
-                                         task_yaml["expert_dim"],
-                                         task_yaml['l2_reg'],
-                                         scope=tower + '_expert',
-                                         use_bn=task_yaml['use_bn'],
-                                         kernel_initializer=kernel_initializer)
+    expert_out = experts_layer_with_dice(fc_inputs, is_train,task_yaml["expert_layers"],task_yaml["expert_dim"],task_yaml['l2_reg'],
+                                         scope=tower + '_expert',use_bn=task_yaml['use_bn'],kernel_initializer=kernel_initializer)
 
     head_layers = task_yaml[tower + "_head_layers"]
     if task_yaml['enable_dcn']:
@@ -370,7 +365,6 @@ def model_fn(features, mode, params):
         logit = tf.reshape(y, shape=[-1], name="logit")
         tower2logit[tower] = logit
         tower2pred[tower] = tf.nn.sigmoid(logit, name="pred_" + tower)
-
         tf.compat.v1.summary.histogram('pred/deep_{}'.format(tower), tower2y_deep[tower])
     # tower2pred['ratio'] 是 towers 中每个tower的pred的和buckets相邻差的加权平均
     new_buckets = [0] + buckets

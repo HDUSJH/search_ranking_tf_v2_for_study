@@ -219,7 +219,6 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
     logging.info("the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
     return sparse_fc_inputs, max_fe_map, min_fe_map, dcn_feat_map
 
-
 def get_sparse_seq_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
     task_yaml = conf_parser.task_yaml
     sparse_seq_map = collections.OrderedDict()

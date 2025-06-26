@@ -183,26 +183,44 @@ def build_fc_nets(inputs, hidden_units,
     return inputs
 
 
-# def build_fc_nets(inputs, hidden_units, l2_reg=None, is_training=True, activates=[], scope=None, use_bn=False, use_ln=False, use_bias=True, use_name=False):
-#     assert len(hidden_units) == len(activates)
-#     for idx, units in enumerate(hidden_units):
-#         if use_bn:
-#             if use_name:
-#                 inputs = tf.compat.v1.layers.batch_normalization(inputs, training=is_training, name=f"batch_normalization_{scope}_{idx}")
-#             else:
-#                 inputs = tf.compat.v1.layers.batch_normalization(inputs, training=is_training)
-
-#            # inputs = tf.compat.v1.layers.batch_normalization(inputs, training=is_training)
-#         if use_ln:
-#             inputs = tf.keras.layers.LayerNormalization(axis=-1, trainable=is_training)(inputs)
-#         inputs = tf.compat.v1.layers.dense(inputs=inputs,
-#                                            units=units,
-#                                            activation=activates[idx],
-#                                            use_bias=use_bias,
-#                                            kernel_initializer=tf.compat.v1.keras.initializers.get(FLAGS.kernel_initializer) if FLAGS.kernel_initializer else None,
-#                                            kernel_regularizer=tf.keras.regularizers.l2(l2_reg) if l2_reg else None,
-#                                            name="mlp_{}_{}".format(scope, idx),
-#                                            trainable=is_training,
-#                                            reuse=tf.compat.v1.AUTO_REUSE
-#                                            )
-#     return inputs
+def experts_layer_with_mmoe(fc_inputs, is_training,
+                            expert_layers,
+                            expert_dim,
+                            l2_reg=None,
+                            scope=None,
+                            use_bn=False,
+                            use_bias=True,
+                            kernel_initializer=None):
+    expert_embs = []
+    shared_bottom=fc_inputs
+    for i, layer in enumerate(expert_layers):
+        expert_emb = build_fc_net2(shared_bottom,
+                                  layer,
+                                  l2_reg=l2_reg,
+                                  is_training=is_training,
+                                  scope='expert_{}'.format(i),
+                                  use_bn=use_bn,
+                                  kernel_initializer=kernel_initializer)
+        expert_embs.append(expert_emb)  # [-1,E]
+    gate = tf.compat.v1.layers.dense(inputs=shared_bottom,
+                                     units=32,
+                                     use_bias=use_bias,
+                                     kernel_initializer=None,
+                                     name="gate_{}_1".format(scope),
+                                     trainable=is_training
+                                     )
+    if use_bn:
+      gate = tf.compat.v1.layers.batch_normalization(gate, training=is_training,name='batch_normalization_{}_gate'.format(scope))
+    gate = tf.compat.v1.layers.dense(inputs=gate,
+                                     units=len(expert_embs),
+                                     use_bias=use_bias,
+                                     kernel_initializer=None,
+                                     name="gate_{}_2".format(scope),
+                                     trainable=is_training
+                                     )
+    gate = tf.nn.softmax(gate, axis=1)
+    experts_fea = tf.stack(expert_embs, axis=1)
+    gate = tf.expand_dims(gate, -1)
+    expert_out = tf.multiply(experts_fea, gate)
+    expert_out = tf.reduce_sum(expert_out, axis=1)
+    return expert_out
