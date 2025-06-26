@@ -1,12 +1,5 @@
 #!/usr/bin/env python
 # coding=utf-8
-
-"""
-Name:        multi-task
-Author:      jerry01.he
-Created:     2020/1/13 12:00
-"""
-
 import os
 import tensorflow as tf
 import tensorps_tf as ts
@@ -106,20 +99,6 @@ def cal_seq_att(rtclk_goods,rtclk_spu,rtclk_ct3,rtclk_brand,rtclk_tm,rtclk_od,ta
     rtclk_tm_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,rtclk_tm,'attn_seq_emb_lookup_rtclk_tm_emb',features['dense_ts'][0], batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
     rtclk_od_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,rtclk_od,'attn_seq_emb_lookup_rtclk_od_emb',features['dense_ts'][0], batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
 
-    #last_rtclk_goods_emb=rtclk_goods_emb[:,0,:]
-    #last_rtclk_spu_emb=rtclk_spu_emb[:,0,:]
-    #last_rtclk_ct3_emb=rtclk_ct3_emb[:,0,:]
-    #last_rtclk_brand_emb=rtclk_brand_emb[:,0,:]
-    #last_rtclk_tm_emb=rtclk_tm_emb[:,0,:]
-    #last_rtclk_tm_emb=tf.compat.v1.Print(last_rtclk_tm_emb,[rtclk_same,rtclk_goods_emb,rtclk_ct3_emb,
-    #                                                        rtclk_brand_emb,rtclk_tm_emb,rtclk_od_emb],
-                                                             #message='cal_seq_att_'+scope,summarize=100)
-    #rtclk_attention_qk_lst=[tagt_goods_emb,tagt_ct3_emb,tagt_brand_emb,
-    #                        rtclk_goods_emb,rtclk_ct3_emb,rtclk_brand_emb,rtclk_same,
-    #                        rtclk_tm_emb,rtclk_od_emb,query_emb,
-    #                        tagt_goods_emb*rtclk_goods_emb,tagt_ct3_emb*rtclk_ct3_emb,
-    #                        tagt_brand_emb*rtclk_brand_emb,
-    #                        query_emb*tf.concat([rtclk_goods_emb,rtclk_ct3_emb,rtclk_brand_emb],axis=-1)]
     rtclk_attention_qk_lst=[tagt_goods_emb,tagt_spu_emb,tagt_ct3_emb,tagt_brand_emb,
                             rtclk_goods_emb,rtclk_spu_emb,rtclk_ct3_emb,rtclk_brand_emb,rtclk_same,
                             rtclk_tm_emb,rtclk_od_emb,rtclk_samespu,
@@ -137,32 +116,57 @@ def cal_seq_att(rtclk_goods,rtclk_spu,rtclk_ct3,rtclk_brand,rtclk_tm,rtclk_od,ta
 
 def model_fn(features, mode, params):
     logging.info("[DEBUG] params.args.task_steps:{}".format(params.args.task_steps))
-
-    datetime_now = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
     logging.info("features : {}".format(features))
     task_yaml = params.task_yaml
     feature_conf = params.feature_conf
-    goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
-    
-    # 我这特征没有
-    dense_ts = tf.cast(features['dense_ts'], tf.uint32)
-    features['dense_ts'] = dense_ts
+
     # 新加的部分1
-    attn_feature_list=['sparse_seq_all_clkrt_g','sparse_seq_all_clkrt_s','sparse_seq_all_clkrt_c','sparse_seq_all_clkrt_b','sparse_seq_all_clkrt_tm','sparse_seq_all_clkrt_od',
-                       'sparse_seq_ct3_clkrt_g','sparse_seq_ct3_clkrt_s','sparse_seq_ct3_clkrt_c','sparse_seq_ct3_clkrt_b','sparse_seq_ct3_clkrt_tm','sparse_seq_ct3_clkrt_od',
-                       'sparse_seq_all_colrt_g','sparse_seq_all_colrt_c','sparse_seq_all_colrt_s','sparse_seq_all_colrt_b','sparse_seq_all_colrt_tm','sparse_seq_all_colrt_od',
-                        'sparse_seq_ct3_colrt_g','sparse_seq_ct3_colrt_c','sparse_seq_ct3_colrt_b','sparse_seq_ct3_colrt_s','sparse_seq_ct3_colrt_tm','sparse_seq_ct3_colrt_od',
-                       'sparse_seq_all_cartrt_g','sparse_seq_all_cartrt_s','sparse_seq_all_cartrt_c','sparse_seq_all_cartrt_b','sparse_seq_all_cartrt_tm','sparse_seq_all_cartrt_od',
-                       'sparse_seq_ct3_cartrt_g','sparse_seq_ct3_cartrt_c','sparse_seq_ct3_cartrt_s','sparse_seq_ct3_cartrt_b','sparse_seq_ct3_cartrt_tm','sparse_seq_ct3_cartrt_od',
-                       'sparse_seq_all_odrt_g','sparse_seq_all_odrt_c','sparse_seq_all_odrt_b','sparse_seq_all_odrt_s','sparse_seq_all_odrt_tm','sparse_seq_all_odrt_od',
-                       'sparse_seq_ct3_odrt_g','sparse_seq_ct3_odrt_c','sparse_seq_ct3_odrt_b','sparse_seq_ct3_odrt_tm','sparse_seq_ct3_odrt_s','sparse_seq_ct3_odrt_od']
+    attn_feature_list = ['up0617_sparse_seq_click_ct2_list','up0617_sparse_seq_click_ct3_list','up0617_sparse_seq_click_brand_list','up0617_sparse_seq_click_ts_gap_list','up0617_sparse_seq_click_od_list','up0617_sparse_seq_click_page_id_list','up0617_sparse_seq_click_price_list_ratio','up0617_sparse_seq_click_price_list_quantile',
+                         'up0617_sparse_seq_add_ct2_list', 'up0617_sparse_seq_add_ct3_list','up0617_sparse_seq_add_brand_list', 'up0617_sparse_seq_add_ts_gap_list','up0617_sparse_seq_add_od_list', 'up0617_sparse_seq_add_page_id_list','up0617_sparse_seq_add_price_list_ratio', 'up0617_sparse_seq_add_price_list_quantile',
+                         'up0617_sparse_seq_order_ct2_list', 'up0617_sparse_seq_order_ct3_list','up0617_sparse_seq_order_brand_list', 'up0617_sparse_seq_order_ts_gap_list','up0617_sparse_seq_order_od_list', 'up0617_sparse_seq_order_page_id_list','up0617_sparse_seq_order_price_list_ratio', 'up0617_sparse_seq_order_price_list_quantile',
+                         'up0617_sparse_seq_like_ct2_list', 'up0617_sparse_seq_like_ct3_list','up0617_sparse_seq_like_brand_list', 'up0617_sparse_seq_like_ts_gap_list','up0617_sparse_seq_like_od_list', 'up0617_sparse_seq_like_page_id_list','up0617_sparse_seq_like_price_list_ratio', 'up0617_sparse_seq_like_price_list_quantile',
+                         'up0617_sparse_seq_switch_ct2_list', 'up0617_sparse_seq_switch_ct3_list','up0617_sparse_seq_switch_brand_list', 'up0617_sparse_seq_switch_ts_gap_list','up0617_sparse_seq_switch_od_list', 'up0617_sparse_seq_switch_page_id_list','up0617_sparse_seq_switch_price_list_ratio', 'up0617_sparse_seq_switch_price_list_quantile',
+                         'up0617_sparse_seq_clicka_ct2_list', 'up0617_sparse_seq_clicka_ct3_list','up0617_sparse_seq_clicka_brand_list', 'up0617_sparse_seq_clicka_ts_gap_list','up0617_sparse_seq_clicka_od_list', 'up0617_sparse_seq_clicka_page_id_list','up0617_sparse_seq_clicka_price_list_ratio', 'up0617_sparse_seq_clicka_price_list_quantile',
+                         'up0617_sparse_seq_clickl_ct2_list', 'up0617_sparse_seq_clickl_ct3_list','up0617_sparse_seq_clickl_brand_list', 'up0617_sparse_seq_clickl_ts_gap_list','up0617_sparse_seq_clickl_od_list', 'up0617_sparse_seq_clickl_page_id_list','up0617_sparse_seq_clickl_price_list_ratio', 'up0617_sparse_seq_clickl_price_list_quantile',
+                         'up0617_sparse_seq_clickc_ct2_list', 'up0617_sparse_seq_clickc_ct3_list','up0617_sparse_seq_clickc_brand_list', 'up0617_sparse_seq_clickc_ts_gap_list','up0617_sparse_seq_clickc_od_list', 'up0617_sparse_seq_clickc_page_id_list','up0617_sparse_seq_clickc_price_list_ratio', 'up0617_sparse_seq_clickc_price_list_quantile',
+                         'up0617_sparse_seq_clicks_ct2_list', 'up0617_sparse_seq_clicks_ct3_list','up0617_sparse_seq_clicks_brand_list', 'up0617_sparse_seq_clicks_ts_gap_list','up0617_sparse_seq_clicks_od_list', 'up0617_sparse_seq_clicks_page_id_list','up0617_sparse_seq_clicks_price_list_ratio', 'up0617_sparse_seq_clicks_price_list_quantile',
+                         'up0617_sparse_seq_find_ct2_list', 'up0617_sparse_seq_find_ct3_list','up0617_sparse_seq_find_brand_list', 'up0617_sparse_seq_find_ts_gap_list','up0617_sparse_seq_find_od_list', 'up0617_sparse_seq_find_page_id_list','up0617_sparse_seq_find_price_list_ratio', 'up0617_sparse_seq_find_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_click_ct2_list', 'up0617_sparse_seq_same_ct2_click_ct3_list','up0617_sparse_seq_same_ct2_click_brand_list', 'up0617_sparse_seq_same_ct2_click_ts_gap_list','up0617_sparse_seq_same_ct2_click_od_list', 'up0617_sparse_seq_same_ct2_click_page_id_list','up0617_sparse_seq_same_ct2_click_price_list_ratio','up0617_sparse_seq_same_ct2_click_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_add_ct2_list', 'up0617_sparse_seq_same_ct2_add_ct3_list','up0617_sparse_seq_same_ct2_add_brand_list', 'up0617_sparse_seq_same_ct2_add_ts_gap_list','up0617_sparse_seq_same_ct2_add_od_list', 'up0617_sparse_seq_same_ct2_add_page_id_list','up0617_sparse_seq_same_ct2_add_price_list_ratio','up0617_sparse_seq_same_ct2_add_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_order_ct2_list', 'up0617_sparse_seq_same_ct2_order_ct3_list','up0617_sparse_seq_same_ct2_order_brand_list', 'up0617_sparse_seq_same_ct2_order_ts_gap_list','up0617_sparse_seq_same_ct2_order_od_list', 'up0617_sparse_seq_same_ct2_order_page_id_list','up0617_sparse_seq_same_ct2_order_price_list_ratio','up0617_sparse_seq_same_ct2_order_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_like_ct2_list', 'up0617_sparse_seq_same_ct2_like_ct3_list','up0617_sparse_seq_same_ct2_like_brand_list', 'up0617_sparse_seq_same_ct2_like_ts_gap_list','up0617_sparse_seq_same_ct2_like_od_list', 'up0617_sparse_seq_same_ct2_like_page_id_list','up0617_sparse_seq_same_ct2_like_price_list_ratio','up0617_sparse_seq_same_ct2_like_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_switch_ct2_list', 'up0617_sparse_seq_same_ct2_switch_ct3_list','up0617_sparse_seq_same_ct2_switch_brand_list','up0617_sparse_seq_same_ct2_switch_ts_gap_list', 'up0617_sparse_seq_same_ct2_switch_od_list','up0617_sparse_seq_same_ct2_switch_page_id_list','up0617_sparse_seq_same_ct2_switch_price_list_ratio','up0617_sparse_seq_same_ct2_switch_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_clicka_ct2_list', 'up0617_sparse_seq_same_ct2_clicka_ct3_list','up0617_sparse_seq_same_ct2_clicka_brand_list','up0617_sparse_seq_same_ct2_clicka_ts_gap_list', 'up0617_sparse_seq_same_ct2_clicka_od_list','up0617_sparse_seq_same_ct2_clicka_page_id_list','up0617_sparse_seq_same_ct2_clicka_price_list_ratio','up0617_sparse_seq_same_ct2_clicka_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_clickl_ct2_list', 'up0617_sparse_seq_same_ct2_clickl_ct3_list','up0617_sparse_seq_same_ct2_clickl_brand_list','up0617_sparse_seq_same_ct2_clickl_ts_gap_list', 'up0617_sparse_seq_same_ct2_clickl_od_list','up0617_sparse_seq_same_ct2_clickl_page_id_list','up0617_sparse_seq_same_ct2_clickl_price_list_ratio','up0617_sparse_seq_same_ct2_clickl_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_clickc_ct2_list', 'up0617_sparse_seq_same_ct2_clickc_ct3_list','up0617_sparse_seq_same_ct2_clickc_brand_list','up0617_sparse_seq_same_ct2_clickc_ts_gap_list', 'up0617_sparse_seq_same_ct2_clickc_od_list','up0617_sparse_seq_same_ct2_clickc_page_id_list','up0617_sparse_seq_same_ct2_clickc_price_list_ratio','up0617_sparse_seq_same_ct2_clickc_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_clicks_ct2_list', 'up0617_sparse_seq_same_ct2_clicks_ct3_list','up0617_sparse_seq_same_ct2_clicks_brand_list','up0617_sparse_seq_same_ct2_clicks_ts_gap_list', 'up0617_sparse_seq_same_ct2_clicks_od_list','up0617_sparse_seq_same_ct2_clicks_page_id_list','up0617_sparse_seq_same_ct2_clicks_price_list_ratio','up0617_sparse_seq_same_ct2_clicks_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_find_ct2_list', 'up0617_sparse_seq_same_ct2_find_ct3_list','up0617_sparse_seq_same_ct2_find_brand_list', 'up0617_sparse_seq_same_ct2_find_ts_gap_list','up0617_sparse_seq_same_ct2_find_od_list', 'up0617_sparse_seq_same_ct2_find_page_id_list','up0617_sparse_seq_same_ct2_find_price_list_ratio','up0617_sparse_seq_same_ct2_find_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_click_ct2_list', 'up0617_sparse_seq_same_ct3_click_ct3_list','up0617_sparse_seq_same_ct3_click_brand_list', 'up0617_sparse_seq_same_ct3_click_ts_gap_list','up0617_sparse_seq_same_ct3_click_od_list', 'up0617_sparse_seq_same_ct3_click_page_id_list','up0617_sparse_seq_same_ct3_click_price_list_ratio','up0617_sparse_seq_same_ct3_click_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_add_ct2_list', 'up0617_sparse_seq_same_ct3_add_ct3_list','up0617_sparse_seq_same_ct3_add_brand_list', 'up0617_sparse_seq_same_ct3_add_ts_gap_list','up0617_sparse_seq_same_ct3_add_od_list', 'up0617_sparse_seq_same_ct3_add_page_id_list','up0617_sparse_seq_same_ct3_add_price_list_ratio','up0617_sparse_seq_same_ct3_add_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_order_ct2_list', 'up0617_sparse_seq_same_ct3_order_ct3_list','up0617_sparse_seq_same_ct3_order_brand_list', 'up0617_sparse_seq_same_ct3_order_ts_gap_list','up0617_sparse_seq_same_ct3_order_od_list', 'up0617_sparse_seq_same_ct3_order_page_id_list','up0617_sparse_seq_same_ct3_order_price_list_ratio','up0617_sparse_seq_same_ct3_order_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_like_ct2_list', 'up0617_sparse_seq_same_ct3_like_ct3_list','up0617_sparse_seq_same_ct3_like_brand_list', 'up0617_sparse_seq_same_ct3_like_ts_gap_list','up0617_sparse_seq_same_ct3_like_od_list', 'up0617_sparse_seq_same_ct3_like_page_id_list','up0617_sparse_seq_same_ct3_like_price_list_ratio','up0617_sparse_seq_same_ct3_like_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_switch_ct2_list', 'up0617_sparse_seq_same_ct3_switch_ct3_list','up0617_sparse_seq_same_ct3_switch_brand_list','up0617_sparse_seq_same_ct3_switch_ts_gap_list', 'up0617_sparse_seq_same_ct3_switch_od_list','up0617_sparse_seq_same_ct3_switch_page_id_list','up0617_sparse_seq_same_ct3_switch_price_list_ratio','up0617_sparse_seq_same_ct3_switch_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_clicka_ct2_list', 'up0617_sparse_seq_same_ct3_clicka_ct3_list','up0617_sparse_seq_same_ct3_clicka_brand_list','up0617_sparse_seq_same_ct3_clicka_ts_gap_list', 'up0617_sparse_seq_same_ct3_clicka_od_list','up0617_sparse_seq_same_ct3_clicka_page_id_list','up0617_sparse_seq_same_ct3_clicka_price_list_ratio','up0617_sparse_seq_same_ct3_clicka_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_clickl_ct2_list', 'up0617_sparse_seq_same_ct3_clickl_ct3_list','up0617_sparse_seq_same_ct3_clickl_brand_list','up0617_sparse_seq_same_ct3_clickl_ts_gap_list', 'up0617_sparse_seq_same_ct3_clickl_od_list','up0617_sparse_seq_same_ct3_clickl_page_id_list','up0617_sparse_seq_same_ct3_clickl_price_list_ratio','up0617_sparse_seq_same_ct3_clickl_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_clickc_ct2_list', 'up0617_sparse_seq_same_ct3_clickc_ct3_list','up0617_sparse_seq_same_ct3_clickc_brand_list','up0617_sparse_seq_same_ct3_clickc_ts_gap_list', 'up0617_sparse_seq_same_ct3_clickc_od_list','up0617_sparse_seq_same_ct3_clickc_page_id_list','up0617_sparse_seq_same_ct3_clickc_price_list_ratio','up0617_sparse_seq_same_ct3_clickc_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_clicks_ct2_list', 'up0617_sparse_seq_same_ct3_clicks_ct3_list','up0617_sparse_seq_same_ct3_clicks_brand_list','up0617_sparse_seq_same_ct3_clicks_ts_gap_list', 'up0617_sparse_seq_same_ct3_clicks_od_list','up0617_sparse_seq_same_ct3_clicks_page_id_list','up0617_sparse_seq_same_ct3_clicks_price_list_ratio','up0617_sparse_seq_same_ct3_clicks_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_find_ct2_list', 'up0617_sparse_seq_same_ct3_find_ct3_list','up0617_sparse_seq_same_ct3_find_brand_list', 'up0617_sparse_seq_same_ct3_find_ts_gap_list','up0617_sparse_seq_same_ct3_find_od_list', 'up0617_sparse_seq_same_ct3_find_page_id_list','up0617_sparse_seq_same_ct3_find_price_list_ratio','up0617_sparse_seq_same_ct3_find_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_click_ct2_list', 'up0617_sparse_seq_same_brand_click_ct3_list','up0617_sparse_seq_same_brand_click_brand_list','up0617_sparse_seq_same_brand_click_ts_gap_list', 'up0617_sparse_seq_same_brand_click_od_list','up0617_sparse_seq_same_brand_click_page_id_list','up0617_sparse_seq_same_brand_click_price_list_ratio','up0617_sparse_seq_same_brand_click_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_add_ct2_list', 'up0617_sparse_seq_same_brand_add_ct3_list','up0617_sparse_seq_same_brand_add_brand_list', 'up0617_sparse_seq_same_brand_add_ts_gap_list','up0617_sparse_seq_same_brand_add_od_list', 'up0617_sparse_seq_same_brand_add_page_id_list','up0617_sparse_seq_same_brand_add_price_list_ratio','up0617_sparse_seq_same_brand_add_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_order_ct2_list', 'up0617_sparse_seq_same_brand_order_ct3_list','up0617_sparse_seq_same_brand_order_brand_list','up0617_sparse_seq_same_brand_order_ts_gap_list', 'up0617_sparse_seq_same_brand_order_od_list','up0617_sparse_seq_same_brand_order_page_id_list','up0617_sparse_seq_same_brand_order_price_list_ratio','up0617_sparse_seq_same_brand_order_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_like_ct2_list', 'up0617_sparse_seq_same_brand_like_ct3_list','up0617_sparse_seq_same_brand_like_brand_list','up0617_sparse_seq_same_brand_like_ts_gap_list', 'up0617_sparse_seq_same_brand_like_od_list','up0617_sparse_seq_same_brand_like_page_id_list','up0617_sparse_seq_same_brand_like_price_list_ratio','up0617_sparse_seq_same_brand_like_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_switch_ct2_list', 'up0617_sparse_seq_same_brand_switch_ct3_list','up0617_sparse_seq_same_brand_switch_brand_list','up0617_sparse_seq_same_brand_switch_ts_gap_list','up0617_sparse_seq_same_brand_switch_od_list','up0617_sparse_seq_same_brand_switch_page_id_list','up0617_sparse_seq_same_brand_switch_price_list_ratio','up0617_sparse_seq_same_brand_switch_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_clicka_ct2_list', 'up0617_sparse_seq_same_brand_clicka_ct3_list','up0617_sparse_seq_same_brand_clicka_brand_list',
+                         'up0617_sparse_seq_same_brand_clicka_ts_gap_list','up0617_sparse_seq_same_brand_clicka_od_list','up0617_sparse_seq_same_brand_clicka_page_id_list','up0617_sparse_seq_same_brand_clicka_price_list_ratio','up0617_sparse_seq_same_brand_clicka_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_clickl_ct2_list', 'up0617_sparse_seq_same_brand_clickl_ct3_list','up0617_sparse_seq_same_brand_clickl_brand_list','up0617_sparse_seq_same_brand_clickl_ts_gap_list','up0617_sparse_seq_same_brand_clickl_od_list','up0617_sparse_seq_same_brand_clickl_page_id_list','up0617_sparse_seq_same_brand_clickl_price_list_ratio','up0617_sparse_seq_same_brand_clickl_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_clickc_ct2_list', 'up0617_sparse_seq_same_brand_clickc_ct3_list','up0617_sparse_seq_same_brand_clickc_brand_list','up0617_sparse_seq_same_brand_clickc_ts_gap_list','up0617_sparse_seq_same_brand_clickc_od_list','up0617_sparse_seq_same_brand_clickc_page_id_list','up0617_sparse_seq_same_brand_clickc_price_list_ratio','up0617_sparse_seq_same_brand_clickc_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_clicks_ct2_list', 'up0617_sparse_seq_same_brand_clicks_ct3_list','up0617_sparse_seq_same_brand_clicks_brand_list','up0617_sparse_seq_same_brand_clicks_ts_gap_list','up0617_sparse_seq_same_brand_clicks_od_list','up0617_sparse_seq_same_brand_clicks_page_id_list','up0617_sparse_seq_same_brand_clicks_price_list_ratio','up0617_sparse_seq_same_brand_clicks_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_find_ct2_list', 'up0617_sparse_seq_same_brand_find_ct3_list','up0617_sparse_seq_same_brand_find_brand_list','up0617_sparse_seq_same_brand_find_ts_gap_list', 'up0617_sparse_seq_same_brand_find_od_list','up0617_sparse_seq_same_brand_find_page_id_list','up0617_sparse_seq_same_brand_find_price_list_ratio','up0617_sparse_seq_same_brand_find_price_list_quantile',
+                         ]
     redund_feature_list=[]
-    # 新加的部分1end
-    # 选择一个 level 1的非csr特征，获取 batch_size
-    batch_size = tf.shape(features['sparse_610'])[0]
-    # 我是通过这样的方式获取
-    # user_id_sparse_id = ['user_10060_sparse_user_id'][0]
-    # batch_size = tf.shape(features[user_id_sparse_id])[0]
+    # batch_size = tf.shape(features['sparse_610'])[0]    # 精排选择一个 level 1的非csr特征，获取 batch_size
+    user_id_sparse_id = ['user_10060_sparse_user_id'][0]
+    batch_size = tf.shape(features[user_id_sparse_id])[0]
 
     is_train = (mode == "train")
     if task_yaml['kernel_initializer'] != '':
@@ -174,7 +178,6 @@ def model_fn(features, mode, params):
     sparse_seq_num = len(feature_conf.sparse_seq_feat)
     dense_feat_num = len(feature_conf.dense_feat)
     dense_seq_feat_num = len(feature_conf.dense_seq_feat)
-
     logging.info("debug>>> feature_overview sparse_feat_num:{},sparse_seq_num:{},dense_num:{},dense_seq_num:{},show user_id batch_size: {}".format(
         sparse_feat_num, sparse_seq_num, dense_feat_num, dense_seq_feat_num, batch_size)
     )
@@ -211,51 +214,20 @@ def model_fn(features, mode, params):
     emb_variables = {}
     #创建embdding_table
     for embedding_size in task_yaml['afm_emb_size']:
-        emb_variable = ts.srm_variable.get_variable(
-            name="emb_variable_" + str(embedding_size),
-            value_dim=embedding_size,
-            initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
-            freq_filter_threshold=3,
-            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
-            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
-            is_train=is_train,
-            key_dtype=tf.int64)
+        emb_variable = ts.srm_variable.get_variable(name="emb_variable_" + str(embedding_size),value_dim=embedding_size,initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
+            freq_filter_threshold=3,ts_expire_threshold=3600 * 24 * 180,ts_now=params.train_ts,is_train=is_train,key_dtype=tf.int64)
         emb_variables[embedding_size] = emb_variable
 
     #新增64维度embdding_table
     #0初始化
     embedding_size = 64
-    emb_variable = ts.srm_variable.get_variable(
-            name="emb_variable_dense_seq_lm64_emb",
-            value_dim=embedding_size,
-            initializer=tf.constant_initializer(0.0),
-            freq_filter_threshold=3,
-            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
-            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
-            is_train=is_train,
-            key_dtype=tf.int64)
+    emb_variable = ts.srm_variable.get_variable(name="emb_variable_dense_seq_lm64_emb",value_dim=embedding_size,initializer=tf.constant_initializer(0.0),
+            freq_filter_threshold=3,ts_expire_threshold=3600 * 24 * 180, ts_now=params.train_ts,is_train=is_train,key_dtype=tf.int64)
     emb_variables[embedding_size] = emb_variable
-    emb_variables_cos24=ts.srm_variable.get_variable(
-            name="emb_variable_sim_dim24_emb",
-            value_dim=24,
-            initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
-            freq_filter_threshold=3,
-            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
-            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
-            is_train=is_train,
-            key_dtype=tf.int64)
-    #新增1维度embdding_table 
-    #随机初始化
+    #新增1维度embdding_table,随机初始化
     embedding_size = 1
-    emb_variable = ts.srm_variable.get_variable(
-            name="emb_variable_sim_dim{}_emb".format(embedding_size),
-            value_dim=embedding_size,
-            initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
-            freq_filter_threshold=3,
-            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
-            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
-            is_train=is_train,
-            key_dtype=tf.int64)
+    emb_variable = ts.srm_variable.get_variable(name="emb_variable_sim_dim{}_emb".format(embedding_size),value_dim=embedding_size,initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
+            freq_filter_threshold=3,ts_expire_threshold=3600 * 24 * 180,ts_now=params.train_ts,is_train=is_train,key_dtype=tf.int64)
     emb_variables[embedding_size] = emb_variable
     # 要attention的特征和不要的区分开
     features,attn_feas=remove_attn_feas(features,attn_feature_list,redund_feature_list,mode)
@@ -265,36 +237,20 @@ def model_fn(features, mode, params):
     # attn_feature_list 作为back_list，不在这生产emb
     sparse_fc_inputs,sparse_max_emb_size_map,sparse_min_emb_size_map,dcn_feat_map = get_sparse_embedded(features,emb_variables,params,mode,attn_feature_list)
     logging.info("debug>>>sparse_fc_inputs shape {}".format(sparse_fc_inputs))
-
     logging.info("debug>>> ------ build sparse seq feature -------")
     # sparse_seq_fc_input,lm_fc_inputs = get_sparse_seq_embedded(features, emb_variables, emb_variables_cos24,params, mode,attn_feature_list,'padding_mean')
     sparse_seq_fc_input,sparse_seq_map,dcn_seq_feat_map = get_sparse_seq_embedded_cyf(features,emb_variables,params,mode,attn_feature_list)
     logging.info("debug>>>sparse_seq_fc_input shape {}".format(sparse_seq_fc_input))
-
     logging.info("debug>>> ------ build attn feature -------")
     # 新加的部分2
     attn_seq_emb_variable_24 = emb_variables[24]
     attn_tgt_emb_variable_24 = attn_seq_emb_variable_24
-    attn_seq_emb_variable_8 = ts.srm_variable.get_variable(
-            name="emb_variable_seqattn8",
-            value_dim=6,
-            initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
-            freq_filter_threshold=3,
-            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
-            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
-            is_train=is_train, 
-            key_dtype=tf.int64)
+    attn_seq_emb_variable_8 = ts.srm_variable.get_variable(name="emb_variable_seqattn8",value_dim=6,initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
+            freq_filter_threshold=3,ts_expire_threshold=3600 * 24 * 180, ts_now=params.train_ts,is_train=is_train, key_dtype=tf.int64)
     attn_tgt_emb_variable_8 = attn_seq_emb_variable_8
-    
-    attn_w_emb_variable_8 = ts.srm_variable.get_variable(
-            name="emb_variable_attnw8",
-            value_dim=8,
-            initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
-            freq_filter_threshold=3,
-            ts_expire_threshold=3600 * 24 * 180,  # 单位秒，删除超过 180 天没有出现的特征
-            ts_now=params.train_ts,  # unix 时间戳，单位秒，默认当前时间
-            is_train=is_train, 
-            key_dtype=tf.int64)
+    attn_w_emb_variable_8 = ts.srm_variable.get_variable(name="emb_variable_attnw8",value_dim=8,initializer=tf.compat.v1.truncated_normal_initializer(0.0, 1e-2),
+            freq_filter_threshold=3,ts_expire_threshold=3600 * 24 * 180,ts_now=params.train_ts,is_train=is_train, key_dtype=tf.int64)
+
     # 全部序列
     all_click_ct2_list = extract_fea(attn_feas,'up0617_sparse_seq_click_ct2_list',mode)
     all_click_ct3_list = extract_fea(attn_feas,'up0617_sparse_seq_click_ct3_list',mode)
@@ -619,12 +575,7 @@ def model_fn(features, mode, params):
     same_brand_find_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_find_price_list_quantile',mode)
 
 
-    rtclk_goods=extract_fea(attn_feas,'sparse_seq_all_clkrt_g',mode)
-    rtclk_spu=extract_fea(attn_feas,'sparse_seq_all_clkrt_s',mode)
-    rtclk_ct3=extract_fea(attn_feas,'sparse_seq_all_clkrt_c',mode)
-    rtclk_brand=extract_fea(attn_feas,'sparse_seq_all_clkrt_b',mode)
-    rtclk_tm=extract_fea(attn_feas,'sparse_seq_all_clkrt_tm',mode)
-    rtclk_od=extract_fea(attn_feas,'sparse_seq_all_clkrt_od',mode)
+
 
     target_user_id,target_query,target_cate2,target_cate3,target_brand = features['user_10060_sparse_user_id'],features['qp_10050_sparse_query'],features['qp_10050_sparse_cate2'],features['qp_cat3_cast'],features['qp_10050_sparse_seq_brandsn'][0]
     query_seg_list = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode)
@@ -642,7 +593,25 @@ def model_fn(features, mode, params):
                             ts = 0,batch_size = batch_size,mode = mode,seq_len = task_yaml['sparse_seq_len'],
                             is_level0 = 1,emb_dim = 24,reduce_combiner = 'none',sample_type = 'normal',is_reduce = False)
     logging.info("debug>>>query_seg_lst_emb shape {}".format(query_seg_lst_emb))
+    query_emb=tf.compat.v1.layers.dense(inputs=query_seg_lst_emb,units=60,activation=None,use_bias=True,name="query_fuse_mlp1")
+    logging.info("debug>>>query_emb shape {}".format(query_emb))
+    target_user_id_=tf.tile( tf.reshape(target_user_id,[-1,1]),[1, task_yaml['sparse_seq_len']])
+    target_query_=tf.tile( tf.reshape(target_query,[-1,1]) ,[1, task_yaml['sparse_seq_len']])
 
+    target_cate2_=tf.tile( target_cate2 ,[1, task_yaml['sparse_seq_len'],1])
+    target_cate3_=tf.tile( target_cate3 ,[1, task_yaml['sparse_seq_len'],1])
+    target_brand_=tf.tile( target_brand,  [1,task_yaml['sparse_seq_len'],1])
+    query_emb2=tf.tile( query_emb,[1, task_yaml['sparse_seq_len'],1])
+    all_click_ct2_att_out=cal_seq_att(all_click_ct2_list,all_click_ct3_list,all_click_brand_list,all_click_ts_gap_list,all_click_od_list,all_click_page_id_list,all_click_price_list_ratio,all_click_price_list_quantile,
+                              target_user_id_,target_query_,target_cate2_,target_cate3_,target_brand_,query_emb2,attn_seq_emb_variable_24,attn_seq_emb_variable_8,attn_w_emb_variable_8,batch_size, mode,features,task_yaml,scope='all_click_ct2_att')
+
+'''
+    rtclk_goods=extract_fea(attn_feas,'sparse_seq_all_clkrt_g',mode)
+    rtclk_spu=extract_fea(attn_feas,'sparse_seq_all_clkrt_s',mode)
+    rtclk_ct3=extract_fea(attn_feas,'sparse_seq_all_clkrt_c',mode)
+    rtclk_brand=extract_fea(attn_feas,'sparse_seq_all_clkrt_b',mode)
+    rtclk_tm=extract_fea(attn_feas,'sparse_seq_all_clkrt_tm',mode)
+    rtclk_od=extract_fea(attn_feas,'sparse_seq_all_clkrt_od',mode)
 
     tagt_goods0,tagt_spu0,tagt_ct30,tagt_brand0=features['sparse_601'],features['sparse_602'],features['sparse_609'],features['sparse_611']
     query_seg_lst0=extract_fea(features,'sparse_seq_query_seg_lst',mode)
@@ -656,24 +625,19 @@ def model_fn(features, mode, params):
                             ts = features['dense_ts'][0],batch_size = batch_size,mode = mode,seq_len = task_yaml['sparse_seq_len'],
                             is_level0 = 1,emb_dim = 24,reduce_combiner = 'padding_mean',sample_type = task_yaml['sample_type'],is_reduce = True)
     logging.info("debug>>>query_seg_lst_emb shape {}".format(query_seg_lst_emb)) #query_seg_lst_emb shape Tensor("Reshape_283:0", shape=(None, 1, 24), dtype=float32)
-    query_emb=tf.compat.v1.layers.dense(inputs=query_seg_lst_emb,
-                                           units=60,
-                                           activation=None,
-                                           use_bias=True,
-                                           name="query_fuse_mlp1") 
+
+    query_emb=tf.compat.v1.layers.dense(inputs=query_seg_lst_emb,units=60,activation=None,use_bias=True,name="query_fuse_mlp1")
     logging.info("debug>>>query_emb shape {}".format(query_emb))#debug>>>query_emb shape Tensor("query_fuse_mlp1/BiasAdd:0", shape=(None, 1, 60), dtype=float32)
+
     tagt_goodsid=tf.tile( tf.reshape(tagt_goods0,[-1,1]),[1, task_yaml['sparse_seq_len']])
     tagt_spuid=tf.tile( tf.reshape(tagt_spu0,[-1,1]) ,[1, task_yaml['sparse_seq_len']])
-
     tagt_goods=tf.tile( tagt_goods_emb ,[1, task_yaml['sparse_seq_len'],1])
     tagt_spu=tf.tile( tagt_spu_emb ,[1, task_yaml['sparse_seq_len'],1])
     tagt_ct3=tf.tile( tagt_ct3_emb,  [1, task_yaml['sparse_seq_len'],1])
     tagt_brand=tf.tile( tagt_brand_emb,  [1,task_yaml['sparse_seq_len'],1])
     query_emb2=tf.tile( query_emb,[1, task_yaml['sparse_seq_len'],1])
     rtclk_att_out=cal_seq_att(rtclk_goods,rtclk_spu,rtclk_ct3,rtclk_brand,rtclk_tm,rtclk_od,tagt_goodsid,tagt_spuid,tagt_goods,tagt_spu,tagt_ct3,
-                tagt_brand,query_emb2,attn_seq_emb_variable_24,
-                attn_seq_emb_variable_8,attn_w_emb_variable_8,
-                batch_size, mode,features,task_yaml,scope='rtclk_att')
+                tagt_brand,query_emb2,attn_seq_emb_variable_24,attn_seq_emb_variable_8,attn_w_emb_variable_8,batch_size, mode,features,task_yaml,scope='rtclk_att')
 
     tagt_goods_emb=tf.squeeze(tagt_goods_emb,1)
     tagt_spu_emb=tf.squeeze(tagt_spu_emb,1)
@@ -682,7 +646,7 @@ def model_fn(features, mode, params):
     query_seg_lst_emb=tf.squeeze(query_seg_lst_emb,1)
     query_emb=tf.squeeze(query_emb,1)
     cross_query_emb=query_emb*tf.concat([tagt_goods_emb,tagt_spu_emb,tagt_ct3_emb,tagt_brand_emb],axis=-1)
-
+'''
     din_emb_list = [cross_query_emb,rtclk_att_out]
     # din_emb_list = [cross_query_emb,rtclk_att_out,rtcart_att_out,rtod_att_out,rtcol_att_out ,ct3clk_att_out,ct3cart_att_out, ct3od_att_out,ct3col_att_out]
     logging.info("debug>>> din_emb_list: {}".format(din_emb_list))
