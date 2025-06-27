@@ -549,7 +549,7 @@ def model_fn(features, mode, params):
     same_brand_find_price_list_ratio = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_find_price_list_ratio',mode)
     same_brand_find_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_find_price_list_quantile',mode)
     #准备attention
-    target_user_feature,target_query_feature,target_cate2_feature,target_cate3_feature,target_brand_feature = features['user_10060_sparse_user_id'],features['qp_10050_sparse_query'],features['qp_10050_sparse_cate2'],features['qp_10050_element_cate3_max'],features['qp_10050_sparse_seq_brandsn'][0]
+    target_user_feature,target_query_feature,target_cate2_feature,target_cate3_feature,target_brand_feature = features['user_10060_sparse_user_id'],features['qp_10050_sparse_query'],features['qp_10050_sparse_cate2'],features['qp_10050_sparse_seq_cate3'][0],features['qp_10050_sparse_seq_brandsn'][0]
     query_seg_list = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode)
     query_seg_lst_emb = sparse_seq_embedding_lookup(params=attn_tgt_emb_variable_8,ids = query_seg_list,name = "query_seg_list_emb",ts = 0,batch_size = batch_size,mode = mode,seq_len = task_yaml['sparse_seq_len'],is_level0 = 1,emb_dim = 24,reduce_combiner = 'none',sample_type = 'normal',is_reduce = False)
     # target_user_id_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_user_feature,"att_emb_lookup_target_user",batch_size,mode,True)
