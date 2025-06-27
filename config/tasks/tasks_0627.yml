@@ -1,0 +1,75 @@
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train/{task}/{dthm}
+export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
+predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out_order/{task}/{dthm}
+daily_predict_eval_train: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/daily_predict_eval_train/{task}/{dthm}
+daily_predict_eval_eval: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/daily_predict_eval_eval/{task}/{dthm}
+test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/test_predict_out/{task}/{dthm}
+eval_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/eval_sample_out/{task}/{dthm}
+train_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train_sample_out/{task}/{dthm}
+feature_importance_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/feature_importance_sample_out/{task}/{dthm}
+tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/tensorboard/search/{task}/{dthm}
+summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/summary_log
+####
+data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tf_fe521_train/dt={}/tfrecord/part-r-*.gz
+data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tf_fe521_all/dt={}/tfrecord/part-r-*.gz
+data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tf_fe521_all/dt={}/tfrecord/part-r-*.gz
+
+hdfs_fs: bipcluster08
+
+sample_rate: 1.0
+pred_sample_rate: 0.05
+label_version: unified
+
+ts_version: 2.6.0
+is_debug: False
+log_steps: 1000
+summary_steps: 50000
+keep_checkpoint_max: 1
+save_every_n_seconds: 43200
+
+batch_size: 2048
+optimizer: Adam
+learning_rate: 0.0001
+l2_reg: 0.0001
+use_bn: True
+sparse_seq_len: 50
+# change
+dense_seq_len: 50
+hidden_units: [ 512 ]
+model_cvr_hidden_units: [ 512 ]
+model_ctr_hidden_units: [ 512, 512, 512 ]
+dropouts: [ 0.5, 0.5, 0.5 ]
+
+#DCN结构
+enable_dcn: True
+dcn_index: [0,2,3]
+dcn_layer_num: 2
+
+LM_SPU_KEY : []
+LM_SEQ : []
+
+#SENET结构
+enable_senet: True
+senet_sqz_ratio: 2
+
+#创意模型图片塔结构
+image_layers: [256,128,64]
+valid_towers: [ "ratio" ]
+expert_layers: [ [ 512, 256 ], [ 256, 128 ], [ 128, 64 ], [ 64, 32 ], [ 32, 16 ] ]
+expert_dim: 496
+kernel_initializer: ""
+
+ratio_head_layers: [ 256, 128, 64 ]
+
+weight_ctr: 1.0
+weight_cvr: 1.0
+weight_car: 1.0
+afm_emb_size: [ 24, 12 ]
+lm_emb_size: 64
+skip_days: [ ]
+
+pic_sample_only: True
+
+# buckets: [0.5, 0.6301, 0.7263, 0.803, 0.8679, 0.9245, 0.9752, 1.0089, 1.057, 1.1058, 1.1544, 1.2057, 1.2596, 1.3165, 1.3752, 1.4375, 1.5028, 1.5725, 1.6475, 1.7296, 1.8182, 1.918, 2.0297, 2.1628, 2.3158, 2.5185, 2.7829]
+buckets: [0.5836,0.7378,0.8467,0.9330,1.0000,1.0698,1.1436,1.2220,1.3036,1.3924,1.4882,1.5929,1.7105,1.8432,2.0000,2.1905,2.4444,2.8228]
+loss_weights: [10, 1, 0.1]

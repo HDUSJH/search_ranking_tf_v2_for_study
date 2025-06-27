@@ -57,48 +57,37 @@ def tran_att_w_to_emb(rclk_att_w0,rtclk_goods,attn_w_emb_variable,batch_size):
     #                          rtclk_goods],message='tran_att_w',summarize=100)
     return tf.concat([emb1,emb2],axis=-1)
 
-def cal_seq_att(rtclk_goods,rtclk_spu,rtclk_ct3,rtclk_brand,rtclk_tm,rtclk_od,
-                tagt_goods_tile,tagt_spu_tile,tagt_goods_emb,tagt_spu_emb,tagt_ct3_emb,
-                tagt_brand_emb,query_emb,attn_seq_emb_variable_24, attn_seq_emb_variable_8,
-                attn_w_emb_variable_8,batch_size, mode,features,task_yaml,scope):
-    #severing或者csr的样本 需要用csr格式的padding
-    if mode=='serving':
-        rtclk_spu_padding=rtclk_spu
-        rtclk_goods_padding=rtclk_goods
-        rtclk_goods_padding= tf.tile(tf.reshape(rtclk_goods_padding,[-1,task_yaml['sparse_seq_len']]), [batch_size, 1 ])
-        rtclk_spu_padding= tf.tile(tf.reshape(rtclk_spu_padding,[-1,task_yaml['sparse_seq_len']]), [batch_size, 1 ])
+# def cal_seq_att(rtclk_goods,rtclk_spu,rtclk_ct3,rtclk_brand,rtclk_tm,rtclk_od,
+#                 tagt_goods_tile,tagt_spu_tile,tagt_goods_emb,tagt_spu_emb,tagt_ct3_emb,
+#                 tagt_brand_emb,query_emb,attn_seq_emb_variable_24, attn_seq_emb_variable_8,
+#                 attn_w_emb_variable_8,batch_size, mode,features,task_yaml,scope):
 
-    else:
-        rtclk_spu_padding=rtclk_spu
-        rtclk_goods_padding=rtclk_goods
-        rtclk_goods_padding=  tf.reshape(rtclk_goods_padding,[-1,task_yaml['sparse_seq_len']]) 
-        rtclk_spu_padding=  tf.reshape(rtclk_spu_padding,[-1,task_yaml['sparse_seq_len']]) 
+def cal_seq_att(ct2_list,ct3_list,brand_list,ts_gap_list,od_list,page_id_list,price_list_ratio,price_list_quantile,
+                target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,query_seg_list_mlp_emb_tile,
+                attn_seq_emb_variable_24, attn_seq_emb_variable_8,attn_w_emb_variable_8,batch_size,mode,task_yaml,scope):
 
-    rtclk_same=tf.stop_gradient(tf.expand_dims( tf.cast(tf.equal(rtclk_goods_padding,tagt_goods_tile),tf.float32),-1))
-    rtclk_samespu=tf.stop_gradient(tf.expand_dims( tf.cast(tf.equal(rtclk_spu_padding,tagt_spu_tile),tf.float32),-1))
     #新版本attn_emb_look_up
-    rtclk_goods_emb=sparse_seq_embedding_lookup(attn_seq_emb_variable_24,rtclk_goods,'attn_seq_emb_lookup_rtclk_goods_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,24,None,task_yaml['sample_type'],False)
-    rtclk_spu_emb=sparse_seq_embedding_lookup(attn_seq_emb_variable_24,rtclk_spu,'attn_seq_emb_lookup_rtclk_spu_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,24,None,task_yaml['sample_type'],False)
-    rtclk_ct3_emb=sparse_seq_embedding_lookup(attn_seq_emb_variable_8,rtclk_ct3,'attn_seq_emb_lookup_rtclk_ct3_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    rtclk_brand_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,rtclk_brand,'attn_seq_emb_lookup_rtclk_brand_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    rtclk_tm_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,rtclk_tm,'attn_seq_emb_lookup_rtclk_tm_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    rtclk_od_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,rtclk_od,'attn_seq_emb_lookup_rtclk_od_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    ct2_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ct2_list,'attn_seq_emb_lookup_ct2_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    ct3_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ct3_list,'attn_seq_emb_lookup_ct3_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    brand_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,brand_list,'attn_seq_emb_lookup_brand_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    ts_gap_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ts_gap_list,'attn_seq_emb_lookup_ts_gap_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    od_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,od_list,'attn_seq_emb_lookup_od_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    page_id_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,page_id_list,'attn_seq_emb_lookup_page_id_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    price_list_ratio_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,price_list_ratio,'attn_seq_emb_lookup_price_list_ratio_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    price_list_quantile_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,price_list_quantile,'attn_seq_emb_lookup_price_list_quantile_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
 
-    rtclk_attention_qk_lst=[tagt_goods_emb,tagt_spu_emb,tagt_ct3_emb,tagt_brand_emb,
-                            rtclk_goods_emb,rtclk_spu_emb,rtclk_ct3_emb,rtclk_brand_emb,rtclk_same,
-                            rtclk_tm_emb,rtclk_od_emb,rtclk_samespu,
-                            tagt_goods_emb*rtclk_goods_emb,tagt_spu_emb*rtclk_spu_emb,tagt_ct3_emb*rtclk_ct3_emb,tagt_brand_emb*rtclk_brand_emb,query_emb,
-                            query_emb*tf.concat([tagt_goods_emb,tagt_spu_emb,tagt_ct3_emb,tagt_brand_emb],axis=-1),
-                            query_emb*tf.concat([rtclk_goods_emb,rtclk_spu_emb,rtclk_ct3_emb,rtclk_brand_emb],axis=-1),
-                            query_emb*tf.concat([rtclk_goods_emb,rtclk_spu_emb,rtclk_ct3_emb,rtclk_brand_emb],axis=-1)*tf.concat([rtclk_goods_emb,rtclk_spu_emb,rtclk_ct3_emb,rtclk_brand_emb],axis=-1)]
-    rtclk_attention_qk_emb=tf.concat(rtclk_attention_qk_lst,axis=-1)
-    rtclk_attention_v_emb=tf.concat([rtclk_goods_emb,rtclk_spu_emb,rtclk_ct3_emb,rtclk_brand_emb],axis=-1)
+    attention_qk_lst=[target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,
+                      ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb,
+                      target_cate2_tile*ct2_list_emb,target_cate3_tile*ct3_list_emb,target_brand_tile*brand_list_emb,
+                      query_seg_list_mlp_emb_tile*tf.concat([target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile],axis=-1),
+                      query_seg_list_mlp_emb_tile*tf.concat([ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb],axis=-1),
+                      query_seg_list_mlp_emb_tile*tf.concat([ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb],axis=-1)*tf.concat([ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb],axis=-1)]
+    attention_qk_emb=tf.concat(attention_qk_lst,axis=-1)
+    attention_v_emb=tf.concat([ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb],axis=-1)
 
-    rtclk_att_out,rclk_att_w=cal_seq_att_detail(rtclk_attention_v_emb,rtclk_attention_qk_emb,units=[16],scope=scope)
-    rclk_att_w=tf.stop_gradient(rclk_att_w)
-
-    #rclk_att_w_emb=tran_att_w_to_emb(rclk_att_w, rtclk_goods_padding ,attn_w_emb_variable_8,batch_size)
-    return  rtclk_att_out
+    att_out,att_w=cal_seq_att_detail(attention_v_emb,attention_qk_emb,units=[16],scope=scope)
+    att_w=tf.stop_gradient(att_w)
+    return  att_out
 
 def model_fn(features, mode, params):
     logging.info("[DEBUG] params.args.task_steps:{}".format(params.args.task_steps))
@@ -562,14 +551,13 @@ def model_fn(features, mode, params):
     #准备attention
     target_user_feature,target_query_feature,target_cate2_feature,target_cate3_feature,target_brand_feature = features['user_10060_sparse_user_id'],features['qp_10050_sparse_query'],features['qp_10050_sparse_cate2'],features['qp_cat3_cast'],features['qp_10050_sparse_seq_brandsn'][0]
     query_seg_list = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode)
-    query_seg_lst_emb = sparse_seq_embedding_lookup(params=attn_tgt_emb_variable_24,ids = query_seg_list,name = "query_seg_list_emb",ts = 0,batch_size = batch_size,mode = mode,seq_len = task_yaml['sparse_seq_len'],is_level0 = 1,emb_dim = 24,reduce_combiner = 'none',sample_type = 'normal',is_reduce = False)
-    target_user_id_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_user_feature,"att_emb_lookup_target_user",batch_size,mode,True)
-    target_query_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_query_feature,"att_emb_lookup_target_query",batch_size,mode,True)
-    target_cate2_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_cate2_feature,"att_emb_lookup_target_cat2",batch_size,mode,True)
-    target_cate3_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_cate3_feature,"att_emb_lookup_target_cat3",batch_size,mode,True)
-    target_brand_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_brand_feature,"att_emb_lookup_target_brand",batch_size,mode,True)
+    query_seg_lst_emb = sparse_seq_embedding_lookup(params=attn_tgt_emb_variable_8,ids = query_seg_list,name = "query_seg_list_emb",ts = 0,batch_size = batch_size,mode = mode,seq_len = task_yaml['sparse_seq_len'],is_level0 = 1,emb_dim = 24,reduce_combiner = 'none',sample_type = 'normal',is_reduce = False)
+    # target_user_id_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_user_feature,"att_emb_lookup_target_user",batch_size,mode,True)
+    target_query_emb=sparse_embedding_lookup(attn_tgt_emb_variable_8,target_query_feature,"att_emb_lookup_target_query",batch_size,mode,True)
+    target_cate2_emb=sparse_embedding_lookup(attn_tgt_emb_variable_8,target_cate2_feature,"att_emb_lookup_target_cat2",batch_size,mode,True)
+    target_cate3_emb=sparse_embedding_lookup(attn_tgt_emb_variable_8,target_cate3_feature,"att_emb_lookup_target_cat3",batch_size,mode,True)
+    target_brand_emb=sparse_embedding_lookup(attn_tgt_emb_variable_8,target_brand_feature,"att_emb_lookup_target_brand",batch_size,mode,True)
     query_seg_list_mlp_emb=tf.compat.v1.layers.dense(inputs=query_seg_lst_emb,units=60,activation=None,use_bias=True,name="query_fuse_mlp1")
-    logging.info("debug>>>target_user_id_emb shape {}".format(target_user_id_emb))
     logging.info("debug>>>target_query_emb shape {}".format(target_query_emb))
     logging.info("debug>>>target_cate2_emb shape {}".format(target_cate2_emb))
     logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_emb))
@@ -578,15 +566,17 @@ def model_fn(features, mode, params):
     logging.info("debug>>>query_seg_list_mlp_emb shape {}".format(query_seg_list_mlp_emb))
     target_query_emb_tile=tf.tile( target_query_emb ,[1, task_yaml['sparse_seq_len'],1])
     target_cate2_tile=tf.tile( target_cate2_emb ,[1, task_yaml['sparse_seq_len'],1])
+    logging.info("debug>>>target_cate2_tile shape {}".format(target_cate2_tile))
     target_cate3_tile=tf.tile( target_cate3_emb ,[1, task_yaml['sparse_seq_len'],1])
     target_brand_tile=tf.tile( target_brand_emb,  [1,task_yaml['sparse_seq_len'],1])
     query_seg_list_mlp_emb_tile = tf.tile( query_seg_list_mlp_emb,[1, task_yaml['sparse_seq_len'],1])
     all_click_ct2_att_out=cal_seq_att(all_click_ct2_list,all_click_ct3_list,all_click_brand_list,all_click_ts_gap_list,all_click_od_list,all_click_page_id_list,all_click_price_list_ratio,all_click_price_list_quantile,
-                              target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,query_seg_list_mlp_emb_tile,attn_seq_emb_variable_24,attn_seq_emb_variable_8,attn_w_emb_variable_8,batch_size,mode,features,task_yaml,scope='all_click_ct2_att')
+                              target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,query_seg_list_mlp_emb_tile,attn_seq_emb_variable_8,attn_w_emb_variable_8,batch_size,mode,task_yaml,scope='all_click_ct2_att')
     target_query_emb_squeeze = tf.squeeze(target_query_emb,1)
     target_cate2_emb_squeeze = tf.squeeze(target_cate2_emb,1)
     target_cate3_emb_squeeze = tf.squeeze(target_cate3_emb,1)
     target_brand_emb_squeeze = tf.squeeze(target_brand_emb,1)
+    logging.info("debug>>>target_brand_emb_squeeze shape {}".format(target_brand_emb_squeeze))
     query_seg_list_mlp_emb_squeeze = tf.squeeze(query_seg_list_mlp_emb,1)
     cross_query_emb = query_seg_list_mlp_emb_squeeze*tf.concat([target_query_emb_squeeze,target_cate2_emb_squeeze,target_cate3_emb_squeeze,target_brand_emb_squeeze],axis=-1)
     din_emb_list = [cross_query_emb,all_click_ct2_att_out]
