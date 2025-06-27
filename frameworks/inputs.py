@@ -30,9 +30,9 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
     user_id_sparse_id = ['user_10060_sparse_user_id'][0]
     batch_size = tf.shape(features[user_id_sparse_id])[0]
 
-    logging.info('the max size len is {}'.format(sparse_max_size_len))
-    logging.info('the min size len is {}'.format(sparse_min_size_len))
-    logging.info('the sparse seq size len is {}'.format(sparse_seq_size_len))
+    logging.info('in get_sparse_seq_embedded_cyf,the max size len is {}'.format(sparse_max_size_len))
+    logging.info('in get_sparse_seq_embedded_cyf,the min size len is {}'.format(sparse_min_size_len))
+    logging.info('in get_sparse_seq_embedded_cyf,the sparse seq size len is {}'.format(sparse_seq_size_len))
 
     # Sparse 序列特征
     task_yaml = conf_parser.task_yaml
@@ -42,7 +42,7 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
 
     seq_list = conf_parser.feature_conf.sparse_seq_feat
     seq_list = [x for x in seq_list if x not in back_list]
-    logging.info('seq_list {}'.format(seq_list))
+    logging.info('in get_sparse_seq_embedded_cyf,seq_list {}'.format(seq_list))
 
     lm_seq_feat_list = task_yaml['LM_SEQ']
     # 加载seq特征 如果有特征在lm_seq里面，那么会使用attw替代原有特征
@@ -116,25 +116,19 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
                 # logging.info("in input.py,after reshape,embedding is {}".format(embedding));after reshape,embedding is Tensor("Reshape_7:0", shape=(None, 1, 24), dtype=float32)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
-                logging.info("in input.py mode is serving,before tile,embedding is {}".format(embedding))
+                logging.info("in get_sparse_seq_embedded_cyf,mode is serving,before tile,embedding is {}".format(embedding))
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
-                logging.info("in input.py mode is serving,after tile,embedding is {}".format(embedding))
+                logging.info("in in get_sparse_seq_embedded_cyf,mode is serving,after tile,embedding is {}".format(embedding))
         seq_feat2emb.append(embedding)
         sparse_seq_map[feat] = (
         sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size,
         sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * max_emb_size)
-        if feat in task_yaml['DCN_SEQ']:
-            dcn_seq_feat_map[feat] = i
 
     logging.info("seq_feat2emb: {}".format(seq_feat2emb))
     sparse_seq_fc_input = tf.concat(seq_feat2emb, axis=1, name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
-
-    logging.info("the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
-
-    logging.info("the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
-
-    # return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map, lm_emb_64
-    return sparse_seq_fc_input, sparse_seq_map, dcn_seq_feat_map
+    logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
+    logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
+    return sparse_seq_fc_input, sparse_seq_map
 
 def get_dense_feature(features,conf_parser,back_list=[]):
     dense_feature_list = conf_parser.feature_conf.dense_feat # tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
