@@ -210,7 +210,7 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build sparse feature -------")
     # sparse_fc_inputs = get_sparse_embedded(features,emb_variables,params, mode,attn_feature_list) 佳林写法
     # attn_feature_list 作为back_list，不在这生产emb
-    sparse_fc_inputs,sparse_max_emb_size_map,sparse_min_emb_size_map,dcn_feat_map = get_sparse_embedded(features,emb_variables,params,mode,attn_feature_list)
+    sparse_fc_inputs = get_sparse_embedded(features,emb_variables,params,mode,attn_feature_list)
     logging.info("debug>>>sparse_fc_inputs shape {}".format(sparse_fc_inputs))
     logging.info("debug>>> ------ build sparse seq feature -------")
     # sparse_seq_fc_input,lm_fc_inputs = get_sparse_seq_embedded(features, emb_variables, emb_variables_cos24,params, mode,attn_feature_list,'padding_mean')

@@ -188,7 +188,7 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
         feat_list = [x for x in feat_list if x not in back_list]
         feat_list = sorted(feat_list)
         feat_list_len.append(len(feat_list))
-        logging.info("debug>>> feat_list: {}".format(feat_list))
+        logging.info("debug>>> afm_emb_size is {},feat_list: {}".format(idx,feat_list))
         feat2emb = []
         for i, feat in enumerate(feat_list):
             fea_ids = features[feat]
@@ -209,15 +209,13 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
             feat2emb.append(embedding)
             if idx == 0:
                 max_fe_map[feat] = (i * embedding_size, (i + 1) * embedding_size)
-                if feat in task_yaml['DCN_SEQ']:
-                    dcn_feat_map[feat] = i
             if idx == 1:
                 min_fe_map[feat] = (feat_list_len[0] * max_emb_size + i * embedding_size,feat_list_len[0] * max_emb_size + (i + 1) * embedding_size)
         sparse_fc_input = tf.concat(feat2emb, axis=1,name='sparse_dim{}_fc_inputs'.format(embedding_size))
         sparse_fc_inputs.append(sparse_fc_input)
 
-    logging.info("the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
-    return sparse_fc_inputs, max_fe_map, min_fe_map, dcn_feat_map
+    logging.info("in input.py,the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
+    return sparse_fc_inputs
 
 def get_sparse_seq_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
     task_yaml = conf_parser.task_yaml
