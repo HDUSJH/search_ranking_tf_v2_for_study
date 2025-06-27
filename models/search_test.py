@@ -449,7 +449,7 @@ def model_fn(features, mode, params):
     same_ct3_clickc_brand_list = extract_fea(attn_feas,'up0617_sparse_seq_same_ct3_clickc_brand_list',mode)
     same_ct3_clickc_ts_gap_list = extract_fea(attn_feas,'up0617_sparse_seq_same_ct3_clickc_ts_gap_list',mode)
     same_ct3_clickc_od_list = extract_fea(attn_feas,'up0617_sparse_seq_same_ct3_clickc_od_list',mode)
-    same_ct3_clickc_page_id_list = extract_fea(attn_feas,'up0617_sparse_seq_same_ct3_clickc_age_id_list',mode)
+    same_ct3_clickc_page_id_list = extract_fea(attn_feas,'up0617_sparse_seq_same_ct3_clickc_page_id_list',mode)
     same_ct3_clickc_price_list_ratio = extract_fea(attn_feas,'up0617_sparse_seq_same_ct3_clickc_price_list_ratio',mode)
     same_ct3_clickc_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_ct3_clickc_price_list_quantile',mode)
     same_ct3_clicks_ct2_list = extract_fea(attn_feas,'up0617_sparse_seq_same_ct3_clicks_ct2_list',mode)
