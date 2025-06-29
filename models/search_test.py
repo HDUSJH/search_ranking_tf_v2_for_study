@@ -67,14 +67,14 @@ def cal_seq_att(ct2_list,ct3_list,brand_list,ts_gap_list,od_list,page_id_list,pr
                 attn_seq_emb_variable_24, attn_seq_emb_variable_8,attn_w_emb_variable_8,batch_size,mode,task_yaml,scope):
 
     #新版本attn_emb_look_up
-    ct2_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ct2_list,'attn_seq_emb_lookup_ct2_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    ct3_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ct3_list,'attn_seq_emb_lookup_ct3_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    brand_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,brand_list,'attn_seq_emb_lookup_brand_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    ts_gap_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ts_gap_list,'attn_seq_emb_lookup_ts_gap_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    od_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,od_list,'attn_seq_emb_lookup_od_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    page_id_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,page_id_list,'attn_seq_emb_lookup_page_id_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    price_list_ratio_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,price_list_ratio,'attn_seq_emb_lookup_price_list_ratio_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
-    price_list_quantile_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,price_list_quantile,'attn_seq_emb_lookup_price_list_quantile_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,task_yaml['sample_type'],False)
+    ct2_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ct2_list,'attn_seq_emb_lookup_ct2_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,'normal',False)
+    ct3_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ct3_list,'attn_seq_emb_lookup_ct3_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,'normal',False)
+    brand_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,brand_list,'attn_seq_emb_lookup_brand_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,'normal',False)
+    ts_gap_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ts_gap_list,'attn_seq_emb_lookup_ts_gap_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,'normal',False)
+    od_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,od_list,'attn_seq_emb_lookup_od_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,'normal',False)
+    page_id_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,page_id_list,'attn_seq_emb_lookup_page_id_list_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,'normal',False)
+    price_list_ratio_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,price_list_ratio,'attn_seq_emb_lookup_price_list_ratio_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,'normal',False)
+    price_list_quantile_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,price_list_quantile,'attn_seq_emb_lookup_price_list_quantile_emb',0, batch_size, mode,task_yaml['sparse_seq_len'],1,8,None,'normal',False)
 
     attention_qk_lst=[target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,
                       ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb,
