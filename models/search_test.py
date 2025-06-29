@@ -6,7 +6,7 @@ import tensorps_tf as ts
 from absl import logging
 from datetime import timedelta, datetime
 from frameworks.inputs import get_sparse_embedded_0627, get_sparse_seq_embedded, get_dense_feature_input, \
-    get_dense_seq_feature_input,label_handler,get_sparse_seq_embedded_cyf,get_dense_feature
+    get_dense_seq_feature_input,label_handler,get_sparse_seq_embedded_0627,get_dense_feature
 from layers.dcn import build_cross_net_m
 from layers.layer_utils import experts_layer_with_mmoe, build_fc_nets
 from layers.senet import build_senet_v2
@@ -214,7 +214,7 @@ def model_fn(features, mode, params):
     logging.info("debug>>>sparse_fc_inputs shape {}".format(sparse_fc_inputs))
     logging.info("debug>>> ------ build sparse seq feature -------")
     # sparse_seq_fc_input,lm_fc_inputs = get_sparse_seq_embedded(features, emb_variables, emb_variables_cos24,params, mode,attn_feature_list,'padding_mean')
-    sparse_seq_fc_input,sparse_seq_map = get_sparse_seq_embedded_cyf(features,emb_variables,params,mode,attn_feature_list)
+    sparse_seq_fc_input,sparse_seq_map = get_sparse_seq_embedded_0627(features,emb_variables,params,mode,attn_feature_list)
     logging.info("debug>>>sparse_seq_fc_input shape {}".format(sparse_seq_fc_input))
     logging.info("debug>>> ------ build attn feature -------")
     # 新加的部分2

@@ -7,7 +7,127 @@ from ai_platform.idls.thor import service_pb2, tensor_pb2
 from tensorps_tf.python.types.csr import SimpleCSRFeature
 CSR_INDEX_POSTFIX = "_index"
 CSR_OFFSET_POSTFIX = "_offset"
+def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, back_list=[]):
+    task_yaml = conf_parser.task_yaml
+    sparse_seq_map = collections.OrderedDict()
+    dcn_seq_feat_map = collections.OrderedDict()
 
+    feature_conf = conf_parser.feature_conf
+    max_emb_size = max(task_yaml['afm_emb_size'])  # afm的24dim
+    min_emb_size = min(task_yaml['afm_emb_size'])  # afm的12dim
+    sparse_max_size_len = len(
+        [x for x in feature_conf.sparse_feat[max_emb_size] if x not in back_list])  # afm的24dim对应的feats
+    sparse_min_size_len = len(
+        [x for x in feature_conf.sparse_feat[min_emb_size] if x not in back_list])  # afm的12dim对应的feats
+    sparse_seq_size_len = len([x for x in feature_conf.sparse_seq_feat if x not in back_list])  # sparse seq 特征对应的feats
+    # 20241011
+    ## 获取线上的batch size
+    # goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]；this in feature_conf.py; self.feature_type_dict['goods_id'] = ['sparse_601']
+    # batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    # batch_size = conf_parser.task_yaml['batch_size'] this is wrong
+    user_id_sparse_id = ['user_10060_sparse_user_id'][0]
+    batch_size = tf.shape(features[user_id_sparse_id])[0]
+
+    logging.info('in get_sparse_seq_embedded_cyf,the max size len is {}'.format(sparse_max_size_len))
+    logging.info('in get_sparse_seq_embedded_cyf,the min size len is {}'.format(sparse_min_size_len))
+    logging.info('in get_sparse_seq_embedded_cyf,the sparse seq size len is {}'.format(sparse_seq_size_len))
+
+    # Sparse 序列特征
+    task_yaml = conf_parser.task_yaml
+    seq_feat2emb = []
+
+    level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
+
+    seq_list = conf_parser.feature_conf.sparse_seq_feat
+    seq_list = [x for x in seq_list if x not in back_list]
+    logging.info('in get_sparse_seq_embedded_cyf,seq_list {}'.format(seq_list))
+
+    lm_seq_feat_list = task_yaml['LM_SEQ']
+    # 加载seq特征 如果有特征在lm_seq里面，那么会使用attw替代原有特征
+    for i, feat in enumerate(sorted(seq_list)):
+
+        # 逻辑:若特征在大模型attw命中的序列特征集合中，则使用attw对序列进行加权
+        if feat in lm_seq_feat_list:
+            # step1:逻辑:look up序列特征的大模型emb 去计算cos值
+            if mode == "serving":
+                # 逻辑:推理时将ids转化成csr格式的fea_ids
+                fea_ids = SimpleCSRFeature(
+                    features[f"{feat}{CSR_INDEX_POSTFIX}"],
+                    features[f"{feat}{CSR_OFFSET_POSTFIX}"])
+                # 真实emb
+                embedding_real = ts.embedding_lookup_ops.embedding_lookup(
+                    params=emb_variables[max_emb_size],
+                    ids=fea_ids,
+                    padding_cols=task_yaml['sparse_seq_len'],
+                    name="sparse_seq_embedding_lookup_%s" % feat)
+                if feat in level0_feats:
+                    embedding_real = tf.tile(embedding_real, [batch_size, 1, 1])
+            else:
+                # 逻辑:非推理时将ids回退成普通格式的fea_ids
+                fea_ids = features[feat]
+
+                embedding_real = ts.embedding_lookup_ops.embedding_lookup(
+                    params=emb_variables[max_emb_size],
+                    ids=fea_ids,
+                    padding_cols=task_yaml['sparse_seq_len'],
+                    name="sparse_seq_embedding_lookup_%s" % feat
+                )
+        else:
+            # 逻辑:推理时将ids转化成csr格式的fea_ids 区别于运用大模型结构的severing 这里直接使用ps内置的sum提速
+            if mode == "serving":
+                # logging.info("in input.py,mode=serving")
+                # 0911
+                # fea_ids = SimpleCSRFeature(features[f"{feat}{CSR_INDEX_POSTFIX}"],
+                #                            features[f"{feat}{CSR_OFFSET_POSTFIX}"])
+                # embedding = ts.embedding_lookup(params=emb_variables[max_emb_size],
+                #                                 ids=fea_ids,
+                #                                 reduce_combiner="sum")
+                # # 因为之前 reduce_keep_dims 是 True，所以这里还需要 reshape
+                # embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
+                fea_ids = features[feat]
+                # 20241011
+                fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_len']])
+                # logging.info("in input.py mode is serving,fea_ids after reshape,fea_ids is {}".format(fea_ids))
+                embedding = ts.embedding_lookup_ops.embedding_lookup(
+                    params=emb_variables[max_emb_size],
+                    ids=fea_ids,
+                    reduce_axis=1,
+                    reduce_combiner='sum',
+                    reduce_keep_dims=True,
+                    name="sparse_seq_embedding_lookup_%s" % feat
+                )
+                embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
+            else:
+                # logging.info("in input.py,mode is not serving,this feature is {}".format(feat));this feature is qf_cross_user_parse_seq_qf_same_cat3_cart_g
+                fea_ids = features[feat]
+                # logging.info("in input.py mode is not serving,fea_ids is {}".format(fea_ids));fea_ids is Tensor("IteratorGetNext:30", shape=(None, 50), dtype=int64)
+                embedding = ts.embedding_lookup_ops.embedding_lookup(
+                    params=emb_variables[max_emb_size],
+                    ids=fea_ids,
+                    reduce_axis=1,
+                    reduce_combiner='sum',
+                    reduce_keep_dims=True,
+                    name="sparse_seq_embedding_lookup_%s" % feat
+                )
+                # logging.info("in input.py,after lookup,embedding is {}".format(embedding)); after lookup,embedding is Tensor("Sum_3:0", shape=(None, 1, 24), dtype=float32)
+                embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
+                # logging.info("in input.py,after reshape,embedding is {}".format(embedding));after reshape,embedding is Tensor("Reshape_7:0", shape=(None, 1, 24), dtype=float32)
+            # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
+            if mode == "serving" and (feat in level0_feats):
+                logging.info("in get_sparse_seq_embedded_cyf,mode is serving,before tile,embedding is {}".format(embedding))
+                embedding = tf.tile(embedding, [batch_size, 1, 1])
+                logging.info("in in get_sparse_seq_embedded_cyf,mode is serving,after tile,embedding is {}".format(embedding))
+        seq_feat2emb.append(embedding)
+        sparse_seq_map[feat] = (
+        sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size,
+        sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * max_emb_size)
+
+
+    logging.info("seq_feat2emb: {}".format(seq_feat2emb))
+    sparse_seq_fc_input = tf.concat(seq_feat2emb, axis=1, name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
+    logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
+    logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
+    return sparse_seq_fc_input, sparse_seq_map
 
 def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back_list=[]):
     task_yaml = conf_parser.task_yaml
@@ -123,12 +243,15 @@ def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back
         sparse_seq_map[feat] = (
         sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + i * max_emb_size,
         sparse_max_size_len * max_emb_size + sparse_min_size_len * min_emb_size + (i + 1) * max_emb_size)
+        if feat in task_yaml['DCN_SEQ']:
+            dcn_seq_feat_map[feat] = i
 
     logging.info("seq_feat2emb: {}".format(seq_feat2emb))
     sparse_seq_fc_input = tf.concat(seq_feat2emb, axis=1, name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
     logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
     logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
-    return sparse_seq_fc_input, sparse_seq_map
+
+    return sparse_seq_fc_input,sparse_seq_map,dcn_seq_feat_map
 
 def get_dense_feature(features,conf_parser,back_list=[]):
     dense_feature_list = conf_parser.feature_conf.dense_feat # tf.io.FixedLenFeature(shape=[1], dtype=tf.float32, default_value=[0])
