@@ -551,8 +551,14 @@ def model_fn(features, mode, params):
     #准备attention
     target_user_feature,target_query_feature,target_cate2_feature = features['user_10060_sparse_user_id'],features['qp_10050_sparse_query'],features['qp_10050_sparse_cate2']
     target_cate3_feature,target_brand_feature = features['qp_10050_sparse_seq_cate3'][0],features['qp_10050_sparse_seq_brandsn'][0]
-    logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_feature))
-    logging.info("debug>>>target_cate3_emb shape {}".format(target_brand_feature))
+    logging.info("debug>>>same_brand_find_price_list_quantile shape {}".format(same_brand_find_price_list_quantile))
+    logging.info("debug>>>target_query_feature shape {}".format(target_query_feature))
+    logging.info("debug>>>target_cate2_feature shape {}".format(target_cate2_feature))
+    logging.info("debug>>>target_cate3_feature shape {}".format(target_cate3_feature))
+    target_cate3_feature_0 = tf.gather(target_cate3_feature,[0])
+    logging.info("debug>>>target_cate3_featurep[0] shape {}".format(target_cate3_feature_0))
+    target_brand_feature_0 = tf.gather(target_brand_feature,[0])
+    logging.info("debug>>>target_brand_feature shape {}".format(target_brand_feature_0))
     query_seg_list = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode)
     # target_user_id_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_user_feature,"att_emb_lookup_target_user",batch_size,mode,True)
     target_query_emb=sparse_embedding_lookup(attn_tgt_emb_variable_8,target_query_feature,"att_emb_lookup_target_query",batch_size,mode,True)
