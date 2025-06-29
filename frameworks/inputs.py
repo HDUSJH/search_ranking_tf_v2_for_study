@@ -203,6 +203,64 @@ def get_sparse_embedded(features, emb_variables, conf_parser, mode, back_list=[]
             feat2emb.append(embedding)
             if idx == 0:
                 max_fe_map[feat] = (i * embedding_size, (i + 1) * embedding_size)
+                if feat in task_yaml['DCN_SEQ']:
+                    dcn_feat_map[feat] = i
+            if idx == 1:
+                min_fe_map[feat] = (feat_list_len[0] * max_emb_size + i * embedding_size,feat_list_len[0] * max_emb_size + (i + 1) * embedding_size)
+        sparse_fc_input = tf.concat(feat2emb, axis=1,name='sparse_dim{}_fc_inputs'.format(embedding_size))
+        sparse_fc_inputs.append(sparse_fc_input)
+
+    logging.info("in input.py,the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
+    return sparse_fc_inputs,max_fe_map,min_fe_map,dcn_feat_map
+
+def get_sparse_embedded_0627(features, emb_variables, conf_parser, mode, back_list=[]):
+    max_fe_map = collections.OrderedDict()
+    min_fe_map = collections.OrderedDict()
+    dcn_feat_map = collections.OrderedDict()
+    feat_list_len = []
+    task_yaml = conf_parser.task_yaml
+    feature_conf = conf_parser.feature_conf
+    level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
+    sparse_fc_inputs = []
+    ## 获取线上的batch size
+    # goods_id_sparse_id = feature_conf.feature_type_dict['goods_id'][0]
+    # batch_size = tf.shape(features[goods_id_sparse_id])[0]
+    # 20241011
+    user_id_sparse_id = ['user_10060_sparse_user_id'][0]
+    batch_size = tf.shape(features[user_id_sparse_id])[0]
+    # batch_size = conf_parser.task_yaml['batch_size']
+    max_emb_size = max(task_yaml['afm_emb_size'])
+
+    # afm_emb_size: [ 24, 12 ]
+    for idx, embedding_size in enumerate(task_yaml['afm_emb_size']):
+        if embedding_size not in emb_variables or embedding_size not in feature_conf.sparse_feat:
+            continue
+        emb_variable = emb_variables[embedding_size]
+        feat_list = feature_conf.sparse_feat[embedding_size]
+        feat_list = [x for x in feat_list if x not in back_list]
+        feat_list = sorted(feat_list)
+        feat_list_len.append(len(feat_list))
+        logging.info("debug>>> afm_emb_size is {},feat_list: {}".format(idx,feat_list))
+        feat2emb = []
+        for i, feat in enumerate(feat_list):
+            fea_ids = features[feat]
+            if mode == "serving":
+                fea_ids = tf.reshape(fea_ids, shape=[-1, 1])
+            # embedding = ts.embedding_lookup_ops.embedding_lookup(
+            #     params=emb_variable,
+            #     ids=fea_ids,
+            #     name="sparse_embedding_lookup_%s" % feat,
+            #     ts=features['dense_ts'][0])
+            embedding = ts.embedding_lookup_ops.embedding_lookup(
+                params=emb_variable,
+                ids=fea_ids,
+                name="sparse_embedding_lookup_%s" % feat)
+            # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
+            if mode == "serving" and (feat in level0_feats):
+                embedding = tf.tile(embedding, [batch_size, 1, 1])
+            feat2emb.append(embedding)
+            if idx == 0:
+                max_fe_map[feat] = (i * embedding_size, (i + 1) * embedding_size)
             if idx == 1:
                 min_fe_map[feat] = (feat_list_len[0] * max_emb_size + i * embedding_size,feat_list_len[0] * max_emb_size + (i + 1) * embedding_size)
         sparse_fc_input = tf.concat(feat2emb, axis=1,name='sparse_dim{}_fc_inputs'.format(embedding_size))
