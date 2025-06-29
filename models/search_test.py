@@ -91,7 +91,7 @@ def cal_seq_att(ct2_list,ct3_list,brand_list,ts_gap_list,od_list,page_id_list,pr
     attention_qk_lst=[target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,
                       ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb,
                       target_cate2_tile*ct2_list_emb,target_cate3_tile*ct3_list_emb,target_brand_tile*brand_list_emb,
-                      query_seg_list_mlp_emb_tile*tf.concat([target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile],axis=-1),
+                      query_seg_list_mlp_emb_tile*tf.concat([target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,target_cate3_tile],axis=-1),
                       query_seg_list_mlp_emb_tile*tf.concat([ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb],axis=-1),
                       query_seg_list_mlp_emb_tile*tf.concat([ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb],axis=-1)*tf.concat([ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb],axis=-1)]
     attention_qk_emb=tf.concat(attention_qk_lst,axis=-1)
