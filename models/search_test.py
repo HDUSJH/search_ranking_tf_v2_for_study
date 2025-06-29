@@ -87,7 +87,7 @@ def cal_seq_att(ct2_list,ct3_list,brand_list,ts_gap_list,od_list,page_id_list,pr
     # logging.info("page_id_list_emb : {}".format(page_id_list_emb))#shape=(None, 200, 6), dtype=float32
     # logging.info("price_list_ratio_emb : {}".format(price_list_ratio_emb))#shape=(None, 200, 6), dtype=float32
     # logging.info("price_list_quantile_emb : {}".format(price_list_quantile_emb))#shape=(None, 200, 6), dtype=float32
-    # logging.info("query_seg_list_mlp_emb_tile : {}".format(query_seg_list_mlp_emb_tile)) #shape=(None, 200, 60), dtype=float32
+    logging.info("query_seg_list_mlp_emb_tile : {}".format(query_seg_list_mlp_emb_tile)) #shape=(None, 200, 24), dtype=float32
     attention_qk_lst=[target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,
                       ct2_list_emb,ct3_list_emb,brand_list_emb,ts_gap_list_emb,od_list_emb,page_id_list_emb,price_list_ratio_emb,price_list_quantile_emb,
                       target_cate2_tile*ct2_list_emb,target_cate3_tile*ct3_list_emb,target_brand_tile*brand_list_emb,
@@ -574,7 +574,7 @@ def model_fn(features, mode, params):
     target_cate3_emb=sparse_embedding_lookup(attn_tgt_emb_variable_8,target_cate3_feature_first,"att_emb_lookup_target_cat3",batch_size,mode,True)
     target_brand_emb=sparse_embedding_lookup(attn_tgt_emb_variable_8,target_brand_feature_first,"att_emb_lookup_target_brand",batch_size,mode,True)
     query_seg_lst_emb = sparse_seq_embedding_lookup(params=attn_tgt_emb_variable_8,ids = query_seg_list,name = "query_seg_list_emb",ts = 0,batch_size = batch_size,mode = mode,seq_len = task_yaml['sparse_seq_len'],is_level0 = 1,emb_dim = 24,reduce_combiner = 'none',sample_type = 'normal',is_reduce = False)
-    query_seg_list_mlp_emb=tf.compat.v1.layers.dense(inputs=query_seg_lst_emb,units=24,activation=None,use_bias=True,name="query_fuse_mlp1")
+    query_seg_list_mlp_emb=tf.compat.v1.layers.dense(inputs=query_seg_lst_emb,units=48,activation=None,use_bias=True,name="query_fuse_mlp1")
     # logging.info("debug>>>target_query_emb shape {}".format(target_query_emb)) #shape=(None, 1, 6)
     # logging.info("debug>>>target_cate2_emb shape {}".format(target_cate2_emb)) #shape=(None, 1, 6)
     # logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_emb)) #shape=(None, 1, 6)
