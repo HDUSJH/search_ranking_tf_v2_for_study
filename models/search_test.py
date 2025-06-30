@@ -663,14 +663,14 @@ def model_fn(features, mode, params):
     tower = 'ratio'
     p = tower2pred[tower]
     outputs.update({'p_ratio': tf.reshape(p, shape=[-1, 1])})
-    outputs['query_avg_price_30'] = tf.reshape(features["qprice_10187_dense_query_medium_price_14"], shape=[-1, 1])
+    outputs['query_quantile_50'] = tf.reshape(features["qprice_10187_dense_query_quantile_50"], shape=[-1, 1])
     if mode == 'predict' or mode == 'serving':
         logging.info("debug>>> ---- build tf-serving predict ----")
         if 'logid' in features:
             outputs.update({
                 'logid': tf.reshape(features["logid"], shape=[-1, 1])
             })
-        outputs['query_avg_price_30'] = tf.reshape(features["qprice_10187_dense_query_medium_price_14"], shape=[-1, 1])
+        outputs['query_quantile_50'] = tf.reshape(features["qprice_10187_dense_query_quantile_50"], shape=[-1, 1])
         outputs['qp_cate3_max'] = tf.reshape(features["qp_10050_element_cate3_max"], shape=[-1, 1])
         if has_label:
             logging.info("debug>>> ------ build offline label -------")
