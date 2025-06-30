@@ -32,7 +32,8 @@ optimizer: Adam
 learning_rate: 0.0001
 l2_reg: 0.0001
 use_bn: True
-sparse_seq_len: 200
+sparse_seq_len: 50
+sparse_seq_behavior_len: 200
 # change
 dense_seq_len: 50
 hidden_units: [ 512 ]
