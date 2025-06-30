@@ -60,6 +60,10 @@ def daily_predict_train_sample_eval_sample(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
     frameworker.daily_predict_train_sample_eval_sample()
+def daily_predict_train_sample_eval_sample_0627(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.daily_predict_train_sample_eval_sample_0627()
 def daily_predict_train_sample_eval_sample_from_mul_file(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
