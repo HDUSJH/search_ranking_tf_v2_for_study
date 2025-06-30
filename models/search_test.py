@@ -625,9 +625,10 @@ def model_fn(features, mode, params):
     cross_feats = build_senet_v2(inputs,is_train,batch_size,squeeze_ratio=task_yaml['senet_sqz_ratio'],senet_op='mean',kernel_initializer=kernel_initializer, scope='senet_sparse')
     cross_inputs =build_cross_net_m(cross_feats, is_train, num_layer=task_yaml['dcn_layer_num'])
     fc_inputs= cross_inputs
-    logging.info("debug>>> fc_inputs: {}".format(fc_inputs))
+    logging.info("debug>>> fc_inputs: {}".format(fc_inputs)) # case_a: shape=(None, 5537), dtype=float32
     logging.info("debug>>> ------ build mmoe -------")
     tower = 'ratio'
+    #fc_inputs, is_training,expert_layers,expert_dim,l2_reg=None,scope=None,use_bn=False,use_bias=True,kernel_initializer=None)
     expert_out = experts_layer_with_mmoe(fc_inputs, is_train, task_yaml["expert_layers"], task_yaml["expert_dim"],
                                          task_yaml['l2_reg'],scope=tower + '_expert', use_bn=task_yaml['use_bn'],kernel_initializer=kernel_initializer)
     head_layers = task_yaml[tower + "_head_layers"]
