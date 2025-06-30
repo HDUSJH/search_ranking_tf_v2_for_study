@@ -121,10 +121,7 @@ def sparse_seq_embedding_lookup(
     # csr格式样本和normal样本逻辑合并，csr样本需要做padding，否则获取的embeding不会是同一份shape而会是csr样本里面的key的shape
     # 不自动做pooling
     elif mode != "serving" and not is_reduce:
-        embedding = tensorps.embedding_lookup_ops.embedding_lookup(
-            params=params,
-            ids=ids,
-            name=name,
-            padding_cols=seq_len if sample_type == 'csr' else None)
+        # embedding = tensorps.embedding_lookup_ops.embedding_lookup(params=params,ids=ids,name=name,padding_cols=seq_len if sample_type == 'csr' else None)
+        embedding = tensorps.embedding_lookup_ops.embedding_lookup(params=params,ids=ids,name=name,padding_cols=seq_len)
 
     return embedding
