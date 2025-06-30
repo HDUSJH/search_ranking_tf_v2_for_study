@@ -573,7 +573,7 @@ def model_fn(features, mode, params):
     target_brand_emb=sparse_embedding_lookup(attn_tgt_emb_variable_8,target_brand_feature_first,"att_emb_lookup_target_brand",batch_size,mode,True)
     query_seg_lst_emb = sparse_seq_embedding_lookup(params=attn_tgt_emb_variable_8,ids = query_seg_list,name = "query_seg_list_emb",ts = 0,batch_size = batch_size,mode = mode,seq_len = task_yaml['sparse_seq_behavior_len'],is_level0 = 1,emb_dim = 24,reduce_combiner = 'none',sample_type = 'normal',is_reduce = False)
     query_seg_list_mlp_emb=tf.compat.v1.layers.dense(inputs=query_seg_lst_emb,units=48,activation=None,use_bias=True,name="query_fuse_mlp1")
-    logging.info("debug>>>target_query_emb shape {}".format(target_query_emb)) #shape=(None, 1, 6)
+    # logging.info("debug>>>target_query_emb shape {}".format(target_query_emb)) #shape=(None, 1, 24)
     # logging.info("debug>>>target_cate2_emb shape {}".format(target_cate2_emb)) #shape=(None, 1, 6)
     # logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_emb)) #shape=(None, 1, 6)
     # logging.info("debug>>>target_brand_emb shape {}".format(target_brand_emb)) #shape=(None, 1, 6)

@@ -1,7 +1,7 @@
 # 重构embedding_look_up，支持severing、csr、padding_cols、ts、fea_ids、reduce_combine等功能的接口定向
 import tensorflow as tf
 import tensorps_tf as tensorps
-
+from absl import logging
 
 def sparse_embedding_lookup(
         params,
@@ -69,16 +69,18 @@ def sparse_seq_embedding_lookup(
     """
 
     """
-    支持6种模式
-    1.serving+is_reduce+reduce_combiner非mean
-    2.serving+is_reduce+reduce_combiner是mean
-    3.serving+非is_reduce
-
+    ct2_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ct2_list,'attn_seq_emb_lookup_ct2_list_emb',0, batch_size, mode,task_yaml['sparse_seq_behavior_len'],1,8,None,'normal',False)
     """
+
+    logging.info("ids : {}".format(ids))
+    logging.info("seq_len : {}".format(seq_len))
+    logging.info("reduce_combiner : {}".format(reduce_combiner))
+    logging.info("is_reduce : {}".format(is_reduce))
 
     # severing模式,severing默认是csr格式,识别lv0特征做tile
     # 自动做pooling
     if mode == "serving" and is_reduce:
+        logging.info("it is {},,{}".format(mode,is_reduce))
         embedding = tensorps.embedding_lookup_ops.embedding_lookup(
             params=params,
             ids=ids,
@@ -92,6 +94,7 @@ def sparse_seq_embedding_lookup(
     # severing模式,severing默认是csr格式,自动识别lv0特征做tile
     # 不自动做pooling
     elif mode == "serving" and not is_reduce:
+        logging.info("it is {},,{}".format(mode,is_reduce))
         embedding = tensorps.embedding_lookup_ops.embedding_lookup(
             params=params,
             ids=ids,
@@ -104,6 +107,7 @@ def sparse_seq_embedding_lookup(
     # csr格式样本和normal样本逻辑合并，csr样本需要做padding，否则获取的embeding不会是同一份shape而会是csr样本里面的key的shape
     # 自动做pooling
     elif mode != "serving" and is_reduce:
+        logging.info("it is {},,{}".format(mode,is_reduce))
         # 非csr情况下，不支持padding_mean,需要转换成mean
         if sample_type != 'csr' and reduce_combiner == 'padding_mean':
             reduce_combiner = 'mean'
@@ -121,6 +125,7 @@ def sparse_seq_embedding_lookup(
     # csr格式样本和normal样本逻辑合并，csr样本需要做padding，否则获取的embeding不会是同一份shape而会是csr样本里面的key的shape
     # 不自动做pooling
     elif mode != "serving" and not is_reduce:
+        logging.info("it is {},,{}".format(mode,is_reduce))
         # embedding = tensorps.embedding_lookup_ops.embedding_lookup(params=params,ids=ids,name=name,padding_cols=seq_len if sample_type == 'csr' else None)
         embedding = tensorps.embedding_lookup_ops.embedding_lookup(params=params,ids=ids,name=name,padding_cols=seq_len)
 
