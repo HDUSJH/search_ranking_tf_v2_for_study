@@ -581,24 +581,15 @@ def model_fn(features, mode, params):
     # logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_emb)) #shape=(None, 1, 6)
     # logging.info("debug>>>target_brand_emb shape {}".format(target_brand_emb)) #shape=(None, 1, 6)
     # logging.info("debug>>>query_seg_lst_emb shape {}".format(query_seg_lst_emb))#(None, 200, 6)
-    logging.info("debug>>>query_seg_list_mlp_emb shape {}".format(query_seg_list_mlp_emb))#(None, 200, 48)
+    # logging.info("debug>>>query_seg_list_mlp_emb shape {}".format(query_seg_list_mlp_emb))#(None, 200, 48)
     target_query_emb_tile=tf.tile( target_query_emb ,[1, task_yaml['sparse_seq_len'],1])#(None, 200, 24)
     target_cate2_tile=tf.tile( target_cate2_emb ,[1, task_yaml['sparse_seq_len'],1])#(None, 200, 6)
     target_cate3_tile=tf.tile( target_cate3_emb ,[1, task_yaml['sparse_seq_len'],1])
     target_brand_tile=tf.tile( target_brand_emb,  [1,task_yaml['sparse_seq_len'],1])
     all_click_ct2_att_out = cal_seq_att(all_click_ct2_list,all_click_ct3_list,all_click_brand_list,all_click_ts_gap_list,all_click_od_list,all_click_page_id_list,all_click_price_list_ratio,all_click_price_list_quantile,
                               target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,query_seg_list_mlp_emb,attn_seq_emb_variable_24,attn_seq_emb_variable_8,attn_w_emb_variable_8,batch_size,mode,task_yaml,'all_click_ct2_att')
-    target_query_emb_squeeze = tf.squeeze(target_query_emb,1)
-    target_cate2_emb_squeeze = tf.squeeze(target_cate2_emb,1)
-    target_cate3_emb_squeeze = tf.squeeze(target_cate3_emb,1)
-    target_brand_emb_squeeze = tf.squeeze(target_brand_emb,1)#shape=(None, 6), dtype=float32
-    logging.info("debug>>>target_brand_emb_squeeze shape {}".format(target_brand_emb_squeeze))
-    # query_seg_list_mlp_emb_squeeze = tf.squeeze(query_seg_list_mlp_emb,1)
-    query_seg_list_mlp_emb_squeeze = tf.reduce_sum(query_seg_list_mlp_emb, axis=1, keepdims=True)
-    cross_query_emb = query_seg_list_mlp_emb_squeeze*tf.concat([target_query_emb_squeeze,target_cate2_emb_squeeze,target_cate3_emb_squeeze,target_brand_emb_squeeze],axis=-1)
-    logging.info("debug>>>cross_query_emb shape {}".format(cross_query_emb))
     logging.info("debug>>>all_click_ct2_att_out shape {}".format(all_click_ct2_att_out))
-    din_emb_list = [cross_query_emb,all_click_ct2_att_out]
+    din_emb_list = [all_click_ct2_att_out]
     # din_emb_list = [cross_query_emb,rtclk_att_out,rtcart_att_out,rtod_att_out,rtcol_att_out ,ct3clk_att_out,ct3cart_att_out, ct3od_att_out,ct3col_att_out]
     logging.info("debug>>> din_emb_list: {}".format(din_emb_list))
     din_emb_list_2 = [tf.expand_dims(tensor, axis=1) for tensor in din_emb_list]
