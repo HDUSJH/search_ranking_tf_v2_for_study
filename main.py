@@ -148,6 +148,9 @@ def main():
         elif step == "daily_predict_train_sample_eval_sample":
             logging.info("begin daily_predict_train_sample_eval_sample steps")
             daily_predict_train_sample_eval_sample(running_config)
+        elif step == "daily_predict_train_sample_eval_sample_0627":
+            logging.info("begin daily_predict_train_sample_eval_sample_0627 steps")
+            daily_predict_train_sample_eval_sample_0627(running_config)
         elif step == "daily_predict_train_sample_eval_sample_from_mul_file":
             logging.info("begin daily_predict_train_sample_eval_sample_from_mul_file steps")
             daily_predict_train_sample_eval_sample_from_mul_file(running_config)
