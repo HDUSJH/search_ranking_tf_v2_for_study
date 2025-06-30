@@ -588,19 +588,17 @@ def model_fn(features, mode, params):
     target_brand_tile=tf.tile( target_brand_emb,  [1,task_yaml['sparse_seq_len'],1])
     all_click_ct2_att_out = cal_seq_att(all_click_ct2_list,all_click_ct3_list,all_click_brand_list,all_click_ts_gap_list,all_click_od_list,all_click_page_id_list,all_click_price_list_ratio,all_click_price_list_quantile,
                               target_query_emb_tile,target_cate2_tile,target_cate3_tile,target_brand_tile,query_seg_list_mlp_emb,attn_seq_emb_variable_24,attn_seq_emb_variable_8,attn_w_emb_variable_8,batch_size,mode,task_yaml,'all_click_ct2_att')
-    logging.info("debug>>>all_click_ct2_att_out shape {}".format(all_click_ct2_att_out))
+    # logging.info("debug>>>all_click_ct2_att_out shape {}".format(all_click_ct2_att_out))#shape=(None, 48)
     din_emb_list = [all_click_ct2_att_out]
     # din_emb_list = [cross_query_emb,rtclk_att_out,rtcart_att_out,rtod_att_out,rtcol_att_out ,ct3clk_att_out,ct3cart_att_out, ct3od_att_out,ct3col_att_out]
     logging.info("debug>>> din_emb_list: {}".format(din_emb_list))
-    din_emb_list_2 = [tf.expand_dims(tensor, axis=1) for tensor in din_emb_list]
-    logging.info("debug>>> din_emb_list: {}".format(din_emb_list_2))
+    din_emb_list_2 = [tf.expand_dims(tensor, axis=1) for tensor in din_emb_list]#shape=(None, 1, 48)
     din_inputs=tf.concat(din_emb_list_2, axis=1)
     #INFO:absl:debug>>> din_emb_list: [<tf.Tensor 'ExpandDims_56:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_57:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_58:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_59:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_60:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_61:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_62:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_63:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_64:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_65:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_66:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_67:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_68:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_69:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_70:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_71:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_72:0' shape=(None, 1, 24) dtype=float32>]
     #INFO:absl:debug>>> din_emb_list: [<tf.Tensor 'mul_126:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_1:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_3:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_5:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_7:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_9:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_11:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_13:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_15:0' shape=(None, 60) dtype=float32>]
     #INFO:absl:debug>>> din_emb_list: [<tf.Tensor 'ExpandDims_73:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_74:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_75:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_76:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_77:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_78:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_79:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_80:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_81:0' shape=(None, 1, 60) dtype=float32>]
     logging.info("debug>>> ------ build dense feature -------")
     logging.info("debug>>> ------ build dense seq feature -------")
-
 
     logging.info("debug>>> ------ build labels -------")
     if task_yaml['label_version'] == 'unified':

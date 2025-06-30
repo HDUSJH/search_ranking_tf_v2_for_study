@@ -182,6 +182,29 @@ def build_fc_nets(inputs, hidden_units,
                                            )
     return inputs
 
+def build_fc_net2(inputs, hidden_units,
+                 l2_reg=None,
+                 is_training=True,
+                 activate=tf.nn.relu,
+                 scope=None,
+                 use_bn=False,
+                 use_bias=True,
+                 kernel_initializer=None):
+    for idx, units in enumerate(hidden_units):
+        if use_bn:
+            inputs = tf.compat.v1.layers.batch_normalization(inputs, training=is_training,name="batch_normalization_{}_{}".format(scope,idx),
+                reuse=tf.compat.v1.AUTO_REUSE)
+        inputs = tf.compat.v1.layers.dense(inputs=inputs,
+                                           units=units,
+                                           activation=activate,
+                                           use_bias=use_bias,
+                                           kernel_initializer=kernel_initializer,
+                                           kernel_regularizer=tf.keras.regularizers.l2(l2_reg) if l2_reg else None,
+                                           name="mlp_{}_{}".format(scope, idx),
+                                           trainable=is_training,
+                                           reuse=tf.compat.v1.AUTO_REUSE
+                                           )
+    return inputs
 
 def experts_layer_with_mmoe(fc_inputs, is_training,
                             expert_layers,
