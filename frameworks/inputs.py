@@ -53,14 +53,14 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
                 # logging.info("in input.py,after reshape,embedding is {}".format(embedding));after reshape,embedding is Tensor("Reshape_7:0", shape=(None, 1, 24), dtype=float32)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
-                logging.info("in get_sparse_seq_embedded_cyf,mode is serving,before tile,embedding is {}".format(embedding))
+                logging.info("in get_sparse_seq_embedded_0627,mode is serving,before tile,embedding is {}".format(embedding))
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
-                logging.info("in in get_sparse_seq_embedded_cyf,mode is serving,after tile,embedding is {}".format(embedding))
+                logging.info("in get_sparse_seq_embedded_0627,mode is serving,after tile,embedding is {}".format(embedding))
         seq_feat2emb.append(embedding)
     logging.info("seq_feat2emb: {}".format(seq_feat2emb))
     sparse_seq_fc_input = tf.concat(seq_feat2emb, axis=1, name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
-    logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
-    logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
+    logging.info("in get_sparse_seq_embedded_0627,the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
+    logging.info("in get_sparse_seq_embedded_0627,the sparse_seq feat is: {}".format(conf_parser.feature_conf.sparse_seq_feat))
     return sparse_seq_fc_input
 
 def get_sparse_seq_embedded_cyf(features, emb_variables, conf_parser, mode, back_list=[]):
@@ -323,7 +323,7 @@ def get_sparse_embedded_0627(features, emb_variables, conf_parser, mode, back_li
         sparse_fc_input = tf.concat(feat2emb, axis=1,name='sparse_dim{}_fc_inputs'.format(embedding_size))
         sparse_fc_inputs.append(sparse_fc_input)
 
-    logging.info("in input.py,the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
+    logging.info("in get_sparse_embedded_0627,the sparse_24 and sparse_12 feat nums: {} {}".format(len(max_fe_map), len(min_fe_map)))
     return sparse_fc_inputs
 
 def get_sparse_seq_embedded(features, emb_variables, conf_parser, mode, back_list=[]):
