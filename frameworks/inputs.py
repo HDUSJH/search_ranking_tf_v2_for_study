@@ -58,7 +58,7 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
                 embedding_real = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
-                    padding_cols=task_yaml['sparse_seq_len'],
+                    padding_cols=task_yaml['sparse_seq_behavior_len'],
                     name="sparse_seq_embedding_lookup_%s" % feat)
                 if feat in level0_feats:
                     embedding_real = tf.tile(embedding_real, [batch_size, 1, 1])
@@ -69,7 +69,7 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
                 embedding_real = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
                     ids=fea_ids,
-                    padding_cols=task_yaml['sparse_seq_len'],
+                    padding_cols=task_yaml['sparse_seq_behavior_len'],
                     name="sparse_seq_embedding_lookup_%s" % feat
                 )
         else:
@@ -86,7 +86,7 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
                 # embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
                 fea_ids = features[feat]
                 # 20241011
-                fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_len']])
+                fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_behavior_len']])
                 # logging.info("in input.py mode is serving,fea_ids after reshape,fea_ids is {}".format(fea_ids))
                 embedding = ts.embedding_lookup_ops.embedding_lookup(
                     params=emb_variables[max_emb_size],
