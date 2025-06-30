@@ -67,16 +67,10 @@ def sparse_seq_embedding_lookup(
             'normal':普通样本
     is_reduce:是否缩减特征维度
     """
-
-    """
-    ct2_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_8,ct2_list,'attn_seq_emb_lookup_ct2_list_emb',0, batch_size, mode,task_yaml['sparse_seq_behavior_len'],1,8,None,'normal',False)
-    """
-
-    logging.info("ids : {}".format(ids)) #Tensor("Pad:0", shape=(None, 200), dtype=int64)
-    logging.info("seq_len : {}".format(seq_len)) #200
-    logging.info("reduce_combiner : {}".format(reduce_combiner)) #none
-    logging.info("is_reduce : {}".format(is_reduce)) #False
-
+    # logging.info("ids : {}".format(ids)) #Tensor("Pad:0", shape=(None, 200), dtype=int64)
+    # logging.info("seq_len : {}".format(seq_len)) #200
+    # logging.info("reduce_combiner : {}".format(reduce_combiner)) #none
+    # logging.info("is_reduce : {}".format(is_reduce)) #False
     # severing模式,severing默认是csr格式,识别lv0特征做tile
     # 自动做pooling
     if mode == "serving" and is_reduce:
@@ -124,5 +118,4 @@ def sparse_seq_embedding_lookup(
     elif mode != "serving" and not is_reduce:
         # embedding = tensorps.embedding_lookup_ops.embedding_lookup(params=params,ids=ids,name=name,padding_cols=seq_len if sample_type == 'csr' else None)
         embedding = tensorps.embedding_lookup_ops.embedding_lookup(params=params,ids=ids,name=name,padding_cols=seq_len)
-
     return embedding
