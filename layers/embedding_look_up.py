@@ -117,8 +117,6 @@ def sparse_seq_embedding_lookup(
             padding_cols=seq_len if sample_type == 'csr' else None)
         if reduce_combiner == 'padding_mean' or reduce_combiner == 'mean':
             embedding = tf.reshape(embedding, [-1, 1, emb_dim])
-
-
     # 非severing模式,样本以tfrecord格式组织，无需tile lv0特征
     # csr格式样本和normal样本逻辑合并，csr样本需要做padding，否则获取的embeding不会是同一份shape而会是csr样本里面的key的shape
     # 不自动做pooling
