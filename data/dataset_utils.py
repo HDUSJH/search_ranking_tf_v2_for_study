@@ -5,11 +5,12 @@ import tensorps_tf as ts
 from absl import logging
 def parse_fn(serialized, conf_parser):
     feat_params = conf_parser.feature_conf.feature_yaml
-
     labels = feat_params["labels"]
 
     features = {}
+    attn_feature_list = conf_parser.task_yaml['attn_feature_list']
     sparse_seq_len = conf_parser.task_yaml['sparse_seq_len']
+    sparse_seq_behavior_len = conf_parser.task_yaml['sparse_seq_behavior_len']
     dense_seq_len = conf_parser.task_yaml['dense_seq_len']
     for feats in list(conf_parser.feature_conf.sparse_feat.values()):
         for feat in feats:
@@ -17,8 +18,13 @@ def parse_fn(serialized, conf_parser):
 
     for feat in conf_parser.feature_conf.sparse_seq_feat:
         #非csr方式
-        features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,default_value=[0] * sparse_seq_len)
+        # features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,default_value=[0] * sparse_seq_len)
         # features[feat] = tf.io.VarLenFeature(dtype=tf.int64)
+        #20250630
+        if feat in attn_feature_list:
+            features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_behavior_len], dtype=tf.int64,default_value=[0] * sparse_seq_behavior_len)
+        else:
+            features[feat] = tf.io.FixedLenFeature(shape=[sparse_seq_len], dtype=tf.int64,default_value=[0] * sparse_seq_len)
     for feat in conf_parser.feature_conf.dense_feat:
         if(feat == 'dense_ts'):
             #如果是dense_ts，就用int64去接收，同时要修改成uint32（会杰让这样写的，没有尝试过不写会不会有bug）
