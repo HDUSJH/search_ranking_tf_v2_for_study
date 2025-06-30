@@ -760,7 +760,7 @@ def model_fn(features, mode, params):
         train_op = tf.group([normal_train_op, update_ops])
 
         auc_metric = {}
-        for tower in valid_towers:
+        for tower in towers:
             auc_metric['auc_' + tower] = tower2auc[tower][1]
         log_info = {
             "loss": total_loss,
