@@ -43,25 +43,11 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
                 fea_ids = features[feat]
                 # 20241011
                 fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_behavior_len']])
-                embedding = ts.embedding_lookup_ops.embedding_lookup(
-                    params=emb_variables[max_emb_size],
-                    ids=fea_ids,
-                    reduce_axis=1,
-                    reduce_combiner='sum',
-                    reduce_keep_dims=True,
-                    name="sparse_seq_embedding_lookup_%s" % feat
-                )
+                embedding = ts.embedding_lookup_ops.embedding_lookup(params=emb_variables[max_emb_size],ids=fea_ids,reduce_axis=1,reduce_combiner='sum',reduce_keep_dims=True,name="sparse_seq_embedding_lookup_%s" % feat)
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
             else:
                 fea_ids = features[feat]
-                embedding = ts.embedding_lookup_ops.embedding_lookup(
-                    params=emb_variables[max_emb_size],
-                    ids=fea_ids,
-                    reduce_axis=1,
-                    reduce_combiner='sum',
-                    reduce_keep_dims=True,
-                    name="sparse_seq_embedding_lookup_%s" % feat
-                )
+                embedding = ts.embedding_lookup_ops.embedding_lookup(params=emb_variables[max_emb_size],ids=fea_ids,reduce_axis=1,reduce_combiner='sum',reduce_keep_dims=True, name="sparse_seq_embedding_lookup_%s" % feat)
                 # logging.info("in input.py,after lookup,embedding is {}".format(embedding)); after lookup,embedding is Tensor("Sum_3:0", shape=(None, 1, 24), dtype=float32)
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
                 # logging.info("in input.py,after reshape,embedding is {}".format(embedding));after reshape,embedding is Tensor("Reshape_7:0", shape=(None, 1, 24), dtype=float32)
@@ -70,6 +56,7 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
                 logging.info("in get_sparse_seq_embedded_cyf,mode is serving,before tile,embedding is {}".format(embedding))
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
                 logging.info("in in get_sparse_seq_embedded_cyf,mode is serving,after tile,embedding is {}".format(embedding))
+        seq_feat2emb.append(embedding)
     logging.info("seq_feat2emb: {}".format(seq_feat2emb))
     sparse_seq_fc_input = tf.concat(seq_feat2emb, axis=1, name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
     logging.info("in get_sparse_seq_embedded_cyf,the sparse_seq feat nums: {}".format(len(seq_feat2emb)))
