@@ -25,4 +25,8 @@ export GRPC_ARG_KEEPALIVE_TIME_MS=5000
 export GRPC_ARG_KEEPALIVE_PERMIT_WITHOUT_CALLS=1
 export GRPC_ARG_HTTP2_MAX_PINGS_WITHOUT_DATA=0
 sleep 10
-python3 ${train_path}/main.py ${cmd} 2>&1 | tee /apps/logs/train.log; exit ${PIPESTATUS[0]}
+#python3 ${train_path}/main.py ${cmd} 2>&1 | tee /apps/logs/train.log; exit ${PIPESTATUS[0]}
+python3 ${train_path}/main.py ${cmd} 2>&1 | tee /apps/logs/train.log
+EXIT_CODE=${PIPESTATUS[0]}
+sleep 10m
+exit ${EXIT_CODE}
