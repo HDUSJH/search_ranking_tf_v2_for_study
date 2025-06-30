@@ -8,7 +8,7 @@ from datetime import timedelta, datetime
 from frameworks.inputs import get_sparse_embedded_0627, get_sparse_seq_embedded, get_dense_feature_input, \
     get_dense_seq_feature_input,label_handler,get_sparse_seq_embedded_0627,get_dense_feature
 from layers.dcn import build_cross_net_m
-from layers.layer_utils import experts_layer_with_mmoe, build_fc_nets
+from layers.layer_utils import experts_layer_with_mmoe, build_fc_nets, experts_layer_with_dice
 from layers.senet import build_senet_v2
 from layers.embedding_look_up import sparse_embedding_lookup,sparse_seq_embedding_lookup
 from utils.model_utils import get_optimizer,extract_fea,remove_attn_feas
@@ -628,9 +628,8 @@ def model_fn(features, mode, params):
     logging.info("debug>>> fc_inputs: {}".format(fc_inputs)) # case_a: shape=(None, 5537), dtype=float32
     logging.info("debug>>> ------ build mmoe -------")
     tower = 'ratio'
-    #fc_inputs, is_training,expert_layers,expert_dim,l2_reg=None,scope=None,use_bn=False,use_bias=True,kernel_initializer=None)
-    expert_out = experts_layer_with_mmoe(fc_inputs, is_train, task_yaml["expert_layers"], task_yaml["expert_dim"],
-                                         task_yaml['l2_reg'],scope=tower + '_expert', use_bn=task_yaml['use_bn'],kernel_initializer=kernel_initializer)
+    # expert_out = experts_layer_with_mmoe(fc_inputs, is_train, task_yaml["expert_layers"], task_yaml["expert_dim"],task_yaml['l2_reg'],scope=tower + '_expert', use_bn=task_yaml['use_bn'],kernel_initializer=kernel_initializer)
+    expert_out = experts_layer_with_dice(fc_inputs, is_train, task_yaml["expert_layers"], task_yaml["expert_dim"],task_yaml['l2_reg'],scope=tower + '_expert', use_bn=task_yaml['use_bn'],kernel_initializer=kernel_initializer)
     head_layers = task_yaml[tower + "_head_layers"]
     # 定义buckets，buckets = [0.5, 1, 1.5, 2, 2.5]
     buckets = task_yaml['buckets']# 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
