@@ -636,6 +636,7 @@ def model_fn(features, mode, params):
             tower = 'ratio'
             label = tower2label[tower]
             outputs.update({'labels_' + tower: tf.reshape(label, shape=[-1, 1])})
+        return outputs
     logging.info("debug>>> ------ build metric -------")
     tower2loss = {}
     tower2loss['ratio_ce'] = 0
