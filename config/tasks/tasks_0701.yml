@@ -1,0 +1,126 @@
+model_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train/{task}/{dthm}
+export_path: hdfs://biphotdata/models/export/{serving_name}-serving.ai.vip.com/{dthm}
+predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/predict_out_order/{task}/{dthm}
+daily_predict_eval_train: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/daily_predict_eval_train/{task}/{dthm}
+daily_predict_eval_eval: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/daily_predict_eval_eval/{task}/{dthm}
+test_predict_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/test_predict_out/{task}/{dthm}
+eval_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/eval_sample_out/{task}/{dthm}
+train_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/train_sample_out/{task}/{dthm}
+feature_importance_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/feature_importance_sample_out/{task}/{dthm}
+tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/tensorboard/search/{task}/{dthm}
+summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/summary_log
+####
+data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tf_fe521_train/dt={}/tfrecord/part-r-*.gz
+data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tf_fe521_all/dt={}/tfrecord/part-r-*.gz
+data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_price_tf_fe521_all/dt={}/tfrecord/part-r-*.gz
+
+hdfs_fs: bipcluster08
+
+sample_rate: 1.0
+pred_sample_rate: 0.05
+label_version: unified
+
+ts_version: 2.6.0
+is_debug: False
+log_steps: 1000
+summary_steps: 50000
+keep_checkpoint_max: 1
+save_every_n_seconds: 43200
+
+batch_size: 2048
+optimizer: Adam
+learning_rate: 0.0001
+l2_reg: 0.0001
+use_bn: True
+sparse_seq_len: 50
+sparse_seq_behavior_len: 200
+# change
+dense_seq_len: 50
+hidden_units: [ 512 ]
+model_cvr_hidden_units: [ 512 ]
+model_ctr_hidden_units: [ 512, 512, 512 ]
+dropouts: [ 0.5, 0.5, 0.5 ]
+
+#DCN结构
+enable_dcn: True
+dcn_index: [0,2,3]
+dcn_layer_num: 2
+
+LM_SPU_KEY : []
+LM_SEQ : []
+
+#SENET结构
+enable_senet: True
+senet_sqz_ratio: 2
+
+#创意模型图片塔结构
+valid_towers: [ "ratio" ]
+# from 精排
+#expert_layers: [[512, 512, 256], [256, 256, 128], [128, 128, 64], [64, 64, 32], [32, 32, 16]]
+expert_layers: [ [ 512, 256 ], [ 256, 128 ], [ 128, 64 ], [ 64, 32 ], [ 32, 16 ] ]
+expert_dim: 496
+kernel_initializer: ""
+
+ratio_head_layers: [ 256, 128, 64 ]
+
+weight_ctr: 1.0
+weight_cvr: 1.0
+weight_car: 1.0
+afm_emb_size: [ 24, 12 ]
+lm_emb_size: 64
+skip_days: [ ]
+
+pic_sample_only: True
+
+# buckets: [0.5, 0.6301, 0.7263, 0.803, 0.8679, 0.9245, 0.9752, 1.0089, 1.057, 1.1058, 1.1544, 1.2057, 1.2596, 1.3165, 1.3752, 1.4375, 1.5028, 1.5725, 1.6475, 1.7296, 1.8182, 1.918, 2.0297, 2.1628, 2.3158, 2.5185, 2.7829]
+buckets: [0.5836,0.7378,0.8467,0.9330,1.0000,1.0698,1.1436,1.2220,1.3036,1.3924,1.4882,1.5929,1.7105,1.8432,2.0000,2.1905,2.4444,2.8228]
+bucket_20_dengfen: [0.4211,0.5188,0.5909,0.6538,0.7103,0.7636,0.8138,0.8615,0.9074,0.9535,1.0000,1.0527,1.1124,1.1835,1.2702,1.3803,1.5286,1.7512,2.1739]
+bucket_30_dengfen: [0.3724,0.4573,0.5188,0.5675,0.6122,0.6537,0.6923,0.7279,0.7636,0.7973,0.8305,0.8614,0.8933,0.9231,0.9535,0.9899,1.0108,1.0527,1.0911,1.1336,1.1835,1.2391,1.3026,1.3804,1.4735,1.5896,1.7510,1.9892,2.4523]
+bucket_20_diejia: [0.2615,0.4213,0.5188,0.5862,0.6537,0.6886,0.7353,0.8446,0.9317,1.0000,1.0803,1.1602,1.2438,1.3333,1.4277,1.5299,1.6423,1.7664,1.9048,2.0707,2.2752,2.5517,2.9763,3.7703]
+bucket_30_diejia: [0.2615,0.4213,0.5190,0.5909,0.6429,0.6886,0.7353,0.8108,0.8753,0.9317,0.9862,1.0278,1.0803,1.1320,1.1867,1.2438,1.3019,1.3625,1.4277,1.4962,1.5667,1.6423,1.7216,1.8090,1.9048,2.0103,2.1337,2.2752,2.4523,2.6719,2.9828,3.4277,4.2966]
+
+loss_weights: [10, 1, 0.1]
+
+
+attn_feature_list : ['up0617_sparse_seq_click_ct2_list','up0617_sparse_seq_click_ct3_list','up0617_sparse_seq_click_brand_list','up0617_sparse_seq_click_ts_gap_list','up0617_sparse_seq_click_od_list','up0617_sparse_seq_click_page_id_list','up0617_sparse_seq_click_price_list_ratio','up0617_sparse_seq_click_price_list_quantile',
+                         'up0617_sparse_seq_add_ct2_list', 'up0617_sparse_seq_add_ct3_list','up0617_sparse_seq_add_brand_list', 'up0617_sparse_seq_add_ts_gap_list','up0617_sparse_seq_add_od_list', 'up0617_sparse_seq_add_page_id_list','up0617_sparse_seq_add_price_list_ratio', 'up0617_sparse_seq_add_price_list_quantile',
+                         'up0617_sparse_seq_order_ct2_list', 'up0617_sparse_seq_order_ct3_list','up0617_sparse_seq_order_brand_list', 'up0617_sparse_seq_order_ts_gap_list','up0617_sparse_seq_order_od_list', 'up0617_sparse_seq_order_page_id_list','up0617_sparse_seq_order_price_list_ratio', 'up0617_sparse_seq_order_price_list_quantile',
+                         'up0617_sparse_seq_like_ct2_list', 'up0617_sparse_seq_like_ct3_list','up0617_sparse_seq_like_brand_list', 'up0617_sparse_seq_like_ts_gap_list','up0617_sparse_seq_like_od_list', 'up0617_sparse_seq_like_page_id_list','up0617_sparse_seq_like_price_list_ratio', 'up0617_sparse_seq_like_price_list_quantile',
+                         'up0617_sparse_seq_switch_ct2_list', 'up0617_sparse_seq_switch_ct3_list','up0617_sparse_seq_switch_brand_list', 'up0617_sparse_seq_switch_ts_gap_list','up0617_sparse_seq_switch_od_list', 'up0617_sparse_seq_switch_page_id_list','up0617_sparse_seq_switch_price_list_ratio', 'up0617_sparse_seq_switch_price_list_quantile',
+                         'up0617_sparse_seq_clicka_ct2_list', 'up0617_sparse_seq_clicka_ct3_list','up0617_sparse_seq_clicka_brand_list', 'up0617_sparse_seq_clicka_ts_gap_list','up0617_sparse_seq_clicka_od_list', 'up0617_sparse_seq_clicka_page_id_list','up0617_sparse_seq_clicka_price_list_ratio', 'up0617_sparse_seq_clicka_price_list_quantile',
+                         'up0617_sparse_seq_clickl_ct2_list', 'up0617_sparse_seq_clickl_ct3_list','up0617_sparse_seq_clickl_brand_list', 'up0617_sparse_seq_clickl_ts_gap_list','up0617_sparse_seq_clickl_od_list', 'up0617_sparse_seq_clickl_page_id_list','up0617_sparse_seq_clickl_price_list_ratio', 'up0617_sparse_seq_clickl_price_list_quantile',
+                         'up0617_sparse_seq_clickc_ct2_list', 'up0617_sparse_seq_clickc_ct3_list','up0617_sparse_seq_clickc_brand_list', 'up0617_sparse_seq_clickc_ts_gap_list','up0617_sparse_seq_clickc_od_list', 'up0617_sparse_seq_clickc_page_id_list','up0617_sparse_seq_clickc_price_list_ratio', 'up0617_sparse_seq_clickc_price_list_quantile',
+                         'up0617_sparse_seq_clicks_ct2_list', 'up0617_sparse_seq_clicks_ct3_list','up0617_sparse_seq_clicks_brand_list', 'up0617_sparse_seq_clicks_ts_gap_list','up0617_sparse_seq_clicks_od_list', 'up0617_sparse_seq_clicks_page_id_list','up0617_sparse_seq_clicks_price_list_ratio', 'up0617_sparse_seq_clicks_price_list_quantile',
+                         'up0617_sparse_seq_find_ct2_list', 'up0617_sparse_seq_find_ct3_list','up0617_sparse_seq_find_brand_list', 'up0617_sparse_seq_find_ts_gap_list','up0617_sparse_seq_find_od_list', 'up0617_sparse_seq_find_page_id_list','up0617_sparse_seq_find_price_list_ratio', 'up0617_sparse_seq_find_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_click_ct2_list', 'up0617_sparse_seq_same_ct2_click_ct3_list','up0617_sparse_seq_same_ct2_click_brand_list', 'up0617_sparse_seq_same_ct2_click_ts_gap_list','up0617_sparse_seq_same_ct2_click_od_list', 'up0617_sparse_seq_same_ct2_click_page_id_list','up0617_sparse_seq_same_ct2_click_price_list_ratio','up0617_sparse_seq_same_ct2_click_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_add_ct2_list', 'up0617_sparse_seq_same_ct2_add_ct3_list','up0617_sparse_seq_same_ct2_add_brand_list', 'up0617_sparse_seq_same_ct2_add_ts_gap_list','up0617_sparse_seq_same_ct2_add_od_list', 'up0617_sparse_seq_same_ct2_add_page_id_list','up0617_sparse_seq_same_ct2_add_price_list_ratio','up0617_sparse_seq_same_ct2_add_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_order_ct2_list', 'up0617_sparse_seq_same_ct2_order_ct3_list','up0617_sparse_seq_same_ct2_order_brand_list', 'up0617_sparse_seq_same_ct2_order_ts_gap_list','up0617_sparse_seq_same_ct2_order_od_list', 'up0617_sparse_seq_same_ct2_order_page_id_list','up0617_sparse_seq_same_ct2_order_price_list_ratio','up0617_sparse_seq_same_ct2_order_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_like_ct2_list', 'up0617_sparse_seq_same_ct2_like_ct3_list','up0617_sparse_seq_same_ct2_like_brand_list', 'up0617_sparse_seq_same_ct2_like_ts_gap_list','up0617_sparse_seq_same_ct2_like_od_list', 'up0617_sparse_seq_same_ct2_like_page_id_list','up0617_sparse_seq_same_ct2_like_price_list_ratio','up0617_sparse_seq_same_ct2_like_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_switch_ct2_list', 'up0617_sparse_seq_same_ct2_switch_ct3_list','up0617_sparse_seq_same_ct2_switch_brand_list','up0617_sparse_seq_same_ct2_switch_ts_gap_list', 'up0617_sparse_seq_same_ct2_switch_od_list','up0617_sparse_seq_same_ct2_switch_page_id_list','up0617_sparse_seq_same_ct2_switch_price_list_ratio','up0617_sparse_seq_same_ct2_switch_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_clicka_ct2_list', 'up0617_sparse_seq_same_ct2_clicka_ct3_list','up0617_sparse_seq_same_ct2_clicka_brand_list','up0617_sparse_seq_same_ct2_clicka_ts_gap_list', 'up0617_sparse_seq_same_ct2_clicka_od_list','up0617_sparse_seq_same_ct2_clicka_page_id_list','up0617_sparse_seq_same_ct2_clicka_price_list_ratio','up0617_sparse_seq_same_ct2_clicka_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_clickl_ct2_list', 'up0617_sparse_seq_same_ct2_clickl_ct3_list','up0617_sparse_seq_same_ct2_clickl_brand_list','up0617_sparse_seq_same_ct2_clickl_ts_gap_list', 'up0617_sparse_seq_same_ct2_clickl_od_list','up0617_sparse_seq_same_ct2_clickl_page_id_list','up0617_sparse_seq_same_ct2_clickl_price_list_ratio','up0617_sparse_seq_same_ct2_clickl_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_clickc_ct2_list', 'up0617_sparse_seq_same_ct2_clickc_ct3_list','up0617_sparse_seq_same_ct2_clickc_brand_list','up0617_sparse_seq_same_ct2_clickc_ts_gap_list', 'up0617_sparse_seq_same_ct2_clickc_od_list','up0617_sparse_seq_same_ct2_clickc_page_id_list','up0617_sparse_seq_same_ct2_clickc_price_list_ratio','up0617_sparse_seq_same_ct2_clickc_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_clicks_ct2_list', 'up0617_sparse_seq_same_ct2_clicks_ct3_list','up0617_sparse_seq_same_ct2_clicks_brand_list','up0617_sparse_seq_same_ct2_clicks_ts_gap_list', 'up0617_sparse_seq_same_ct2_clicks_od_list','up0617_sparse_seq_same_ct2_clicks_page_id_list','up0617_sparse_seq_same_ct2_clicks_price_list_ratio','up0617_sparse_seq_same_ct2_clicks_price_list_quantile',
+                         'up0617_sparse_seq_same_ct2_find_ct2_list', 'up0617_sparse_seq_same_ct2_find_ct3_list','up0617_sparse_seq_same_ct2_find_brand_list', 'up0617_sparse_seq_same_ct2_find_ts_gap_list','up0617_sparse_seq_same_ct2_find_od_list', 'up0617_sparse_seq_same_ct2_find_page_id_list','up0617_sparse_seq_same_ct2_find_price_list_ratio','up0617_sparse_seq_same_ct2_find_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_click_ct2_list', 'up0617_sparse_seq_same_ct3_click_ct3_list','up0617_sparse_seq_same_ct3_click_brand_list', 'up0617_sparse_seq_same_ct3_click_ts_gap_list','up0617_sparse_seq_same_ct3_click_od_list', 'up0617_sparse_seq_same_ct3_click_page_id_list','up0617_sparse_seq_same_ct3_click_price_list_ratio','up0617_sparse_seq_same_ct3_click_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_add_ct2_list', 'up0617_sparse_seq_same_ct3_add_ct3_list','up0617_sparse_seq_same_ct3_add_brand_list', 'up0617_sparse_seq_same_ct3_add_ts_gap_list','up0617_sparse_seq_same_ct3_add_od_list', 'up0617_sparse_seq_same_ct3_add_page_id_list','up0617_sparse_seq_same_ct3_add_price_list_ratio','up0617_sparse_seq_same_ct3_add_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_order_ct2_list', 'up0617_sparse_seq_same_ct3_order_ct3_list','up0617_sparse_seq_same_ct3_order_brand_list', 'up0617_sparse_seq_same_ct3_order_ts_gap_list','up0617_sparse_seq_same_ct3_order_od_list', 'up0617_sparse_seq_same_ct3_order_page_id_list','up0617_sparse_seq_same_ct3_order_price_list_ratio','up0617_sparse_seq_same_ct3_order_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_like_ct2_list', 'up0617_sparse_seq_same_ct3_like_ct3_list','up0617_sparse_seq_same_ct3_like_brand_list', 'up0617_sparse_seq_same_ct3_like_ts_gap_list','up0617_sparse_seq_same_ct3_like_od_list', 'up0617_sparse_seq_same_ct3_like_page_id_list','up0617_sparse_seq_same_ct3_like_price_list_ratio','up0617_sparse_seq_same_ct3_like_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_switch_ct2_list', 'up0617_sparse_seq_same_ct3_switch_ct3_list','up0617_sparse_seq_same_ct3_switch_brand_list','up0617_sparse_seq_same_ct3_switch_ts_gap_list', 'up0617_sparse_seq_same_ct3_switch_od_list','up0617_sparse_seq_same_ct3_switch_page_id_list','up0617_sparse_seq_same_ct3_switch_price_list_ratio','up0617_sparse_seq_same_ct3_switch_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_clicka_ct2_list', 'up0617_sparse_seq_same_ct3_clicka_ct3_list','up0617_sparse_seq_same_ct3_clicka_brand_list','up0617_sparse_seq_same_ct3_clicka_ts_gap_list', 'up0617_sparse_seq_same_ct3_clicka_od_list','up0617_sparse_seq_same_ct3_clicka_page_id_list','up0617_sparse_seq_same_ct3_clicka_price_list_ratio','up0617_sparse_seq_same_ct3_clicka_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_clickl_ct2_list', 'up0617_sparse_seq_same_ct3_clickl_ct3_list','up0617_sparse_seq_same_ct3_clickl_brand_list','up0617_sparse_seq_same_ct3_clickl_ts_gap_list', 'up0617_sparse_seq_same_ct3_clickl_od_list','up0617_sparse_seq_same_ct3_clickl_page_id_list','up0617_sparse_seq_same_ct3_clickl_price_list_ratio','up0617_sparse_seq_same_ct3_clickl_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_clickc_ct2_list', 'up0617_sparse_seq_same_ct3_clickc_ct3_list','up0617_sparse_seq_same_ct3_clickc_brand_list','up0617_sparse_seq_same_ct3_clickc_ts_gap_list', 'up0617_sparse_seq_same_ct3_clickc_od_list','up0617_sparse_seq_same_ct3_clickc_page_id_list','up0617_sparse_seq_same_ct3_clickc_price_list_ratio','up0617_sparse_seq_same_ct3_clickc_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_clicks_ct2_list', 'up0617_sparse_seq_same_ct3_clicks_ct3_list','up0617_sparse_seq_same_ct3_clicks_brand_list','up0617_sparse_seq_same_ct3_clicks_ts_gap_list', 'up0617_sparse_seq_same_ct3_clicks_od_list','up0617_sparse_seq_same_ct3_clicks_page_id_list','up0617_sparse_seq_same_ct3_clicks_price_list_ratio','up0617_sparse_seq_same_ct3_clicks_price_list_quantile',
+                         'up0617_sparse_seq_same_ct3_find_ct2_list', 'up0617_sparse_seq_same_ct3_find_ct3_list','up0617_sparse_seq_same_ct3_find_brand_list', 'up0617_sparse_seq_same_ct3_find_ts_gap_list','up0617_sparse_seq_same_ct3_find_od_list', 'up0617_sparse_seq_same_ct3_find_page_id_list','up0617_sparse_seq_same_ct3_find_price_list_ratio','up0617_sparse_seq_same_ct3_find_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_click_ct2_list', 'up0617_sparse_seq_same_brand_click_ct3_list','up0617_sparse_seq_same_brand_click_brand_list','up0617_sparse_seq_same_brand_click_ts_gap_list', 'up0617_sparse_seq_same_brand_click_od_list','up0617_sparse_seq_same_brand_click_page_id_list','up0617_sparse_seq_same_brand_click_price_list_ratio','up0617_sparse_seq_same_brand_click_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_add_ct2_list', 'up0617_sparse_seq_same_brand_add_ct3_list','up0617_sparse_seq_same_brand_add_brand_list', 'up0617_sparse_seq_same_brand_add_ts_gap_list','up0617_sparse_seq_same_brand_add_od_list', 'up0617_sparse_seq_same_brand_add_page_id_list','up0617_sparse_seq_same_brand_add_price_list_ratio','up0617_sparse_seq_same_brand_add_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_order_ct2_list', 'up0617_sparse_seq_same_brand_order_ct3_list','up0617_sparse_seq_same_brand_order_brand_list','up0617_sparse_seq_same_brand_order_ts_gap_list', 'up0617_sparse_seq_same_brand_order_od_list','up0617_sparse_seq_same_brand_order_page_id_list','up0617_sparse_seq_same_brand_order_price_list_ratio','up0617_sparse_seq_same_brand_order_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_like_ct2_list', 'up0617_sparse_seq_same_brand_like_ct3_list','up0617_sparse_seq_same_brand_like_brand_list','up0617_sparse_seq_same_brand_like_ts_gap_list', 'up0617_sparse_seq_same_brand_like_od_list','up0617_sparse_seq_same_brand_like_page_id_list','up0617_sparse_seq_same_brand_like_price_list_ratio','up0617_sparse_seq_same_brand_like_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_switch_ct2_list', 'up0617_sparse_seq_same_brand_switch_ct3_list','up0617_sparse_seq_same_brand_switch_brand_list','up0617_sparse_seq_same_brand_switch_ts_gap_list','up0617_sparse_seq_same_brand_switch_od_list','up0617_sparse_seq_same_brand_switch_page_id_list','up0617_sparse_seq_same_brand_switch_price_list_ratio','up0617_sparse_seq_same_brand_switch_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_clicka_ct2_list', 'up0617_sparse_seq_same_brand_clicka_ct3_list','up0617_sparse_seq_same_brand_clicka_brand_list',
+                         'up0617_sparse_seq_same_brand_clicka_ts_gap_list','up0617_sparse_seq_same_brand_clicka_od_list','up0617_sparse_seq_same_brand_clicka_page_id_list','up0617_sparse_seq_same_brand_clicka_price_list_ratio','up0617_sparse_seq_same_brand_clicka_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_clickl_ct2_list', 'up0617_sparse_seq_same_brand_clickl_ct3_list','up0617_sparse_seq_same_brand_clickl_brand_list','up0617_sparse_seq_same_brand_clickl_ts_gap_list','up0617_sparse_seq_same_brand_clickl_od_list','up0617_sparse_seq_same_brand_clickl_page_id_list','up0617_sparse_seq_same_brand_clickl_price_list_ratio','up0617_sparse_seq_same_brand_clickl_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_clickc_ct2_list', 'up0617_sparse_seq_same_brand_clickc_ct3_list','up0617_sparse_seq_same_brand_clickc_brand_list','up0617_sparse_seq_same_brand_clickc_ts_gap_list','up0617_sparse_seq_same_brand_clickc_od_list','up0617_sparse_seq_same_brand_clickc_page_id_list','up0617_sparse_seq_same_brand_clickc_price_list_ratio','up0617_sparse_seq_same_brand_clickc_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_clicks_ct2_list', 'up0617_sparse_seq_same_brand_clicks_ct3_list','up0617_sparse_seq_same_brand_clicks_brand_list','up0617_sparse_seq_same_brand_clicks_ts_gap_list','up0617_sparse_seq_same_brand_clicks_od_list','up0617_sparse_seq_same_brand_clicks_page_id_list','up0617_sparse_seq_same_brand_clicks_price_list_ratio','up0617_sparse_seq_same_brand_clicks_price_list_quantile',
+                         'up0617_sparse_seq_same_brand_find_ct2_list', 'up0617_sparse_seq_same_brand_find_ct3_list','up0617_sparse_seq_same_brand_find_brand_list','up0617_sparse_seq_same_brand_find_ts_gap_list', 'up0617_sparse_seq_same_brand_find_od_list','up0617_sparse_seq_same_brand_find_page_id_list','up0617_sparse_seq_same_brand_find_price_list_ratio','up0617_sparse_seq_same_brand_find_price_list_quantile',
+                         ]
