@@ -1072,12 +1072,13 @@ class BaseFramework:
                     assets_extra=assets_extra,
                     use_local_ps=False)
                 if ts.is_chief():
+                    logging.info("self.args is {}".format(self.args))
                     if self.args.thor_name != "":
                         logging.info("begin deploy thor.")
                         self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
             else:
-                estimator.export_saved_model(lambda: dataset_utils.input_fn_serving(self.conf_parser),
-                    params=self.conf_parser,restore_dir=self.save_dir,export_dir=export_dir,use_local_ps=False)
+                logging.info("self.args.warm_export is false")
+                estimator.export_saved_model(lambda: dataset_utils.input_fn_serving(self.conf_parser),params=self.conf_parser,restore_dir=self.save_dir,export_dir=export_dir,use_local_ps=False)
                 if ts.is_chief():
                     if self.args.thor_name != "":
                         logging.info("begin deploy thor.")
