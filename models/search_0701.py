@@ -371,18 +371,15 @@ def model_fn(features, mode, params):
     same_brand_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_od_list', mode)
     same_brand_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_page_id_list', mode)
     same_brand_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_price_list_ratio', mode)
-    same_brand_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_price_list_quantile',
-                                                     mode)
+    same_brand_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_price_list_quantile',mode)
     same_brand_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ct2_list', mode)
     same_brand_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ct3_list', mode)
     same_brand_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_brand_list', mode)
     same_brand_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ts_gap_list', mode)
     same_brand_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_od_list', mode)
     same_brand_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_page_id_list', mode)
-    same_brand_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_price_list_ratio',
-                                                    mode)
-    same_brand_order_price_list_quantile = extract_fea(attn_feas,
-                                                       'up0617_sparse_seq_same_brand_order_price_list_quantile', mode)
+    same_brand_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_price_list_ratio',mode)
+    same_brand_order_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_order_price_list_quantile', mode)
     same_brand_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_ct2_list', mode)
     same_brand_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_ct3_list', mode)
     same_brand_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_brand_list', mode)
@@ -391,20 +388,24 @@ def model_fn(features, mode, params):
     same_brand_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_page_id_list', mode)
     same_brand_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_price_list_ratio', mode)
     same_brand_like_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_like_price_list_quantile', mode)
-
-
+    query_seg_list_fea = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode)  # shape=(None,50)
     # 准备attention
+    # target_query_feature,shape=(None, 1), dtype=int64;target_cate2_feature,shape=(None, 1), dtype=int64;features['qp_10050_sparse_seq_cate3'][0] shape=(200,), dtype=int64
     target_user_feature, target_query_feature, target_cate2_feature, target_cate3_feature, target_brand_feature = \
     features['user_10060_sparse_user_id'], features['qp_10050_sparse_query'], features['qp_10050_sparse_cate2'], \
     features['qp_10050_sparse_seq_cate3'], features['qp_10050_sparse_seq_brandsn']
-    # target_query_feature,shape=(None, 1), dtype=int64;target_cate2_feature,shape=(None, 1), dtype=int64
-    # features['qp_10050_sparse_seq_cate3'][0] shape=(200,), dtype=int64
-    target_cate3_feature_first = target_cate3_feature[:,
-                                 0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
-    target_brand_feature_first = target_brand_feature[:,
-                                 0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
-    query_seg_list_fea = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode)  # shape=(None,50)
-    query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
+    if mode == "serving":
+        target_cate3_feature_first = target_cate3_feature[0: 1]
+        target_brand_feature_first = target_brand_feature[0: 1]
+        query_seg_list = tf.pad(query_seg_list_fea, [0, 150])  # shape=(None, 200), dtype=int64
+    else:
+        target_cate3_feature_first = target_cate3_feature[:, 0: 1]
+        target_brand_feature_first = target_brand_feature[:, 0: 1]
+        query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
+
+    # target_cate3_feature_first = target_cate3_feature[:,0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
+    # target_brand_feature_first = target_brand_feature[:,0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
+    # query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
     # target_user_id_emb=sparse_embedding_lookup(attn_tgt_emb_variable_24,target_user_feature,"att_emb_lookup_target_user",batch_size,mode,True)
     target_query_emb = sparse_embedding_lookup(attn_tgt_emb_variable_24, target_query_feature,
                                                "att_emb_lookup_target_query", batch_size, mode, True)
