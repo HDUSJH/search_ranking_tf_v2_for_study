@@ -662,6 +662,11 @@ def model_fn(features, mode, params):
             })
         outputs['query_quantile_50'] = tf.reshape(features["qprice_10187_dense_query_quantile_50"], shape=[-1, 1])
         outputs['qp_cate3_max'] = tf.reshape(features["qp_10050_element_cate3_max"], shape=[-1, 1])
+        outputs['query_quantile_10'] = tf.reshape(features["qprice_10187_dense_query_quantile_10"], shape=[-1, 1])
+        outputs['query_quantile_25'] = tf.reshape(features["qprice_10187_dense_query_quantile_25"], shape=[-1, 1])
+        outputs['query_quantile_50'] = tf.reshape(features["qprice_10187_dense_query_quantile_50"], shape=[-1, 1])
+        outputs['query_quantile_75'] = tf.reshape(features["qprice_10187_dense_query_quantile_75"], shape=[-1, 1])
+        outputs['query_quantile_90'] = tf.reshape(features["qprice_10187_dense_query_quantile_90"], shape=[-1, 1])
         if has_label:
             logging.info("debug>>> ------ build offline label -------")
             tower = 'ratio'

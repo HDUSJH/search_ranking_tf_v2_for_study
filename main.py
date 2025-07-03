@@ -27,6 +27,11 @@ def daily_train_model(running_config):
     frameworker = BaseFramework(running_config)
     frameworker.daily_train()
 
+def export_model_0627(running_config):
+    """build export model"""
+    frameworker = BaseFramework(running_config)
+    frameworker.export_model_0627()
+
 def export_model(running_config):
     """build export model"""
     frameworker = BaseFramework(running_config)
@@ -133,6 +138,9 @@ def main():
         elif step == "export":
             logging.info("begin export steps")
             export_model(running_config)
+        elif step == "export_0627":
+            logging.info("begin export_0627 steps")
+            export_model_0627(running_config)
         elif step == "export_quant":
             logging.info("begin export_quant steps")
             export_model_quant(running_config)

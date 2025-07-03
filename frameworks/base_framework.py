@@ -1023,6 +1023,67 @@ class BaseFramework:
             self.predict_ce(eval_files, remote_save_dir_eval, str(one_date) + "_eval_files")
             # self.predict_ce(train_files, remote_save_dir_train, str(one_date) + "_train_files")
             dthm = dates_arr_list[0] + '_' + one_date
+    def export_model_0627(self):
+        estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+        if self.args.dt != '':
+            logging.info("export_model function:self.args.dt:%s " % self.args.dt)
+            self.get_save_dir(self.args.dt)
+            export_dir = self.saved_model_path.format(serving_name=self.args.ps_name, dthm=self.args.dt)
+            if hdfs_exist(export_dir):
+                hdfs_rm(export_dir)
+
+        logging.info("export: self.save_dir=" + str(self.save_dir))
+        if self.args.warm_export == True:
+            estimator = ts.estimator.Estimator(model_fn=self.model_fn)
+            if self.args.dt != '':
+                logging.info("export_model function:self.args.dt:%s " % self.args.dt)
+                self.get_save_dir(self.args.dt)
+                export_dir = self.saved_model_path.format(serving_name=self.args.ps_name, dthm=self.args.dt)
+                if hdfs_exist(export_dir):
+                    hdfs_rm(export_dir)
+
+            logging.info("export: self.save_dir=" + str(self.save_dir))
+            # 基本不用
+            if self.args.warm_export == True:
+                base_path = os.path.dirname(os.path.dirname(__file__))
+                feature_conf_path = base_path + '/config/features/' + self.args.feature_conf
+                logging.info("-------------------------feature_conf_path:{}".format(feature_conf_path))
+                feature_config = FeatureConfig.parse_old(feature_conf_path, default_seq_len=50)
+                ## for csr
+                feature_config.level_0.csr.extend(feature_config.level_0.sparse_seq)
+                feature_config.level_0.sparse_seq.clear()
+                feature_config.level_1.csr.extend(feature_config.level_1.sparse_seq)
+                feature_config.level_1.sparse_seq.clear()
+
+                assets_extra = None
+                warmup_requests_file = "warmup_requests.tfrd"
+                assets_extra = {warmup_requests_file: warmup_requests_file}
+
+                warmup_requests_file = "warmup_requests.tfrd"
+                WarmupHandle.generate_by_conf(feature_config,
+                                              outputs=['p_ratio','qp_cate3_max','query_quantile_10','query_quantile_25','query_quantile_50','query_quantile_75','query_quantile_90',],
+                                              out_file=warmup_requests_file)
+                estimator.export_saved_model(
+                    #                 lambda: dataset_utils.input_fn_serving(self.conf_parser),
+                    lambda: dataset_utils.input_fn_serving_4_csr(self.conf_parser),
+                    export_dir=export_dir,
+                    restore_dir=self.save_dir,
+                    params=self.conf_parser,
+                    assets_extra=assets_extra,
+                    use_local_ps=False)
+                if ts.is_chief():
+                    if self.args.thor_name != "":
+                        logging.info("begin deploy thor.")
+                        self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+            else:
+                estimator.export_saved_model(lambda: dataset_utils.input_fn_serving(self.conf_parser),
+                    params=self.conf_parser,restore_dir=self.save_dir,export_dir=export_dir,use_local_ps=False)
+                if ts.is_chief():
+                    if self.args.thor_name != "":
+                        logging.info("begin deploy thor.")
+                        # 20241016
+                        self.update_gpu_serving(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
+                        # self.deploy2thor(export_dir, datetime.now().strftime("%Y%m%d%H%M"))
 
     def export_model(self):
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
