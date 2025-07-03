@@ -397,7 +397,8 @@ def model_fn(features, mode, params):
     if mode == "serving":
         target_cate3_feature_first = target_cate3_feature[0: 1]
         target_brand_feature_first = target_brand_feature[0: 1]
-        query_seg_list = tf.pad(query_seg_list_fea, [0, 150])  # shape=(None, 200), dtype=int64
+        query_seg_list = query_seg_list_fea
+        logging.info("mode =serving，query_seg_list shape is {}".format(query_seg_list))
     else:
         target_cate3_feature_first = target_cate3_feature[:, 0: 1]
         target_brand_feature_first = target_brand_feature[:, 0: 1]
