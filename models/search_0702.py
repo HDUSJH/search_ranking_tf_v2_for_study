@@ -587,13 +587,15 @@ def model_fn(features, mode, params):
         clipped_ratio = tf.clip_by_value(raw_label, 0.1, 3, name="clip_labels_ratio")
         tower2label['ratio'] = clipped_ratio
     logging.info("debug>>> ------ build senet -------")
-    dense_feature_fc_input = get_dense_feature(features, params, ['qp_10050_element_cate3_max','qprice_10187_dense_query_quantile_10','qprice_10187_dense_query_quantile_25','qprice_10187_dense_query_quantile_50','qprice_10187_dense_query_quantile_75','qprice_10187_dense_query_quantile_90'])
-    if dense_feature_fc_input == 'no_dense_feature':
-        inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [din_inputs]
-    else:
-        logging.info("model_fn in dense_feature_fc_input is {}".format(dense_feature_fc_input))
-        expanded_tensor = tf.expand_dims(dense_feature_fc_input, axis=1)
-        inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [expanded_tensor] + [din_inputs]
+    # dense 不参与训练
+    # dense_feature_fc_input = get_dense_feature(features, params, ['qp_10050_element_cate3_max','qprice_10187_dense_query_quantile_10','qprice_10187_dense_query_quantile_25','qprice_10187_dense_query_quantile_50','qprice_10187_dense_query_quantile_75','qprice_10187_dense_query_quantile_90'])
+    # if dense_feature_fc_input == 'no_dense_feature':
+    #     inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [din_inputs]
+    # else:
+    #     logging.info("model_fn in dense_feature_fc_input is {}".format(dense_feature_fc_input))
+    #     expanded_tensor = tf.expand_dims(dense_feature_fc_input, axis=1)
+    #     inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [expanded_tensor] + [din_inputs]
+    inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [din_inputs]
     # 精排这个值是2，在task.yaml改
     cross_feats = build_senet_v2(inputs, is_train, batch_size, squeeze_ratio=task_yaml['senet_sqz_ratio'],
                                  senet_op='mean', kernel_initializer=kernel_initializer, scope='senet_sparse')
