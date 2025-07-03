@@ -53,9 +53,9 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
                 # logging.info("in input.py,after reshape,embedding is {}".format(embedding));after reshape,embedding is Tensor("Reshape_7:0", shape=(None, 1, 24), dtype=float32)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
-                logging.info("in get_sparse_seq_embedded_0627,mode is serving,before tile,embedding is {}".format(embedding))
+                # logging.info("in get_sparse_seq_embedded_0627,mode is serving,before tile,embedding is {}".format(embedding))
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
-                logging.info("in get_sparse_seq_embedded_0627,mode is serving,after tile,embedding is {}".format(embedding))
+                # logging.info("in get_sparse_seq_embedded_0627,mode is serving,after tile,embedding is {}".format(embedding))
         seq_feat2emb.append(embedding)
     logging.info("seq_feat2emb: {}".format(seq_feat2emb))
     sparse_seq_fc_input = tf.concat(seq_feat2emb, axis=1, name='sparse_seq_dim{}_fc_inputs'.format(max_emb_size))
