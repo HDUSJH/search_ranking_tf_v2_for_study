@@ -66,6 +66,19 @@ def cal_seq_att(ct2_list, ct3_list, brand_list, ts_gap_list, od_list, page_id_li
                 query_seg_list_mlp_emb_tile,
                 attn_seq_emb_variable_24, attn_seq_emb_variable_6, attn_w_emb_variable_8, batch_size, mode, task_yaml,
                 scope):
+    # logging.info("target_query_emb_tile : {}".format(target_query_emb_tile))#shape=(None, 200, 24), dtype=float32
+    # logging.info("target_cate2_tile : {}".format(target_cate2_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("target_cate3_tile : {}".format(target_cate3_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("target_brand_tile : {}".format(target_brand_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ct2_list : {}".format(ct2_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ct3_list : {}".format(ct3_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("brand_list : {}".format(brand_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ts_gap_list : {}".format(ts_gap_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("od_list : {}".format(od_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("page_id_list : {}".format(page_id_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("price_list_ratio : {}".format(price_list_ratio))#shape=(None, 200, 6), dtype=float32
+    # logging.info("price_list_quantile : {}".format(price_list_quantile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("query_seg_list_mlp_emb_tile : {}".format(query_seg_list_mlp_emb_tile)) #shape=(None, 200, 48), dtype=float32
     # 新版本attn_emb_look_up
     ct2_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_6, ct2_list, 'attn_seq_emb_lookup_ct2_list_emb', 0,
                                                batch_size, mode, task_yaml['sparse_seq_behavior_len'], 1, 8, None,
@@ -398,8 +411,7 @@ def model_fn(features, mode, params):
         target_cate3_feature_first = target_cate3_feature[0: 1]
         target_brand_feature_first = target_brand_feature[0: 1]
         #Tensor("Placeholder:0", shape=(None,), dtype=int64)
-        query_seg_list_fea = tf.reshape(query_seg_list_fea, shape=[-1, task_yaml['sparse_seq_len']])
-        logging.info("mode =serving，query_seg_list_fea shape is {}".format(query_seg_list_fea))
+        query_seg_list_fea = tf.reshape(query_seg_list_fea, shape=[-1, task_yaml['sparse_seq_len']])#Tensor("Reshape_263:0", shape=(None, 50), dtype=int64)
         query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])
     else:
         target_cate3_feature_first = target_cate3_feature[:, 0: 1]
