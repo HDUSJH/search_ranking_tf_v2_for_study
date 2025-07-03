@@ -66,19 +66,19 @@ def cal_seq_att(ct2_list, ct3_list, brand_list, ts_gap_list, od_list, page_id_li
                 query_seg_list_mlp_emb_tile,
                 attn_seq_emb_variable_24, attn_seq_emb_variable_6, attn_w_emb_variable_8, batch_size, mode, task_yaml,
                 scope):
-    logging.info("target_query_emb_tile : {}".format(target_query_emb_tile))#shape=(None, 200, 24), dtype=float32
-    logging.info("target_cate2_tile : {}".format(target_cate2_tile))#shape=(None, 200, 6), dtype=float32
-    logging.info("target_cate3_tile : {}".format(target_cate3_tile))#shape=(None, 200, 6), dtype=float32
-    logging.info("target_brand_tile : {}".format(target_brand_tile))#shape=(None, 200, 6), dtype=float32
-    logging.info("ct2_list : {}".format(ct2_list))#shape=(None, 200, 6), dtype=float32
-    logging.info("ct3_list : {}".format(ct3_list))#shape=(None, 200, 6), dtype=float32
-    logging.info("brand_list : {}".format(brand_list))#shape=(None, 200, 6), dtype=float32
-    logging.info("ts_gap_list : {}".format(ts_gap_list))#shape=(None, 200, 6), dtype=float32
-    logging.info("od_list : {}".format(od_list))#shape=(None, 200, 6), dtype=float32
-    logging.info("page_id_list : {}".format(page_id_list))#shape=(None, 200, 6), dtype=float32
-    logging.info("price_list_ratio : {}".format(price_list_ratio))#shape=(None, 200, 6), dtype=float32
-    logging.info("price_list_quantile : {}".format(price_list_quantile))#shape=(None, 200, 6), dtype=float32
-    logging.info("query_seg_list_mlp_emb_tile : {}".format(query_seg_list_mlp_emb_tile)) #shape=(None, 200, 48), dtype=float32
+    # logging.info("target_query_emb_tile : {}".format(target_query_emb_tile))#shape=(None, 200, 24), dtype=float32
+    # logging.info("target_cate2_tile : {}".format(target_cate2_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("target_cate3_tile : {}".format(target_cate3_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("target_brand_tile : {}".format(target_brand_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ct2_list : {}".format(ct2_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ct3_list : {}".format(ct3_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("brand_list : {}".format(brand_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ts_gap_list : {}".format(ts_gap_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("od_list : {}".format(od_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("page_id_list : {}".format(page_id_list))#shape=(None, 200, 6), dtype=float32
+    # logging.info("price_list_ratio : {}".format(price_list_ratio))#shape=(None, 200, 6), dtype=float32
+    # logging.info("price_list_quantile : {}".format(price_list_quantile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("query_seg_list_mlp_emb_tile : {}".format(query_seg_list_mlp_emb_tile)) #shape=(None, 200, 48), dtype=float32
     # 新版本attn_emb_look_up
     ct2_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_6, ct2_list, 'attn_seq_emb_lookup_ct2_list_emb', 0,
                                                batch_size, mode, task_yaml['sparse_seq_behavior_len'], 1, 8, None,
@@ -106,19 +106,19 @@ def cal_seq_att(ct2_list, ct3_list, brand_list, ts_gap_list, od_list, page_id_li
                                                           'attn_seq_emb_lookup_price_list_quantile_emb', 0, batch_size,
                                                           mode, task_yaml['sparse_seq_behavior_len'], 1, 8, None,
                                                           'normal', False)
-    logging.info("target_query_emb_tile : {}".format(target_query_emb_tile))#shape=(None, 200, 24), dtype=float32
-    logging.info("target_cate2_tile : {}".format(target_cate2_tile))#shape=(None, 200, 6), dtype=float32
-    logging.info("target_cate3_tile : {}".format(target_cate3_tile))#shape=(None, 200, 6), dtype=float32
-    logging.info("target_brand_tile : {}".format(target_brand_tile))#shape=(None, 200, 6), dtype=float32
-    logging.info("ct2_list_emb : {}".format(ct2_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("ct3_list_emb : {}".format(ct3_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("brand_list_emb : {}".format(brand_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("ts_gap_list_emb : {}".format(ts_gap_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("od_list_emb : {}".format(od_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("page_id_list_emb : {}".format(page_id_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("price_list_ratio_emb : {}".format(price_list_ratio_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("price_list_quantile_emb : {}".format(price_list_quantile_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("query_seg_list_mlp_emb_tile : {}".format(query_seg_list_mlp_emb_tile)) #shape=(None, 200, 48), dtype=float32
+    # logging.info("target_query_emb_tile : {}".format(target_query_emb_tile))#shape=(None, 200, 24), dtype=float32
+    # logging.info("target_cate2_tile : {}".format(target_cate2_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("target_cate3_tile : {}".format(target_cate3_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("target_brand_tile : {}".format(target_brand_tile))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ct2_list_emb : {}".format(ct2_list_emb))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ct3_list_emb : {}".format(ct3_list_emb))#shape=(None, 200, 6), dtype=float32
+    # logging.info("brand_list_emb : {}".format(brand_list_emb))#shape=(None, 200, 6), dtype=float32
+    # logging.info("ts_gap_list_emb : {}".format(ts_gap_list_emb))#shape=(None, 200, 6), dtype=float32
+    # logging.info("od_list_emb : {}".format(od_list_emb))#shape=(None, 200, 6), dtype=float32
+    # logging.info("page_id_list_emb : {}".format(page_id_list_emb))#shape=(None, 200, 6), dtype=float32
+    # logging.info("price_list_ratio_emb : {}".format(price_list_ratio_emb))#shape=(None, 200, 6), dtype=float32
+    # logging.info("price_list_quantile_emb : {}".format(price_list_quantile_emb))#shape=(None, 200, 6), dtype=float32
+    # logging.info("query_seg_list_mlp_emb_tile : {}".format(query_seg_list_mlp_emb_tile)) #shape=(None, 200, 48), dtype=float32
     attention_qk_lst = [target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                         ct2_list_emb, ct3_list_emb, brand_list_emb, ts_gap_list_emb, od_list_emb, page_id_list_emb,
                         price_list_ratio_emb, price_list_quantile_emb,
@@ -261,142 +261,137 @@ def model_fn(features, mode, params):
                                                          ts_now=params.train_ts, is_train=is_train, key_dtype=tf.int64)
 
     # 全部序列
-    all_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_ct2_list', mode)
-    all_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_ct3_list', mode)
-    all_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_brand_list', mode)
-    all_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_ts_gap_list', mode)
-    all_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_od_list', mode)
-    all_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_page_id_list', mode)
-    all_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_click_price_list_ratio', mode)
-    all_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_click_price_list_quantile', mode)
-    all_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ct2_list', mode)
-    all_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ct3_list', mode)
-    all_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_brand_list', mode)
-    all_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ts_gap_list', mode)
-    all_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_od_list', mode)
-    all_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_page_id_list', mode)
-    all_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_add_price_list_ratio', mode)
-    all_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_add_price_list_quantile', mode)
-    all_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ct2_list', mode)
-    all_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ct3_list', mode)
-    all_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_brand_list', mode)
-    all_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ts_gap_list', mode)
-    all_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_od_list', mode)
-    all_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_page_id_list', mode)
-    all_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_order_price_list_ratio', mode)
-    all_order_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_order_price_list_quantile', mode)
-    all_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ct2_list', mode)
-    all_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ct3_list', mode)
-    all_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_brand_list', mode)
-    all_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ts_gap_list', mode)
-    all_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_od_list', mode)
-    all_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_page_id_list', mode)
-    all_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_ratio', mode)
-    all_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_quantile', mode)
+    all_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_click_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    all_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_click_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_add_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_add_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_order_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_order_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
 
     # hardsearch子序列
-    same_ct2_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct2_list', mode)
-    same_ct2_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct3_list', mode)
-    same_ct2_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_brand_list', mode)
-    same_ct2_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ts_gap_list', mode)
-    same_ct2_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_od_list', mode)
-    same_ct2_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_page_id_list', mode)
-    same_ct2_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_price_list_ratio', mode)
-    same_ct2_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_price_list_quantile',
-                                                     mode)
-    same_ct2_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ct2_list', mode)
-    same_ct2_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ct3_list', mode)
-    same_ct2_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_brand_list', mode)
-    same_ct2_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ts_gap_list', mode)
-    same_ct2_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_od_list', mode)
-    same_ct2_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_page_id_list', mode)
-    same_ct2_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_price_list_ratio', mode)
-    same_ct2_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_price_list_quantile',
-                                                   mode)
-    same_ct2_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_ct2_list', mode)
-    same_ct2_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_ct3_list', mode)
-    same_ct2_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_brand_list', mode)
-    same_ct2_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_ts_gap_list', mode)
-    same_ct2_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_od_list', mode)
-    same_ct2_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_page_id_list', mode)
-    same_ct2_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_price_list_ratio', mode)
-    same_ct2_order_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_price_list_quantile',
-                                                     mode)
-    same_ct2_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_ct2_list', mode)
-    same_ct2_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_ct3_list', mode)
-    same_ct2_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_brand_list', mode)
-    same_ct2_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_ts_gap_list', mode)
-    same_ct2_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_od_list', mode)
-    same_ct2_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_page_id_list', mode)
-    same_ct2_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_price_list_ratio', mode)
-    same_ct2_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_price_list_quantile',
-                                                    mode)
-    same_ct3_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_ct2_list', mode)
-    same_ct3_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_ct3_list', mode)
-    same_ct3_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_brand_list', mode)
-    same_ct3_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_ts_gap_list', mode)
-    same_ct3_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_od_list', mode)
-    same_ct3_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_page_id_list', mode)
-    same_ct3_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_price_list_ratio', mode)
-    same_ct3_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_price_list_quantile',
-                                                     mode)
-    same_ct3_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_ct2_list', mode)
-    same_ct3_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_ct3_list', mode)
-    same_ct3_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_brand_list', mode)
-    same_ct3_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_ts_gap_list', mode)
-    same_ct3_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_od_list', mode)
-    same_ct3_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_page_id_list', mode)
-    same_ct3_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_price_list_ratio', mode)
-    same_ct3_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_price_list_quantile',mode)
-    same_ct3_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_ct2_list', mode)
+    same_ct2_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_price_list_quantile',mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_price_list_quantile',mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_order_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_price_list_quantile',mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_like_price_list_quantile',mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_click_price_list_quantile',mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_add_price_list_quantile',mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
     same_ct3_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_ct3_list', mode)
-    same_ct3_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_brand_list', mode)
-    same_ct3_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_ts_gap_list', mode)
-    same_ct3_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_od_list', mode)
-    same_ct3_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_page_id_list', mode)
+    same_ct3_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
     same_ct3_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_price_list_ratio', mode)
-    same_ct3_order_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_price_list_quantile', mode)
-    same_ct3_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_ct2_list', mode)
-    same_ct3_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_ct3_list', mode)
-    same_ct3_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_brand_list', mode)
-    same_ct3_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_ts_gap_list', mode)
-    same_ct3_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_od_list', mode)
-    same_ct3_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_page_id_list', mode)
-    same_ct3_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_price_list_ratio', mode)
-    same_ct3_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_price_list_quantile',mode)
-    same_brand_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_ct2_list', mode)
-    same_brand_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_ct3_list', mode)
-    same_brand_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_brand_list', mode)
-    same_brand_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_ts_gap_list', mode)
-    same_brand_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_od_list', mode)
-    same_brand_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_page_id_list', mode)
-    same_brand_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_price_list_ratio',mode)
-    same_brand_click_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_click_price_list_quantile', mode)
-    same_brand_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_ct2_list', mode)
-    same_brand_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_ct3_list', mode)
-    same_brand_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_brand_list', mode)
-    same_brand_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_ts_gap_list', mode)
-    same_brand_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_od_list', mode)
-    same_brand_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_page_id_list', mode)
-    same_brand_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_price_list_ratio', mode)
-    same_brand_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_price_list_quantile',mode)
-    same_brand_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ct2_list', mode)
-    same_brand_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ct3_list', mode)
-    same_brand_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_brand_list', mode)
-    same_brand_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ts_gap_list', mode)
-    same_brand_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_od_list', mode)
-    same_brand_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_page_id_list', mode)
-    same_brand_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_price_list_ratio',mode)
-    same_brand_order_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_order_price_list_quantile', mode)
-    same_brand_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_ct2_list', mode)
-    same_brand_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_ct3_list', mode)
-    same_brand_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_brand_list', mode)
-    same_brand_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_ts_gap_list', mode)
-    same_brand_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_od_list', mode)
-    same_brand_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_page_id_list', mode)
-    same_brand_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_price_list_ratio', mode)
-    same_brand_like_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_like_price_list_quantile', mode)
-    query_seg_list_fea = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode)  # shape=(None,50)
+    same_ct3_order_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_order_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct3_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct3_like_price_list_quantile',mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_brand_list', mode),task_yaml['sparse_seq_behavior_len']
+    same_brand_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_click_price_list_ratio',mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_click_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_click_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_add_price_list_quantile',mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_order_price_list_ratio',mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_order_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_order_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_brand_like_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_like_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    query_seg_list_fea = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode,task_yaml['sparse_seq_len'])#Tensor("Placeholder:0", shape=(None,), dtype=int64)
     # 准备attention
     # target_query_feature,shape=(None, 1), dtype=int64;target_cate2_feature,shape=(None, 1), dtype=int64;features['qp_10050_sparse_seq_cate3'][0] shape=(200,), dtype=int64
     target_user_feature, target_query_feature, target_cate2_feature, target_cate3_feature, target_brand_feature = \
@@ -405,14 +400,11 @@ def model_fn(features, mode, params):
     if mode == "serving":
         target_cate3_feature_first = target_cate3_feature[0: 1]
         target_brand_feature_first = target_brand_feature[0: 1]
-        #Tensor("Placeholder:0", shape=(None,), dtype=int64)
-        query_seg_list_fea = tf.reshape(query_seg_list_fea, shape=[-1, task_yaml['sparse_seq_len']])#Tensor("Reshape_263:0", shape=(None, 50), dtype=int64)
         query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])
     else:
         target_cate3_feature_first = target_cate3_feature[:, 0: 1]
         target_brand_feature_first = target_brand_feature[:, 0: 1]
         query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
-
     # target_cate3_feature_first = target_cate3_feature[:,0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
     # target_brand_feature_first = target_brand_feature[:,0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
     # query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
@@ -430,8 +422,7 @@ def model_fn(features, mode, params):
                                                     seq_len=task_yaml['sparse_seq_behavior_len'], is_level0=1,
                                                     emb_dim=24, reduce_combiner='none', sample_type='normal',
                                                     is_reduce=False)
-    query_seg_list_mlp_emb = tf.compat.v1.layers.dense(inputs=query_seg_lst_emb, units=48, activation=None,
-                                                       use_bias=True, name="query_fuse_mlp1")
+    query_seg_list_mlp_emb = tf.compat.v1.layers.dense(inputs=query_seg_lst_emb, units=48, activation=None,use_bias=True, name="query_fuse_mlp1")
     # logging.info("debug>>>target_query_emb shape {}".format(target_query_emb)) #shape=(None, 1, 24)
     # logging.info("debug>>>target_cate2_emb shape {}".format(target_cate2_emb)) #shape=(None, 1, 6)
     # logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_emb)) #shape=(None, 1, 6)
@@ -442,12 +433,12 @@ def model_fn(features, mode, params):
     target_cate2_tile = tf.tile(target_cate2_emb, [1, task_yaml['sparse_seq_behavior_len'], 1])  # (None, 200, 6)
     target_cate3_tile = tf.tile(target_cate3_emb, [1, task_yaml['sparse_seq_behavior_len'], 1])
     target_brand_tile = tf.tile(target_brand_emb, [1, task_yaml['sparse_seq_behavior_len'], 1])
-    logging.info("before cal_seq_att,all_click_ct2_list shape {}".format(all_click_ct2_list)) #shape=(None, 200), dtype=int64
-    logging.info("before cal_seq_att,all_click_ct3_list shape {}".format(all_click_ct3_list))#shape=(None, 200), dtype=int64
-    logging.info("before cal_seq_att,all_click_brand_list shape {}".format(all_click_brand_list))#shape=(None, 200), dtype=int64
-    logging.info("before cal_seq_att,all_click_ts_gap_list shape {}".format(all_click_ts_gap_list))#shape=(None, 200), dtype=int64
-    logging.info("before cal_seq_att,all_click_od_list shape {}".format(all_click_od_list))#shape=(None, 200), dtype=int64
-    logging.info("before cal_seq_att,all_click_page_id_list shape {}".format(all_click_page_id_list))#shape=(None, 200), dtype=int64
+    logging.info("before cal_seq_att,all_click_ct2_list shape {}".format(all_click_ct2_list)) #shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
+    logging.info("before cal_seq_att,all_click_ct3_list shape {}".format(all_click_ct3_list))#shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
+    logging.info("before cal_seq_att,all_click_brand_list shape {}".format(all_click_brand_list))#shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
+    logging.info("before cal_seq_att,all_click_ts_gap_list shape {}".format(all_click_ts_gap_list))#shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
+    logging.info("before cal_seq_att,all_click_od_list shape {}".format(all_click_od_list))#shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
+    logging.info("before cal_seq_att,all_click_page_id_list shape {}".format(all_click_page_id_list))#shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
     all_click_ct2_att_out = cal_seq_att(all_click_ct2_list, all_click_ct3_list, all_click_brand_list,
                                         all_click_ts_gap_list, all_click_od_list, all_click_page_id_list,
                                         all_click_price_list_ratio, all_click_price_list_quantile,

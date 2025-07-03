@@ -13,7 +13,7 @@ def get_optimizer(optimizer, lr):
         optimizer = ts.optimizer.Adam(learning_rate=lr)
     return optimizer
 
-def extract_fea(features,key,mode):
+def extract_fea(features,key,mode,seq_len):
     CSR_INDEX_POSTFIX = "_index"
     CSR_OFFSET_POSTFIX = "_offset"
     if mode == "serving":
@@ -22,6 +22,8 @@ def extract_fea(features,key,mode):
         #         features[f"{key}{CSR_INDEX_POSTFIX}"],
         #         features[f"{key}{CSR_OFFSET_POSTFIX}"])
         fea_ids = features[key]
+        #Tensor("Reshape_263:0", shape=(None, 50), dtype=int64) or shape=(None, 200)
+        fea_ids = tf.reshape(fea_ids, shape=[-1, seq_len])
     else:
         # 逻辑:非推理时将ids回退成普通格式的fea_ids
         # 注释:csr格式的样本会input_fn的时候解析，所以同样不需要做额外处理
