@@ -1,5 +1,6 @@
 import numpy as np
 import tensorflow as tf
+from absl import logging
 
 
 def get_incoming_shape(incoming):
@@ -86,9 +87,13 @@ def experts_layer_with_dice(shared_bottom, is_training,
                             use_bn=False,
                             use_bias=True,
                             kernel_initializer=None):
+    logging.info("start experts_layer_with_dice")
     expert_embs = []
     E = expert_dim
+    logging.info("expert_layers is  : {}".format(expert_layers))
     for i, layer in enumerate(expert_layers):
+        logging.info("in loop layer is : {}".format(layer))
+        logging.info("start build_fc_net")
         expert_emb = build_fc_net(shared_bottom,
                                   layer,
                                   l2_reg=l2_reg,
@@ -139,6 +144,7 @@ def build_fc_net(inputs, hidden_units,
                  use_bn=False,
                  use_bias=True,
                  kernel_initializer=None):
+    logging.info("in build_fc_net hidden_units is : {}".format(hidden_units))
     for idx, units in enumerate(hidden_units):
         if use_bn:
             inputs = tf.compat.v1.layers.batch_normalization(inputs, training=is_training)
@@ -152,6 +158,7 @@ def build_fc_net(inputs, hidden_units,
                                            trainable=is_training,
                                            reuse=tf.compat.v1.AUTO_REUSE
                                            )
+        logging.info("in loop inputs is : {}".format(inputs))
     return inputs
 
 
