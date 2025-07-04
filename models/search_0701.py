@@ -167,10 +167,8 @@ def model_fn(features, mode, params):
     sparse_seq_num = len(feature_conf.sparse_seq_feat)
     dense_feat_num = len(feature_conf.dense_feat)
     dense_seq_feat_num = len(feature_conf.dense_seq_feat)
-    logging.info(
-        "debug>>> feature_overview sparse_feat_num:{},sparse_seq_num:{},dense_num:{},dense_seq_num:{},show user_id batch_size: {}".format(
-            sparse_feat_num, sparse_seq_num, dense_feat_num, dense_seq_feat_num, batch_size)
-    )
+    logging.info("debug>>> feature_overview sparse_feat_num:{},sparse_seq_num:{},dense_num:{},dense_seq_num:{},show user_id batch_size: {}".format(
+            sparse_feat_num, sparse_seq_num, dense_feat_num, dense_seq_feat_num, batch_size))
     logging.info("debug>>> ------ build embeddings -------")
 
     if params.args.feature_importance:
@@ -197,8 +195,7 @@ def model_fn(features, mode, params):
         else:
             mask_col = total_fea[feat_index]
         single_auc_feat = mask_col
-        logging.info(
-            "task_number:{} type:{},index:{},epoch: {},mask fea:{}, feat_index:{}".format(task_number,
+        logging.info("task_number:{} type:{},index:{},epoch: {},mask fea:{}, feat_index:{}".format(task_number,
                                                                                           tf_config.task_type,
                                                                                           task_index, epoch,
                                                                                           single_auc_feat, feat_index))
@@ -568,9 +565,6 @@ def model_fn(features, mode, params):
     din_emb_list_2 = [tf.expand_dims(tensor, axis=1) for tensor in
                       din_emb_list]  # all_click_ct2_att_out单一个，shape=(None, 1, 48)
     din_inputs = tf.concat(din_emb_list_2, axis=1)
-    # INFO:absl:debug>>> din_emb_list: [<tf.Tensor 'ExpandDims_56:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_57:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_58:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_59:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_60:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_61:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_62:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_63:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_64:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_65:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_66:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_67:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_68:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_69:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_70:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_71:0' shape=(None, 1, 24) dtype=float32>, <tf.Tensor 'ExpandDims_72:0' shape=(None, 1, 24) dtype=float32>]
-    # INFO:absl:debug>>> din_emb_list: [<tf.Tensor 'mul_126:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_1:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_3:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_5:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_7:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_9:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_11:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_13:0' shape=(None, 60) dtype=float32>, <tf.Tensor 'Squeeze_15:0' shape=(None, 60) dtype=float32>]
-    # INFO:absl:debug>>> din_emb_list: [<tf.Tensor 'ExpandDims_73:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_74:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_75:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_76:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_77:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_78:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_79:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_80:0' shape=(None, 1, 60) dtype=float32>, <tf.Tensor 'ExpandDims_81:0' shape=(None, 1, 60) dtype=float32>]
     logging.info("debug>>> ------ build dense feature -------")
     logging.info("debug>>> ------ build dense seq feature -------")
 

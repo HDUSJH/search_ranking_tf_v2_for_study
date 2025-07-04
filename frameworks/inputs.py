@@ -303,7 +303,7 @@ def get_sparse_embedded_0627(features, emb_variables, conf_parser, mode, back_li
         for i, feat in enumerate(feat_list):
             fea_ids = features[feat]
             if mode == "serving":
-                logging.info("mode is serving fea_ids: {}".format(fea_ids))
+                # logging.info("mode is serving fea_ids: {}".format(fea_ids))
                 # fea_ids = tf.reshape(fea_ids, shape=[-1, 1])
                 if feat == 'qp_10050_sparse_seq_cate3':
                     fea_ids = tf.reshape(fea_ids, shape=[-1, 50])
@@ -314,13 +314,13 @@ def get_sparse_embedded_0627(features, emb_variables, conf_parser, mode, back_li
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
-            logging.info("embedding before append is : {}".format(embedding))# shape=(None, 1, 12), dtype=float32
+            # logging.info("embedding before append is : {}".format(embedding))# shape=(None, 1, 12), dtype=float32
             feat2emb.append(embedding)
             if idx == 0:
                 max_fe_map[feat] = (i * embedding_size, (i + 1) * embedding_size)
             if idx == 1:
                 min_fe_map[feat] = (feat_list_len[0] * max_emb_size + i * embedding_size,feat_list_len[0] * max_emb_size + (i + 1) * embedding_size)
-        logging.info("before concat,feat2emb is : {}".format(feat2emb))
+        # logging.info("before concat,feat2emb is : {}".format(feat2emb))
         sparse_fc_input = tf.concat(feat2emb, axis=1,name='sparse_dim{}_fc_inputs'.format(embedding_size))
         logging.info("after concat,sparse_fc_input is : {}".format(sparse_fc_input))
         sparse_fc_inputs.append(sparse_fc_input)
