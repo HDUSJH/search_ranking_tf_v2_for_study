@@ -11,7 +11,7 @@ from layers.dcn import build_cross_net_m
 from layers.layer_utils import experts_layer_with_mmoe, build_fc_nets, experts_layer_with_dice
 from layers.senet import build_senet_v2
 from layers.embedding_look_up import sparse_embedding_lookup, sparse_seq_embedding_lookup
-from utils.model_utils import get_optimizer, extract_fea, remove_attn_feas
+from utils.model_utils import get_optimizer, extract_fea, remove_laji_feas
 from tensorps_tf.python.training import distributed_utils
 
 
@@ -153,7 +153,7 @@ def model_fn(features, mode, params):
 
     # 新加的部分1
     attn_feature_list = task_yaml['attn_feature_list']
-    redund_feature_list = []
+    need_remove_feature_list = task_yaml['need_remove_feature_list']
     # batch_size = tf.shape(features['sparse_610'])[0]    # 精排选择一个 level 1的非csr特征，获取 batch_size
     user_id_sparse_id = ['user_10060_sparse_user_id'][0]
     batch_size = tf.shape(features[user_id_sparse_id])[0]
@@ -229,7 +229,7 @@ def model_fn(features, mode, params):
                                                 ts_now=params.train_ts, is_train=is_train, key_dtype=tf.int64)
     emb_variables[embedding_size] = emb_variable
     # 要attention的特征和不要的区分开
-    features, attn_feas = remove_attn_feas(features, attn_feature_list, redund_feature_list, mode)
+    features, attn_feas = remove_laji_feas(features, attn_feature_list, need_remove_feature_list, mode)
     # 要attention的特征和不要的区分开end
     logging.info("debug>>> ------ build sparse feature -------")
     # sparse_fc_inputs = get_sparse_embedded(features,emb_variables,params, mode,attn_feature_list) 佳林写法

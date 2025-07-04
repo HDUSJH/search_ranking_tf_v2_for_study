@@ -309,7 +309,7 @@ def get_sparse_embedded_0627(features, emb_variables, conf_parser, mode, back_li
                     fea_ids = tf.reshape(fea_ids, shape=[-1, 50])
                 else:
                     fea_ids = tf.reshape(fea_ids, shape=[-1, 1])
-                logging.info("mode is serving fea_ids reshape is : {}".format(fea_ids))
+                # logging.info("mode is serving fea_ids reshape is : {}".format(fea_ids))
             embedding = ts.embedding_lookup_ops.embedding_lookup(params=emb_variable,ids=fea_ids,name="sparse_embedding_lookup_%s" % feat)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):

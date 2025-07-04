@@ -31,7 +31,7 @@ def extract_fea(features,key,mode,seq_len):
     return fea_ids
 
 
-def remove_attn_feas(features, attn_feature_list, redund_attn_feas, mode):
+def remove_laji_feas(features, attn_feature_list, need_remove_feature_list, mode):
     CSR_INDEX_POSTFIX = "_index"
     CSR_OFFSET_POSTFIX = "_offset"
     attn_feas = {}
@@ -46,19 +46,27 @@ def remove_attn_feas(features, attn_feature_list, redund_attn_feas, mode):
         # redund_attn_feas2.extend([k + CSR_OFFSET_POSTFIX for k in redund_attn_feas])
         # 非csr的
         attn_feature_list2 = attn_feature_list
-        redund_attn_feas2 = redund_attn_feas
+        redund_attn_feas2 = need_remove_feature_list
     else:
         attn_feature_list2 = attn_feature_list
-        redund_attn_feas2 = redund_attn_feas
+        redund_attn_feas2 = need_remove_feature_list
+    # fenlei
+    # for k, v in features.items():
+    #     if k in redund_attn_feas2:
+    #         attn_feas[k] = v
+    #         feas[k] = v
+    #     elif k in attn_feature_list2:
+    #         attn_feas[k] = v
+    #     else:
+    #         feas[k] = v
     for k, v in features.items():
-        if k in redund_attn_feas2:
+        if k in attn_feature_list2:
             attn_feas[k] = v
             feas[k] = v
-        elif k in attn_feature_list2:
-            attn_feas[k] = v
+        elif k in redund_attn_feas2:
+            logging.info("{} need remove".format(k))
         else:
             feas[k] = v
-
     return feas, attn_feas
 
 
