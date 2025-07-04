@@ -604,10 +604,10 @@ def model_fn(features, mode, params):
     fc_inputs = cross_inputs
     logging.info("debug>>> fc_inputs: {}".format(fc_inputs))  # case_a: shape=(None, 5537), dtype=float32
     logging.info("debug>>> ------ build mmoe -------")
+    tower = 'ratio'
     # expert_out = experts_layer_with_mmoe(fc_inputs, is_train, task_yaml["expert_layers"], task_yaml["expert_dim"],task_yaml['l2_reg'],scope=tower + '_expert', use_bn=task_yaml['use_bn'],kernel_initializer=kernel_initializer)
     expert_out = experts_layer_with_dice(fc_inputs, is_train, task_yaml["expert_layers"], task_yaml["expert_dim"],task_yaml['l2_reg'], scope=tower + '_expert', use_bn=task_yaml['use_bn'],kernel_initializer=kernel_initializer)
     logging.info("debug>>> ------ build mmoe end -------")
-    tower = 'ratio'
     head_layers = task_yaml[tower + "_head_layers"]
     buckets = 0 # 根据buckets, 构建多个towers，每个tower对应一个bucket，后缀是 0, 1，2，3。。。
     # 定义buckets，buckets = [0.5, 1, 1.5, 2, 2.5]
