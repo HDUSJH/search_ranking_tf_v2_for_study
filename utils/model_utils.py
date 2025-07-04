@@ -51,22 +51,22 @@ def remove_laji_feas(features, attn_feature_list, need_remove_feature_list, mode
         attn_feature_list2 = attn_feature_list
         redund_attn_feas2 = need_remove_feature_list
     # fenlei
-    # for k, v in features.items():
-    #     if k in redund_attn_feas2:
-    #         attn_feas[k] = v
-    #         feas[k] = v
-    #     elif k in attn_feature_list2:
-    #         attn_feas[k] = v
-    #     else:
-    #         feas[k] = v
     for k, v in features.items():
-        if k in attn_feature_list2:
+        if k in redund_attn_feas2:
             attn_feas[k] = v
-        elif k in redund_attn_feas2:
-            # logging.info("{} need remove".format(k))
-            continue
+            feas[k] = v
+        elif k in attn_feature_list2:
+            attn_feas[k] = v
         else:
             feas[k] = v
+    # for k, v in features.items():
+    #     if k in attn_feature_list2:
+    #         attn_feas[k] = v
+    #     elif k in redund_attn_feas2:
+    #         # logging.info("{} need remove".format(k))
+    #         continue
+    #     else:
+    #         feas[k] = v
     return feas, attn_feas
 
 

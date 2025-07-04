@@ -153,7 +153,8 @@ def model_fn(features, mode, params):
 
     # 新加的部分1
     attn_feature_list = task_yaml['attn_feature_list']
-    need_remove_feature_list = task_yaml['need_remove_feature_list']
+    need_remove_feature_list = []
+    # need_remove_feature_list = task_yaml['need_remove_feature_list']
     # batch_size = tf.shape(features['sparse_610'])[0]    # 精排选择一个 level 1的非csr特征，获取 batch_size
     user_id_sparse_id = ['user_10060_sparse_user_id'][0]
     batch_size = tf.shape(features[user_id_sparse_id])[0]
