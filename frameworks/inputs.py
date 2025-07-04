@@ -304,21 +304,17 @@ def get_sparse_embedded_0627(features, emb_variables, conf_parser, mode, back_li
             fea_ids = features[feat]
             if mode == "serving":
                 logging.info("mode is serving fea_ids: {}".format(fea_ids))
-                fea_ids = tf.reshape(fea_ids, shape=[-1, 1])
+                # fea_ids = tf.reshape(fea_ids, shape=[-1, 1])
+                if feat == 'qp_10050_sparse_seq_cate3':
+                    fea_ids = tf.reshape(fea_ids, shape=[-1, 50])
+                else:
+                    fea_ids = tf.reshape(fea_ids, shape=[-1, 1])
                 logging.info("mode is serving fea_ids reshape is : {}".format(fea_ids))
-            # embedding = ts.embedding_lookup_ops.embedding_lookup(
-            #     params=emb_variable,
-            #     ids=fea_ids,
-            #     name="sparse_embedding_lookup_%s" % feat,
-            #     ts=features['dense_ts'][0])
-            embedding = ts.embedding_lookup_ops.embedding_lookup(
-                params=emb_variable,
-                ids=fea_ids,
-                name="sparse_embedding_lookup_%s" % feat)
+            embedding = ts.embedding_lookup_ops.embedding_lookup(params=emb_variable,ids=fea_ids,name="sparse_embedding_lookup_%s" % feat)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
                 embedding = tf.tile(embedding, [batch_size, 1, 1])
-            logging.info("embedding before append is : {}".format(embedding))
+            logging.info("embedding before append is : {}".format(embedding))# shape=(None, 1, 12), dtype=float32
             feat2emb.append(embedding)
             if idx == 0:
                 max_fe_map[feat] = (i * embedding_size, (i + 1) * embedding_size)
