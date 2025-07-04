@@ -90,7 +90,7 @@ def experts_layer_with_dice(shared_bottom, is_training,
     logging.info("start experts_layer_with_dice")
     expert_embs = []
     E = expert_dim
-    logging.info("expert_layers is  : {}".format(expert_layers))
+    logging.info("expert_layers is  : {}".format(expert_layers))#[[512, 256], [256, 128], [128, 64], [64, 32], [32, 16]]
     for i, layer in enumerate(expert_layers):
         logging.info("in loop layer is : {}".format(layer))
         logging.info("start build_fc_net")
@@ -170,6 +170,10 @@ def build_fc_nets(inputs, hidden_units,
                   use_bn=False,
                   use_bias=True,
                   kernel_initializer=None, use_name=False):
+    logging.info("in senet_build_fc_nets,inputs is : {}".format(inputs))
+    logging.info("in senet_build_fc_nets,hidden_units is : {}".format(hidden_units))
+    logging.info("in senet_build_fc_nets,scope is : {}".format(scope))
+    logging.info("in senet_build_fc_nets,use_bn is : {}".format(use_bn))
     assert len(hidden_units) == len(activates)
     for idx, units in enumerate(hidden_units):
         if use_bn:
@@ -187,6 +191,8 @@ def build_fc_nets(inputs, hidden_units,
                                            trainable=is_training,
                                            reuse=tf.compat.v1.AUTO_REUSE
                                            )
+        logging.info("in senet_build_fc_nets,in loop inputs : {}".format(inputs))
+    logging.info("in senet_build_fc_nets,end loop inputs : {}".format(inputs))
     return inputs
 
 def build_fc_net2(inputs, hidden_units,

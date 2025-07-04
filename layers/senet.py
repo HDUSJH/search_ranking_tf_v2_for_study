@@ -55,11 +55,11 @@ def build_senet_v2(inputs, is_training, batch_size, squeeze_ratio=8, senet_op='m
         feat_lst.extend([get_incoming_shape(i)[2]] * get_incoming_shape(i)[1])
         logging.info("in loop feat_lst : {}".format(feat_lst))
     flat_inputs=tf.concat(input_lst,axis=1)
-    logging.info("after loop flat_inputs : {}".format(flat_inputs))
+    logging.info("after loop flat_inputs : {}".format(flat_inputs))#Tensor("concat_97:0", shape=(None, 266), dtype=float32)
     #input_shape = get_incoming_shape(flat_inputs)
     #assert len(input_shape) == 3, "Incoming Tensor shape must be 3-D, not %d-D" % len(input_shape)
     feat_num = len(feat_lst)
-    logging.info("after loop feat_num : {}".format(feat_num))
+    logging.info("after loop feat_num : {}".format(feat_num))#266
     scale = build_fc_nets(flat_inputs,[max(1, feat_num // squeeze_ratio), feat_num],
                           l2_reg=None,is_training=is_training,activates=[tf.nn.relu, tf.nn.sigmoid],scope=scope,use_bn=False,kernel_initializer=kernel_initializer)
     tf.compat.v1.summary.histogram(scope + '_scale', scale)
