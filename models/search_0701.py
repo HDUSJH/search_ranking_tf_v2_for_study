@@ -591,12 +591,15 @@ def model_fn(features, mode, params):
     if dense_feature_fc_input == 'no_dense_feature':
         inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [din_inputs]
     else:
-        logging.info("model_fn in dense_feature_fc_input is {}".format(dense_feature_fc_input))
+        logging.info("model_fn in dense_feature_fc_input is {}".format(dense_feature_fc_input))#Tensor("dense_concat_fc_inputs:0", shape=(None, 5), dtype=float32)
         expanded_tensor = tf.expand_dims(dense_feature_fc_input, axis=1)
+        logging.info("dense_feature_fc_input,expanded_tensor: {}".format(expanded_tensor))
+        logging.info("sparse_fc_inputs: {}".format(sparse_fc_inputs))
+        logging.info("sparse_seq_fc_input: {}".format(sparse_seq_fc_input))
+        logging.info("din_inputs: {}".format(din_inputs))
         inputs = sparse_fc_inputs + [sparse_seq_fc_input] + [expanded_tensor] + [din_inputs]
     # 精排这个值是2，在task.yaml改
-    cross_feats = build_senet_v2(inputs, is_train, batch_size, squeeze_ratio=task_yaml['senet_sqz_ratio'],
-                                 senet_op='mean', kernel_initializer=kernel_initializer, scope='senet_sparse')
+    cross_feats = build_senet_v2(inputs, is_train, batch_size, squeeze_ratio=task_yaml['senet_sqz_ratio'],senet_op='mean', kernel_initializer=kernel_initializer, scope='senet_sparse')
     cross_inputs = build_cross_net_m(cross_feats, is_train, num_layer=task_yaml['dcn_layer_num'])
     fc_inputs = cross_inputs
     logging.info("debug>>> fc_inputs: {}".format(fc_inputs))  # case_a: shape=(None, 5537), dtype=float32

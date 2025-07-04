@@ -1,5 +1,5 @@
 import tensorflow as tf
-
+from absl import logging
 from layers.layer_utils import get_incoming_shape, build_fc_nets
 
 
@@ -37,6 +37,7 @@ def build_senet_v2(inputs, is_training, batch_size, squeeze_ratio=8, senet_op='m
     input_lst=[]
     feat_lst=[]
     for i in inputs:
+        logging.info("in loop inputs : {}".format(i))
         """
         shape of i: [batch_size, feat_num, embedding_size]
         """
@@ -65,7 +66,9 @@ def build_senet_v2(inputs, is_training, batch_size, squeeze_ratio=8, senet_op='m
                           kernel_initializer=kernel_initializer
                           )
     tf.compat.v1.summary.histogram(scope + '_scale', scale)
+    logging.info("before,scale: {}".format(scale))
     scale2=tf.repeat(scale,feat_lst,axis=-1)
+    logging.info("after,scale2: {}".format(scale2))
     embs = tf.multiply(tf.concat([tf.reshape(i,[batch_size,-1]) for i in inputs],axis=-1), scale2)
     #embs=tf.compat.v1.Print(embs,[tf.shape(scale),tf.shape(scale2),tf.shape(embs)],message="se:")
 
