@@ -14,13 +14,13 @@ def create_query_avg_price_feature(query_avg_price: QueryAvgPriceSchema,fe: Feat
     fe.save_by_dict(
         {
 
-            "qprice_10187_dense_query_medium_price_14":query_avg_price.query_medium_price_14,
             "qprice_10187_dense_query_quantile_10": query_avg_price.query_quantile_10,
             "qprice_10187_dense_query_quantile_25": query_avg_price.query_quantile_25,
             "qprice_10187_dense_query_quantile_50": query_avg_price.query_quantile_50,
             "qprice_10187_dense_query_quantile_75": query_avg_price.query_quantile_75,
             "qprice_10187_dense_query_quantile_90": query_avg_price.query_quantile_90,
-
+            # fe528有
+            # "qprice_10187_dense_query_medium_price_14": query_avg_price.query_medium_price_14,
 
         }
     )

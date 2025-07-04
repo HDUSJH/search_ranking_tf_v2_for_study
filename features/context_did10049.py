@@ -29,10 +29,10 @@ def create_context_features(context: ContextSchema, fe: FeatureExtract):
             "context_10049_sparse_season": sparse(context.season, col_id=219),
             "context_10049_sparse_page": sparse(cond(context.page_limit > 0,cond_true=lambda: v.set(cast(context.page_offset / context.page_limit, I32))),col_id=220),
 
-            # 20250508为了验证线上线下一致性
-            "request_id": cast(cast(context.request_id, I64), UI64),
-            'hh24':cast(cast(context.hh24, I64), UI64),
-            'context_timestamp':context.timestamp
+            # 20250508为了验证线上线下一致性,fe528有
+            # "request_id": cast(cast(context.request_id, I64), UI64),
+            # 'hh24':cast(cast(context.hh24, I64), UI64),
+            # 'context_timestamp':context.timestamp
 
 
         }
