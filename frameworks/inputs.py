@@ -30,7 +30,7 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
     level0_feats = conf_parser.feature_conf.feature_type_dict['level0_feats']
     seq_list = conf_parser.feature_conf.sparse_seq_feat
     seq_list = [x for x in seq_list if x not in back_list]
-    logging.info('in get_sparse_seq_embedded_cyf,seq_list {}'.format(seq_list))
+    logging.info('in input.py,get_sparse_seq_embedded_0627 function,seq_list {}'.format(seq_list))
     lm_seq_feat_list = task_yaml['LM_SEQ']
     # 加载seq特征 如果有特征在lm_seq里面，那么会使用attw替代原有特征
     for i, feat in enumerate(sorted(seq_list)):
@@ -42,18 +42,19 @@ def get_sparse_seq_embedded_0627(features, emb_variables, conf_parser, mode, bac
             if mode == "serving":
                 fea_ids = features[feat]
                 logging.info('in input.py,mode is serving,get_sparse_seq_embedded_0627,fea_ids {}'.format(fea_ids))
-                fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_behavior_len']])
+                # fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_behavior_len']])#202507051028
+                fea_ids = tf.reshape(fea_ids, shape=[-1, task_yaml['sparse_seq_len']])
                 embedding = ts.embedding_lookup_ops.embedding_lookup(params=emb_variables[max_emb_size],ids=fea_ids,reduce_axis=1,reduce_combiner='sum',reduce_keep_dims=True,name="sparse_seq_embedding_lookup_%s" % feat)
                 logging.info("in input.py,after lookup,embedding is {}".format(embedding))
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
                 logging.info("in input.py,after reshape,embedding is {}".format(embedding))
             else:
                 fea_ids = features[feat]
-                logging.info('in input.py,mode not serving,get_sparse_seq_embedded_0627,fea_ids {}'.format(fea_ids))
+                logging.info('in input.py,mode not serving,get_sparse_seq_embedded_0627,fea_ids {}'.format(fea_ids))#shape=(None, 50)
                 embedding = ts.embedding_lookup_ops.embedding_lookup(params=emb_variables[max_emb_size],ids=fea_ids,reduce_axis=1,reduce_combiner='sum',reduce_keep_dims=True, name="sparse_seq_embedding_lookup_%s" % feat)
-                logging.info("in input.py,after lookup,embedding is {}".format(embedding))
+                logging.info("in input.py,after lookup,embedding is {}".format(embedding))#shape=(None, 1, 24)
                 embedding = tf.reshape(embedding, [-1, 1, max_emb_size])
-                logging.info("in input.py,after reshape,embedding is {}".format(embedding))
+                logging.info("in input.py,after reshape,embedding is {}".format(embedding))#shape=(None, 1, 24)
             # 导出推理图，对 level 0 特征先做 embedding_lookup 再 tf.tile
             if mode == "serving" and (feat in level0_feats):
                 logging.info("in get_sparse_seq_embedded_0627,mode is serving,before tile,embedding is {}".format(embedding))
