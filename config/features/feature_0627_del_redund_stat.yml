@@ -138,7 +138,6 @@ level_0:
   - up0617_sparse_seq_same_ct2_like_page_id_list
   - up0617_sparse_seq_same_ct2_like_price_list_ratio
   - up0617_sparse_seq_same_ct2_like_price_list_quantile
-  - up0617_sparse_seq_same_ct2_switch_ct2_list
   - up0617_sparse_seq_same_ct3_click_ct2_list
   - up0617_sparse_seq_same_ct3_click_ct3_list
   - up0617_sparse_seq_same_ct3_click_brand_list
