@@ -291,7 +291,6 @@ def model_fn(features, mode, params):
     all_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
     all_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
     all_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
-
     # hardsearch子序列
     same_ct2_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
     same_ct2_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
@@ -390,6 +389,25 @@ def model_fn(features, mode, params):
     same_brand_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
     same_brand_like_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_like_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
     query_seg_list_fea = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode,task_yaml['sparse_seq_len'])#Tensor("Placeholder:0", shape=(None,), dtype=int64)
+    #0730 add
+    deepclk_seq_cat2_rt = extract_fea(attn_feas,'deepclk_10093_sparse_seq_rt_deepclk_cat2_set', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_cat3_rt = extract_fea(attn_feas,'deepclk_10093_sparse_seq_rt_deepclk_cat3_set', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_brand_rt = extract_fea(attn_feas,'deepclk_10093_sparse_seq_rt_deepclk_brand_set', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_staytime_seq', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime_same_cat2 = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_same_ct2_staytime_seq', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime_same_cat3 = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_same_ct3_staytime_seq', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime_same_brand = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_same_brand_staytime_seq', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime_same_cat2_brand = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_same_ct2_brand_staytime_seq', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime_same_cat2_comb = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_same_ct2_staytime_seq_comb', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime_same_cat3_comb = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_same_ct3_staytime_seq_comb', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime_same_brand_comb = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_same_brand_staytime_seq_comb', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_staytime_same_cat2_brand_comb = extract_fea(attn_feas,'deepclk_10093_sparse_seq_clk_same_ct2_brand_staytime_seq_comb', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_ct2_cnt = extract_fea(attn_feas,'deepclk_10093_sparse_seq_ct2_deepclk_cnt', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_ct3_cnt = extract_fea(attn_feas,'deepclk_10093_sparse_seq_ct3_deepclk_cnt', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_brand_cnt = extract_fea(attn_feas,'deepclk_10093_sparse_seq_brand_deepclk', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_cat2_long = extract_fea(attn_feas,'deepclk_10093_sparse_seq_deepclk_cat2_id_long', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_cat3_long = extract_fea(attn_feas,'deepclk_10093_sparse_seq_deepclk_cat3_id_long', mode,task_yaml['sparse_seq_behavior_len'])
+    deepclk_seq_brand_long = extract_fea(attn_feas,'deepclk_10093_sparse_seq_deepclk_brand_long', mode,task_yaml['sparse_seq_behavior_len'])
     # 准备attention
     # target_query_feature,shape=(None, 1), dtype=int64;target_cate2_feature,shape=(None, 1), dtype=int64;features['qp_10050_sparse_seq_cate3'][0] shape=(200,), dtype=int64
     target_user_feature, target_query_feature, target_cate2_feature, target_cate3_feature, target_brand_feature = \
@@ -553,14 +571,25 @@ def model_fn(features, mode, params):
                                               target_brand_tile, query_seg_list_mlp_emb, attn_seq_emb_variable_24,
                                               attn_seq_emb_variable_6, attn_w_emb_variable_8, batch_size, mode,
                                               task_yaml, 'same_brand_like_ct2_att')
-
+    # 0730 add
+    zeros_tensor = tf.zeros_like(deepclk_seq_cat2_rt)
+    deepclk_seq_rt_att_out = cal_seq_att(deepclk_seq_cat2_rt,deepclk_seq_cat3_rt,deepclk_seq_brand_rt,zeros_tensor,zeros_tensor,zeros_tensor,zeros_tensor,zeros_tensor,
+                                        target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
+                                        query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,attn_w_emb_variable_8, batch_size, mode, task_yaml, 'deepclk_seq_rt_att')
+    deepclk_seq_staytime_att_out = cal_seq_att(deepclk_seq_staytime_same_cat2, deepclk_seq_staytime_same_cat3, deepclk_seq_staytime_same_brand, zeros_tensor,zeros_tensor, zeros_tensor, zeros_tensor, zeros_tensor,
+                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
+                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,attn_w_emb_variable_8, batch_size, mode, task_yaml, 'deepclk_seq_staytime_att')
+    deepclk_seq_long_att_out = cal_seq_att(deepclk_seq_cat2_long, deepclk_seq_cat3_long, deepclk_seq_brand_long, zeros_tensor,zeros_tensor, zeros_tensor, zeros_tensor, zeros_tensor,
+                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
+                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,attn_w_emb_variable_8, batch_size, mode, task_yaml, 'deepclk_seq_long_att')
     din_emb_list = [all_click_ct2_att_out, all_add_ct2_att_out, all_order_ct2_att_out, all_like_ct2_att_out,
                     same_ct2_click_ct2_att_out, same_ct2_add_ct2_att_out, same_ct2_order_ct2_att_out,
                     same_ct2_like_ct2_att_out,
                     same_ct3_click_ct2_att_out, same_ct3_add_ct2_att_out, same_ct3_order_ct2_att_out,
                     same_ct3_like_ct2_att_out,
                     same_brand_click_ct2_att_out, same_brand_add_ct2_att_out, same_brand_order_ct2_att_out,
-                    same_brand_like_ct2_att_out
+                    same_brand_like_ct2_att_out,
+                    deepclk_seq_rt_att_out,deepclk_seq_staytime_att_out,deepclk_seq_long_att_out
                     ]
     logging.info("debug>>> din_emb_list: {}".format(din_emb_list))
     din_emb_list_2 = [tf.expand_dims(tensor, axis=1) for tensor in
