@@ -336,12 +336,12 @@ def model_fn(features, mode, params):
     if mode == "serving":
         target_cate3_feature_first = target_cate3_feature[0: 1]
         target_brand_feature_first = target_brand_feature[0: 1]
-        query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 50]])
+        query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 0]])
         # query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])
     else:
         target_cate3_feature_first = target_cate3_feature[:, 0: 1]
         target_brand_feature_first = target_brand_feature[:, 0: 1]
-        query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 50]])
+        query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 0]])
         # query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
     # target_cate3_feature_first = target_cate3_feature[:,0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
     # target_brand_feature_first = target_brand_feature[:,0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
@@ -361,12 +361,13 @@ def model_fn(features, mode, params):
     logging.info("debug>>>target_cate2_emb shape {}".format(target_cate2_emb)) #shape=(None, 1, 6)
     logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_emb)) #shape=(None, 1, 6)
     logging.info("debug>>>target_brand_emb shape {}".format(target_brand_emb)) #shape=(None, 1, 6)
-    logging.info("debug>>>query_seg_lst_emb shape {}".format(query_seg_lst_emb))#(None, 200, 6)
-    logging.info("debug>>>query_seg_list_mlp_emb shape {}".format(query_seg_list_mlp_emb))#(None, 200, 48)
+    logging.info("debug>>>query_seg_lst_emb shape {}".format(query_seg_lst_emb))#(None, 100, 6)
+    logging.info("debug>>>query_seg_list_mlp_emb shape {}".format(query_seg_list_mlp_emb))#(None, 100, 48)
     target_query_emb_tile = tf.tile(target_query_emb, [1, task_yaml['sparse_seq_len'], 1])  # (None, 200, 24)
     target_cate2_tile = tf.tile(target_cate2_emb, [1, task_yaml['sparse_seq_len'], 1])  # (None, 200, 6)
     target_cate3_tile = tf.tile(target_cate3_emb, [1, task_yaml['sparse_seq_len'], 1])
     target_brand_tile = tf.tile(target_brand_emb, [1, task_yaml['sparse_seq_len'], 1])
+    logging.info("debug>>>target_query_emb_tile shape {}".format(target_query_emb_tile)) #shape=(None, 1, 6)
     logging.info("debug>>>target_cate2_tile shape {}".format(target_cate2_tile)) #shape=(None, 1, 6)
     logging.info("debug>>>target_cate3_tile shape {}".format(target_cate3_tile)) #shape=(None, 1, 6)
     logging.info("debug>>>target_brand_tile shape {}".format(target_brand_tile)) #shape=(None, 1, 6)
