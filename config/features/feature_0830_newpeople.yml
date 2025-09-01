@@ -78,29 +78,29 @@ level_0:
   - qf_10002_sparse_cat2:12
   - qf_10002_sparse_cat2_female:12
   - qf_10002_sparse_cat2_male:12
-  - ad_sparse_outad_cnt
-  - ad_sparse_outad_cnt_ct3_cat2s
-  - ad_sparse_outad_cnt_ct3_cat1s
-  - ad_sparse_outad_cnt_ct3_brds
-  - ad_sparse_outad_cnt_ct2_cat3s
-  - ad_sparse_outad_cnt_ct2_cat1s
-  - ad_sparse_outad_cnt_ct2_brds
-  - ad_sparse_outad_cnt_brd_cat1s
-  - ad_sparse_outad_cnt_brd_cat2s
-  - ad_sparse_outad_cnt_brd_cat3s
-  - ad_sparse_outpush_cnt
-  - ad_sparse_outpush_cnt_ct3_cat2s
-  - ad_sparse_outpush_cnt_ct3_cat1s
-  - ad_sparse_outpush_cnt_ct3_brds
-  - ad_sparse_outpush_cnt_ct2_cat3s
-  - ad_sparse_outpush_cnt_ct2_cat1s
-  - ad_sparse_outpush_cnt_ct2_brds
-  - ad_sparse_outpush_cnt_brd_cat1s
-  - ad_sparse_outpush_cnt_brd_cat2s
-  - ad_sparse_outpush_cnt_brd_cat3s
-  - ad_sparse_outad_ts_gap
-  - ad_sparse_outpush_ts_gap
-  - ad_sparse_out_ts_gap
+  - ad_sparse_outad_cnt:12
+  - ad_sparse_outad_cnt_ct3_cat2s:12
+  - ad_sparse_outad_cnt_ct3_cat1s:12
+  - ad_sparse_outad_cnt_ct3_brds:12
+  - ad_sparse_outad_cnt_ct2_cat3s:12
+  - ad_sparse_outad_cnt_ct2_cat1s:12
+  - ad_sparse_outad_cnt_ct2_brds:12
+  - ad_sparse_outad_cnt_brd_cat1s:12
+  - ad_sparse_outad_cnt_brd_cat2s:12
+  - ad_sparse_outad_cnt_brd_cat3s:12
+  - ad_sparse_outpush_cnt:12
+  - ad_sparse_outpush_cnt_ct3_cat2s:12
+  - ad_sparse_outpush_cnt_ct3_cat1s:12
+  - ad_sparse_outpush_cnt_ct3_brds:12
+  - ad_sparse_outpush_cnt_ct2_cat3s:12
+  - ad_sparse_outpush_cnt_ct2_cat1s:12
+  - ad_sparse_outpush_cnt_ct2_brds:12
+  - ad_sparse_outpush_cnt_brd_cat1s:12
+  - ad_sparse_outpush_cnt_brd_cat2s:12
+  - ad_sparse_outpush_cnt_brd_cat3s:12
+  - ad_sparse_outad_ts_gap:12
+  - ad_sparse_outpush_ts_gap:12
+  - ad_sparse_out_ts_gap:12
   sparse_seq:
   - context_10049_sparse_seq_panel_filter_brand
   - context_10049_sparse_seq_panel_filter_cate
