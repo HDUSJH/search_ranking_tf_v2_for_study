@@ -357,16 +357,19 @@ def model_fn(features, mode, params):
                                                     emb_dim=24, reduce_combiner='none', sample_type='normal',
                                                     is_reduce=False)
     query_seg_list_mlp_emb = tf.compat.v1.layers.dense(inputs=query_seg_lst_emb, units=48, activation=None,use_bias=True, name="query_fuse_mlp1")
-    # logging.info("debug>>>target_query_emb shape {}".format(target_query_emb)) #shape=(None, 1, 24)
-    # logging.info("debug>>>target_cate2_emb shape {}".format(target_cate2_emb)) #shape=(None, 1, 6)
-    # logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_emb)) #shape=(None, 1, 6)
-    # logging.info("debug>>>target_brand_emb shape {}".format(target_brand_emb)) #shape=(None, 1, 6)
-    # logging.info("debug>>>query_seg_lst_emb shape {}".format(query_seg_lst_emb))#(None, 200, 6)
-    # logging.info("debug>>>query_seg_list_mlp_emb shape {}".format(query_seg_list_mlp_emb))#(None, 200, 48)
+    logging.info("debug>>>target_query_emb shape {}".format(target_query_emb)) #shape=(None, 1, 24)
+    logging.info("debug>>>target_cate2_emb shape {}".format(target_cate2_emb)) #shape=(None, 1, 6)
+    logging.info("debug>>>target_cate3_emb shape {}".format(target_cate3_emb)) #shape=(None, 1, 6)
+    logging.info("debug>>>target_brand_emb shape {}".format(target_brand_emb)) #shape=(None, 1, 6)
+    logging.info("debug>>>query_seg_lst_emb shape {}".format(query_seg_lst_emb))#(None, 200, 6)
+    logging.info("debug>>>query_seg_list_mlp_emb shape {}".format(query_seg_list_mlp_emb))#(None, 200, 48)
     target_query_emb_tile = tf.tile(target_query_emb, [1, task_yaml['sparse_seq_len'], 1])  # (None, 200, 24)
     target_cate2_tile = tf.tile(target_cate2_emb, [1, task_yaml['sparse_seq_len'], 1])  # (None, 200, 6)
     target_cate3_tile = tf.tile(target_cate3_emb, [1, task_yaml['sparse_seq_len'], 1])
     target_brand_tile = tf.tile(target_brand_emb, [1, task_yaml['sparse_seq_len'], 1])
+    logging.info("debug>>>target_cate2_tile shape {}".format(target_cate2_tile)) #shape=(None, 1, 6)
+    logging.info("debug>>>target_cate3_tile shape {}".format(target_cate3_tile)) #shape=(None, 1, 6)
+    logging.info("debug>>>target_brand_tile shape {}".format(target_brand_tile)) #shape=(None, 1, 6)
     # logging.info("before cal_seq_att,all_click_ct2_list shape {}".format(all_click_ct2_list)) #shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
     # logging.info("before cal_seq_att,all_click_ct3_list shape {}".format(all_click_ct3_list))#shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
     # logging.info("before cal_seq_att,all_click_brand_list shape {}".format(all_click_brand_list))#shape=(None, 200), dtype=int64,if serving shape=(None,), dtype=int64
