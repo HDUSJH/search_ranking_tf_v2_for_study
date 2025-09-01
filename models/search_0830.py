@@ -297,7 +297,7 @@ def model_fn(features, mode, params):
     ad_out_sam_ct2_brds = extract_fea(attn_feas, 'ad_sparse_seq_out_ad_sam_ct2_brds', mode,task_yaml['sparse_seq_len'])
     ad_out_sam_brd_cat1s = extract_fea(attn_feas, 'ad_sparse_seq_out_ad_sam_brd_cat1s', mode,task_yaml['sparse_seq_len'])
     ad_out_sam_brd_cat2s = extract_fea(attn_feas, 'ad_sparse_seq_out_ad_sam_brd_cat2s', mode,task_yaml['sparse_seq_len'])
-    ad_out_sam_brd_cat3s = extract_fea(attn_feas, 'sparse_seq_out_ad_sam_brd_cat3s', mode,task_yaml['sparse_seq_len'])
+    # ad_out_sam_brd_cat3s = extract_fea(attn_feas, 'sparse_seq_out_ad_sam_brd_cat3s', mode,task_yaml['sparse_seq_len'])
 
     ad_insides_brd = extract_fea(attn_feas, 'ad_sparse_seq_insides_brd', mode,task_yaml['sparse_seq_len'])
     ad_insides_ct3 = extract_fea(attn_feas, 'ad_sparse_seq_insides_ct3', mode,task_yaml['sparse_seq_len'])
@@ -453,7 +453,7 @@ def model_fn(features, mode, params):
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
                                         attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_out_att_out')
-    ad_out_nobrd_att_out = cal_seq_att(zeros_tensor, ad_out_sam_brd_cat3s, ad_out_sam_brd_cat2s,ad_out_sam_brd_cat1s,
+    ad_out_nobrd_att_out = cal_seq_att(zeros_tensor, zeros_tensor, ad_out_sam_brd_cat2s,ad_out_sam_brd_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
                                         attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_out_att_out')
