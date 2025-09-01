@@ -93,22 +93,19 @@ def cal_seq_att(brd_list, ct3_list, ct2_list, ct1_list,
     logging.info("target_cate2_tile : {}".format(target_cate2_tile))#shape=(None, 50, 6), dtype=float32
     logging.info("target_cate3_tile : {}".format(target_cate3_tile))#shape=(None, 50, 6), dtype=float32
     logging.info("target_brand_tile : {}".format(target_brand_tile))#shape=(None, 50, 6), dtype=float32
-    logging.info("brand_list_emb : {}".format(brand_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("ct3_list_emb : {}".format(ct3_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("ct2_list_emb : {}".format(ct2_list_emb))#shape=(None, 200, 6), dtype=float32
-    logging.info("ct1_list_emb : {}".format(ct1_list_emb))#shape=(None, 200, 6), dtype=float32
+    logging.info("brand_list_emb : {}".format(brand_list_emb))#shape=(None, 50, 6), dtype=float32
+    logging.info("ct3_list_emb : {}".format(ct3_list_emb))#shape=(None, 50, 6), dtype=float32
+    logging.info("ct2_list_emb : {}".format(ct2_list_emb))#shape=(None, 50, 6), dtype=float32
+    logging.info("ct1_list_emb : {}".format(ct1_list_emb))#shape=(None, 50, 6), dtype=float32
 
     attention_qk_lst = [target_query_emb_tile, target_brand_tile,target_cate3_tile, target_cate2_tile,
                         brand_list_emb, ct3_list_emb, ct2_list_emb, ct1_list_emb,
                         target_brand_tile * brand_list_emb,target_cate3_tile * ct3_list_emb,
                         target_cate2_tile * ct2_list_emb,
-                        query_seg_list_mlp_emb_tile * tf.concat(
-                            [target_query_emb_tile,  target_brand_tile, target_cate2_tile, target_cate3_tile], axis=-1),
-                        query_seg_list_mlp_emb_tile * tf.concat(
-                            [brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb], axis=-1),
-                        query_seg_list_mlp_emb_tile * tf.concat(
-                            [brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb], axis=-1) * tf.concat(
-                            [brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb], axis=-1)]
+                        query_seg_list_mlp_emb_tile * tf.concat([target_query_emb_tile, target_brand_tile, target_cate2_tile, target_cate3_tile,target_cate3_tile], axis=-1),
+                        query_seg_list_mlp_emb_tile * tf.concat([brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb,brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb], axis=-1),
+                        query_seg_list_mlp_emb_tile * tf.concat([brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb,brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb], axis=-1)
+                                                    * tf.concat([brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb,brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb], axis=-1)]
     attention_qk_emb = tf.concat(attention_qk_lst, axis=-1)
     attention_v_emb = tf.concat([brand_list_emb,ct3_list_emb, ct2_list_emb, ct1_list_emb], axis=-1)
 
