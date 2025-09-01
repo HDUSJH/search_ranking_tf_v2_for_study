@@ -107,6 +107,7 @@ bucket_4_2 : [0.3228,0.3939,0.4444,0.4854,0.5190,0.5909,0.6429,0.6886,0.7353,0.8
 bucket_4_3 : [0.3434,0.4209,0.4750,0.5190,0.5909,0.6429,0.6886,0.7353,0.8108,0.8753,0.9317,0.9862,1.0278,1.0803,1.1320,1.1867,1.2438,1.3019,1.3625,1.4277,1.4962,1.5667,1.6423,1.7216,1.8090,1.9048,2.0103,2.1337,2.2752,2.4523,2.6719,2.9828,3.4277,4.2966]
 
 loss_weights: [10, 1, 0.1]
+attn_feature_list : []
 newpeople_attn_feature_list : ['trigger_sparse_seq_clk_same_ct3_brd_1','trigger_sparse_seq_clk_same_ct3_ct2_1','trigger_sparse_seq_clk_same_ct2_brd_1','trigger_sparse_seq_clk_same_ct2_ct3_1','trigger_sparse_seq_clk_same_brd_ct3_1','trigger_sparse_seq_clk_same_brd_ct2_1',
                          'trigger_sparse_clk_brd_crs_1', 'trigger_sparse_clk_ct3_crs_1','trigger_sparse_clk_ct2_crs_1', 'trigger_sparse_ad_brd_crs_1','trigger_sparse_ad_ct3_crs_1', 'trigger_sparse_ad_ct2_crs_1','trigger_sparse_od_brd_crs_1', 'trigger_sparse_od_ct3_crs_1','trigger_sparse_od_ct2_crs_1',
                          'trigger_sparse_rt_clk_same_ct3_brd_1', 'trigger_sparse_rt_clk_same_ct3_ct2_1','trigger_sparse_rt_clk_same_ct2_brd_1', 'trigger_sparse_rt_clk_same_ct2_ct3_1','trigger_sparse_rt_clk_same_brd_ct3_1', 'trigger_sparse_rt_clk_same_brd_ct2_1',
