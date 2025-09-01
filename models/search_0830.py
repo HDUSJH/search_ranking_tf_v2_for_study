@@ -89,10 +89,10 @@ def cal_seq_att(brd_list, ct3_list, ct2_list, ct1_list,
     ct1_list_emb = sparse_seq_embedding_lookup(attn_seq_emb_variable_6, ct1_list,
                                                   'attn_seq_emb_lookup_ct1_list_emb', 0, batch_size, mode,
                                                   task_yaml['sparse_seq_len'], 1, 8, None, 'normal', False)
-    logging.info("target_query_emb_tile : {}".format(target_query_emb_tile))#shape=(None, 200, 24), dtype=float32
-    logging.info("target_cate2_tile : {}".format(target_cate2_tile))#shape=(None, 200, 6), dtype=float32
-    logging.info("target_cate3_tile : {}".format(target_cate3_tile))#shape=(None, 200, 6), dtype=float32
-    logging.info("target_brand_tile : {}".format(target_brand_tile))#shape=(None, 200, 6), dtype=float32
+    logging.info("target_query_emb_tile : {}".format(target_query_emb_tile))#shape=(None, 50, 24), dtype=float32
+    logging.info("target_cate2_tile : {}".format(target_cate2_tile))#shape=(None, 50, 6), dtype=float32
+    logging.info("target_cate3_tile : {}".format(target_cate3_tile))#shape=(None, 50, 6), dtype=float32
+    logging.info("target_brand_tile : {}".format(target_brand_tile))#shape=(None, 50, 6), dtype=float32
     logging.info("brand_list_emb : {}".format(brand_list_emb))#shape=(None, 200, 6), dtype=float32
     logging.info("ct3_list_emb : {}".format(ct3_list_emb))#shape=(None, 200, 6), dtype=float32
     logging.info("ct2_list_emb : {}".format(ct2_list_emb))#shape=(None, 200, 6), dtype=float32
@@ -124,7 +124,7 @@ def model_fn(features, mode, params):
     feature_conf = params.feature_conf
 
     # 新加的部分1
-    attn_feature_list = task_yaml['attn_feature_list']
+    attn_feature_list = task_yaml['newpeople_attn_feature_list']
     need_remove_feature_list = []
     # need_remove_feature_list = task_yaml['need_remove_feature_list']
     # batch_size = tf.shape(features['sparse_610'])[0]    # 精排选择一个 level 1的非csr特征，获取 batch_size
@@ -205,7 +205,6 @@ def model_fn(features, mode, params):
     features, attn_feas = remove_laji_feas(features, attn_feature_list, need_remove_feature_list, mode)
     # 要attention的特征和不要的区分开end
     logging.info("debug>>> ------ build sparse feature -------")
-    # sparse_fc_inputs = get_sparse_embedded(features,emb_variables,params, mode,attn_feature_list) 佳林写法
     # attn_feature_list 作为back_list，不在这生产emb
     sparse_fc_inputs = get_sparse_embedded_0627(features, emb_variables, params, mode, attn_feature_list)
     logging.info("debug>>>sparse_fc_inputs shape {}".format(sparse_fc_inputs))
