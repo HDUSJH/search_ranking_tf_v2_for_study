@@ -409,15 +409,15 @@ def model_fn(features, mode, params):
     ad_insidev_nocat3_att_out = cal_seq_att(ad_insidev_sam_ct3_brds, zeros_tensor, ad_insidev_sam_ct3_cat2s,ad_insidev_sam_ct3_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insidev_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insidev_nocat3_att_out')
     ad_insidev_nocat2_att_out = cal_seq_att(ad_insidev_sam_ct2_brds, ad_insidev_sam_ct2_cat3s, zeros_tensor,ad_insidev_sam_ct2_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insidev_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insidev_nocat2_att_out')
     ad_insidev_nobrd_att_out = cal_seq_att(zeros_tensor, ad_insidev_sam_brd_cat3s, ad_insidev_sam_brd_cat2s,ad_insidev_sam_brd_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insidev_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insidev_nobrd_att_out')
     ad_insides_att_out = cal_seq_att(ad_insides_brd, ad_insides_ct3, ad_insides_ct2,ad_insides_ct1,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
@@ -425,15 +425,15 @@ def model_fn(features, mode, params):
     ad_insides_nocat3_att_out = cal_seq_att(ad_insides_sam_ct3_brds, zeros_tensor, ad_insides_sam_ct3_cat2s,ad_insides_sam_ct3_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insides_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insides_nocat3_att_out')
     ad_insides_nocat2_att_out = cal_seq_att(ad_insides_sam_ct2_brds, ad_insides_sam_ct2_cat3s, zeros_tensor,ad_insides_sam_ct2_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insides_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insides_nocat2_att_out')
     ad_insides_nobrd_att_out = cal_seq_att(zeros_tensor, ad_insides_sam_brd_cat3s, ad_insides_sam_brd_cat2s,ad_insides_sam_brd_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insides_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_insides_nobrd_att_out')
     ad_out_att_out = cal_seq_att(ad_out_brd, ad_out_ct3, ad_out_ct2,ad_out_ct1,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
@@ -441,15 +441,15 @@ def model_fn(features, mode, params):
     ad_out_nocat3_att_out = cal_seq_att(ad_out_sam_ct3_brds, zeros_tensor, ad_out_sam_ct3_cat2s,ad_out_sam_ct3_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_out_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_out_nocat3_att_out')
     ad_out_nocat2_att_out = cal_seq_att(ad_out_sam_ct2_brds, ad_out_sam_ct2_cat3s, zeros_tensor,ad_out_sam_ct2_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_out_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_out_nocat2_att_out')
     ad_out_nobrd_att_out = cal_seq_att(zeros_tensor, zeros_tensor, ad_out_sam_brd_cat2s,ad_out_sam_brd_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_out_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_out_nobrd_att_out')
     ad_outpush_att_out = cal_seq_att(ad_outpush_brd, ad_outpush_ct3, ad_outpush_ct2,ad_outpush_ct1,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
@@ -457,15 +457,15 @@ def model_fn(features, mode, params):
     ad_outpush_nocat3_att_out = cal_seq_att(ad_outpush_sam_ct3_brds, zeros_tensor, ad_outpush_sam_ct3_cat2s,ad_outpush_sam_ct3_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outpush_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outpush_nocat3_att_out')
     ad_outpush_nocat2_att_out = cal_seq_att(ad_outpush_sam_ct2_brds, ad_outpush_sam_ct2_cat3s, zeros_tensor,ad_outpush_sam_ct2_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outpush_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outpush_nocat2_att_out')
     ad_outpush_nobrd_att_out = cal_seq_att(zeros_tensor, ad_outpush_sam_brd_cat3s, ad_outpush_sam_brd_cat2s,ad_outpush_sam_brd_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outpush_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outpush_nobrd_att_out')
     ad_outad_att_out = cal_seq_att(ad_outad_brd, ad_outad_ct3, ad_outad_ct2,ad_outad_ct1,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
@@ -473,15 +473,15 @@ def model_fn(features, mode, params):
     ad_outad_nocat3_att_out = cal_seq_att(ad_outad_sam_ct3_brds, zeros_tensor, ad_outad_sam_ct3_cat2s,ad_outad_sam_ct3_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outad_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outad_nocat3_att_out')
     ad_outad_nocat2_att_out = cal_seq_att(ad_outad_sam_ct2_brds, ad_outad_sam_ct2_cat3s, zeros_tensor,ad_outad_sam_ct2_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outad_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outad_nocat2_att_out')
     ad_outad_nobrd_att_out = cal_seq_att(zeros_tensor, ad_outad_sam_brd_cat3s, ad_outad_sam_brd_cat2s,ad_outad_sam_brd_cat1s,
                                         target_query_emb_tile, target_cate2_tile, target_cate3_tile, target_brand_tile,
                                         query_seg_list_mlp_emb, attn_seq_emb_variable_24, attn_seq_emb_variable_6,
-                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outad_att_out')
+                                        attn_w_emb_variable_8, batch_size, mode, task_yaml, 'ad_outad_nobrd_att_out')
 
     din_emb_list = [trigger_ct3_att_out, trigger_ct2_att_out, trigger_brd_att_out, trigger_context_clk_att_out,trigger_context_add_att_out,trigger_context_order_att_out,
                     trigger_ct3_rt_att_out,trigger_ct2_rt_att_out,trigger_brd_rt_att_out,
