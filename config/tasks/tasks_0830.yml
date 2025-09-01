@@ -52,8 +52,7 @@ LM_SEQ : []
 #SENET结构
 enable_senet: True
 senet_sqz_ratio: 2
-
-valid_towers: [ 'ratio_click','ratio_add','ratio_order']
+valid_towers: [ "ratio" ]
 # from 精排
 #expert_layers: [[512, 512, 256], [256, 256, 128], [128, 128, 64], [64, 64, 32], [32, 32, 16]]
 expert_layers: [ [ 512, 256 ], [ 256, 128 ], [ 128, 64 ], [ 64, 32 ], [ 32, 16 ] ]
