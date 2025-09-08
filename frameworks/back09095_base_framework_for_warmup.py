@@ -114,33 +114,6 @@ class BaseFramework:
         tf.random.set_seed(42)
         logging.info("model_fn:" + str(self.args.model_fn))
 
-    def get_warm_params(self):
-        if self.warmup_path is not None:
-            ## only warm up embeding
-            if self.warmup_part == 'v1':
-                logging.info("warmup v1")
-                warmup_part_v1 = 'emb_variable.*'.split(",")
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v1
-                )
-            elif self.warmup_part == 'v2':
-                warmup_part_v1 =  '^(?!.*mix_output).*$'
-                warm_start_config = ts.WarmStartConfig(
-                    ckpt_to_initialize_from=self.args.warmup_path,
-                    var_name_to_prev_var_name=None,
-                    vars_to_warm_start=warmup_part_v1
-                )
-            else:
-                logging.info("error warm up part!!!!!!!!!")
-                exit(-1)
-        else:
-            logging.info("############# warmup : none")
-            warm_start_config = None
-        logging.info("warm up config is {}".format(warm_start_config))
-        return warm_start_config
-
     def get_save_dir(self, end):
         if self.restore_dthm and self.restore_dthm != '':
             ckp_start = self.restore_dthm.split('_')[0]
@@ -149,6 +122,7 @@ class BaseFramework:
         self.save_dthm = ckp_start + '_' + end
         self.save_dir = self.checkpoint_path.format(task=self.args.task_name, dthm=self.save_dthm)
         logging.info("self.save_dir:" + self.save_dir)
+
     # 函数功能:自动获取 self.save_dir self.save_dthm
     # 这里支持了读取restore_path、restore_dthm、start-end模式的读取方式
     # restore_path方式支持读取到路径的初始start，如"xxx/xxx/xxx/start_end"会获取"start" 拼接函数输入的"end" 作为最终的save_dthm
@@ -165,17 +139,6 @@ class BaseFramework:
         self.save_dthm = ckp_start + '_' + end
         self.save_dir = self.checkpoint_path.format(task=self.args.task_name, dthm=self.save_dthm)
         logging.info("self.save_dir:" + self.save_dir)
-    #简化v2版本，输出最后的模型ckpt的dt
-    def get_save_dir_v3(self, end):
-        if self.args.restore_dthm != '':
-            ckp_start = self.restore_dthm.split('_')[0]
-        elif self.args.restore_path != '':
-            ckp_start = re.split(r'(?<!/)/(?!/)', self.args.restore_path)[-1].split('_')[0]
-        else:
-            ckp_start = self.start_date.strftime("%Y%m%d")
-
-        self.save_dthm = ckp_start + '_' + end
-        logging.info("self.save_dthm:" + self.save_dthm)
 
     def get_restore_dir(self, dthm):
         restore_dir = self.checkpoint_path.format(task=self.args.task_name, dthm=dthm)
@@ -197,6 +160,7 @@ class BaseFramework:
     def get_latest_train_paths(self, train_path, end_day_str, try_times=50):
         hdfs_fs = train_path.split('/')[2]
         hdfs = pa.hdfs.connect(hdfs_fs)
+
         cur_day = datetime.strptime(end_day_str, '%Y%m%d')
         find_times = 0
         cur_train_path = None
@@ -489,16 +453,12 @@ class BaseFramework:
         logging.info("self.conf_parser.feature_conf : {}".format(self.conf_parser.feature_conf))
         # logging.info("self.conf_parser.feature_conf.dense_seq_feat : {}".format(self.conf_parser.feature_conf.dense_seq_feat))
         estimator = ts.estimator.Estimator(model_fn=self.model_fn)
-        # 0905 add for warmup
-        tag = ''
-        if is_load_save_dir:
-            tag = '_re'
-        estimator.train(lambda: dataset_utils.input_fn(train_files, self.conf_parser, str(date_arr[0]) + tag + "_train"),
+        estimator.train(lambda: dataset_utils.input_fn(train_files, self.conf_parser, str(date_arr[0]) + "_train"),
                         params=self.conf_parser,
                         keep_checkpoint_max=self.task_yaml["keep_checkpoint_max"],
                         save_every_n_seconds=4320000,
                         restore_dir=self.task_restore_dir,
-                        save_dir=self.save_dir,warm_start_config=self.get_warm_params()
+                        save_dir=self.save_dir
                         )
     def train_from_mul_file(self, train_files_list, date_arr, is_load_save_dir=False):
         if ts.is_chief() and not is_load_save_dir and hdfs_exist(self.save_dir):
