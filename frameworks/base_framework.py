@@ -1467,6 +1467,6 @@ class BaseFramework:
             save_every_n_steps=43200,
             keep_checkpoint_max=1
         )
-        ts.barrier("UPSERT_DONE", timeout_sec=3600)
+        # ts.barrier("UPSERT_DONE", timeout_sec=3600)
 
         logging.info("[DEBUG] UPSERT END")
