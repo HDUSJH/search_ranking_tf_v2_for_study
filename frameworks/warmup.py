@@ -2,6 +2,8 @@ from typing import List
 import numpy as np
 import tensorflow as tf
 from ai_platform.idls.thor import service_pb2, tensor_pb2
+from ai_platform.idls.thor import thor_pb2, tensor_pb2
+
 from frameworks.data_generator import ExampleGenerator
 from frameworks.feature_config import FeatureConfig
 
@@ -136,7 +138,8 @@ class WarmupHandle:
       tensor_proto.data = tensor.tobytes()
       return tensor_proto
 
-    request = service_pb2.InferenceRequest()
+    # request = service_pb2.InferenceRequest()
+    request = thor_pb2.InferenceRequest()
     for name, fea in inputs.items():
       request.inputs[name].CopyFrom(gen_tensor(fea.flatten(), fea.dtype))
     request.outputs.extend(outputs)

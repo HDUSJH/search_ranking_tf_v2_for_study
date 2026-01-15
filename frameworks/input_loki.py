@@ -3,7 +3,8 @@ import tensorps_tf as ts
 from absl import logging
 import collections
 import numpy as np
-from ai_platform.idls.thor import service_pb2, tensor_pb2
+# from ai_platform.idls.thor import service_pb2, tensor_pb2
+from ai_platform.idls.thor import thor_pb2, tensor_pb2
 from tensorps_tf.python.types.csr import SimpleCSRFeature
 CSR_INDEX_POSTFIX = "_index"
 CSR_OFFSET_POSTFIX = "_offset"
@@ -915,7 +916,8 @@ class WarmupHandle:
             tensor_proto.data = tensor.tobytes()
             return tensor_proto
 
-        request = service_pb2.InferenceRequest()
+        # request = service_pb2.InferenceRequest()
+        request = thor_pb2.InferenceRequest()
         for name, fea in inputs.items():
             # logging.info(f"name={name}, fea={fea}")
             fea = fea.flatten()

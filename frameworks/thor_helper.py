@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 import struct
-from ai_platform.idls.thor.service_pb2 import InferenceRequest
+# from ai_platform.idls.thor.service_pb2 import InferenceRequest
+from ai_platform.idls.thor.thor_pb2 import InferenceRequest
 from ai_platform.idls.thor.tensor_pb2 import (
     Example,
     DType,
