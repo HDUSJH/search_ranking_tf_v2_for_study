@@ -5,8 +5,9 @@ import tensorflow as tf
 import tensorps_tf as ts
 from absl import logging
 from datetime import timedelta, datetime
-# from frameworks.inputs import get_sparse_embedded_0627, get_sparse_seq_embedded, get_dense_feature_input,get_dense_seq_feature_input, label_handler, get_sparse_seq_embedded_0627, get_dense_feature
-from frameworks.input_loki import get_sparse_embedded, get_sparse_seq_embedded_v3, get_dense_feature_input,get_dense_seq_feature_input, label_handler, get_dense_feature, get_sparse_seq_embedded_cyf
+# from frameworks.inputs import get_sparse_embedded_0627, get_sparse_seq_embedded, get_dense_feature_input, get_dense_seq_feature_input, label_handler, get_sparse_seq_embedded_0627, get_dense_feature
+from frameworks.input_loki import get_sparse_embedded_0627, get_sparse_seq_embedded, get_dense_feature_input, get_dense_seq_feature_input, label_handler, get_sparse_seq_embedded_0627, get_dense_feature
+
 from layers.dcn import build_cross_net_m
 from layers.layer_utils import experts_layer_with_mmoe, build_fc_nets, experts_layer_with_dice
 from layers.senet import build_senet_v2
