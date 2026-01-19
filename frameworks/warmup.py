@@ -1,7 +1,7 @@
 from typing import List
 import numpy as np
 import tensorflow as tf
-from ai_platform.idls.thor import service_pb2, tensor_pb2
+# from ai_platform.idls.thor import service_pb2, tensor_pb2
 from ai_platform.idls.thor import thor_pb2, tensor_pb2
 
 from frameworks.data_generator import ExampleGenerator
