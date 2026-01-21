@@ -522,7 +522,10 @@ def model_fn(features, mode, params):
         pred_var_list = ts_variables + [var for var in tf.compat.v1.trainable_variables() if
                                         var.op.name not in loss_weight_names]
 
-        normal_train_op = optimizer.minimize(tower_pred_loss, global_step=global_step, var_list=pred_var_list)
+        # normal_train_op = optimizer.minimize(tower_pred_loss, global_step=global_step, var_list=pred_var_list)
+        # 20260120 for loki
+        normal_train_op = optimizer.minimize(tower_pred_loss, global_step=global_step, var_list=pred_var_list, ps_check_nan_inf=True)
+
 
         # fix tf2 batch_normalization bug
         update_ops = tf.compat.v1.get_collection(tf.compat.v1.GraphKeys.UPDATE_OPS)
