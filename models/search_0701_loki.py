@@ -399,11 +399,19 @@ def model_fn(features, mode, params):
     if mode == "serving":
         target_cate3_feature_first = target_cate3_feature[0: 1]
         target_brand_feature_first = target_brand_feature[0: 1]
-        query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])
+        # query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])
+        # 使用 tf.concat 替换，20260306因为export出问题
+        batch_size = tf.shape(query_seg_list_fea)[0]
+        zeros = tf.zeros([batch_size, 150], dtype=query_seg_list_fea.dtype)
+        query_seg_list = tf.concat([query_seg_list_fea, zeros], axis=1)
     else:
         target_cate3_feature_first = target_cate3_feature[:, 0: 1]
         target_brand_feature_first = target_brand_feature[:, 0: 1]
-        query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
+        # query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
+        # 使用 tf.concat 替换，20260306因为export出问题
+        batch_size = tf.shape(query_seg_list_fea)[0]
+        zeros = tf.zeros([batch_size, 150], dtype=query_seg_list_fea.dtype)
+        query_seg_list = tf.concat([query_seg_list_fea, zeros], axis=1)
     # target_cate3_feature_first = target_cate3_feature[:,0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
     # target_brand_feature_first = target_brand_feature[:,0: 1]  # shape=(None, 200), dtype=int64;shape=(None, 1), dtype=int64
     # query_seg_list = tf.pad(query_seg_list_fea, [[0, 0], [0, 150]])  # shape=(None, 200), dtype=int64
