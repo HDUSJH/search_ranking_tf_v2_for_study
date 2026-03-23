@@ -44,5 +44,8 @@ class Constants(object):
         'car': 'is_spu_addcart',
         'cvr': 'is_spu_order',
         'ratio': 'ratio',
+        'ratio_add': 'ratio_add',
+        'ratio_order': 'ratio_order',
+        'ratio_click': 'ratio_click',
 
     }
