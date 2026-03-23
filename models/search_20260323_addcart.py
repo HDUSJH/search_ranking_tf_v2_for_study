@@ -733,7 +733,8 @@ def model_fn(features, mode, params):
         loss_weight_name = weight_prefix + tower
         loss_weight_names.append(loss_weight_name)
         raw_label_name = params.tower2label_name[tower]
-        raw_label = tf.identity(features[raw_label_name], name=raw_label_name)
+        # raw_label = tf.identity(features[raw_label_name], name=raw_label_name)
+        raw_label = tf.identity(features['ratio_add'], name=raw_label_name)
         tf.compat.v1.summary.histogram('label/' + raw_label_name, raw_label)
 
         label_avg = tf.reduce_mean(tower2label[tower], name="label_avg_" + tower)

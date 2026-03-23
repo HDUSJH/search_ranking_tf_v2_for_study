@@ -54,8 +54,8 @@ enable_senet: True
 senet_sqz_ratio: 2
 
 #创意模型图片塔结构
-#valid_towers: [ "ratio" ]
-valid_towers: [ "ratio_add" ]
+valid_towers: [ "ratio" ]
+#valid_towers: [ "ratio_add" ]
 # from 精排
 #expert_layers: [[512, 512, 256], [256, 256, 128], [128, 128, 64], [64, 64, 32], [32, 32, 16]]
 expert_layers: [ [ 512, 256 ], [ 256, 128 ], [ 128, 64 ], [ 64, 32 ], [ 32, 16 ] ]
