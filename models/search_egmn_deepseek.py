@@ -708,12 +708,7 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build dense seq feature -------")
 
     logging.info("debug>>> ------ build labels -------")
-    if task_yaml['label_version'] == 'unified':
-        # has_label = True if 'ratio' in features else False
-        has_label = True if 'ratio_add' in features else False
-    else:
-        logging.info("task_yaml['label_version'] error")
-
+    has_label = True if 'ratio' in features else False
 
     tower2label = {}
     valid_towers = task_yaml["valid_towers"]#valid_towers: [ "ratio" ]
