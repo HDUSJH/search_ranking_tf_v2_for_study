@@ -327,91 +327,50 @@ def model_fn(features, mode, params):
     all_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
     all_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_od_list', mode,task_yaml['sparse_seq_behavior_len'])
     all_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_click_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
-    all_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_click_price_list_ratio',task_yaml['sparse_seq_behavior_len'])
-    all_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_click_price_list_quantile', mode,
-                                                task_yaml['sparse_seq_behavior_len'])
-    all_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ct2_list', mode,
-                                   task_yaml['sparse_seq_behavior_len'])
-    all_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ct3_list', mode,
-                                   task_yaml['sparse_seq_behavior_len'])
-    all_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_brand_list', mode,
-                                     task_yaml['sparse_seq_behavior_len'])
-    all_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ts_gap_list', mode,
-                                      task_yaml['sparse_seq_behavior_len'])
-    all_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_od_list', mode,
-                                  task_yaml['sparse_seq_behavior_len'])
-    all_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_page_id_list', mode,
-                                       task_yaml['sparse_seq_behavior_len'])
-    all_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_add_price_list_ratio', mode,
-                                           task_yaml['sparse_seq_behavior_len'])
-    all_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_add_price_list_quantile', mode,
-                                              task_yaml['sparse_seq_behavior_len'])
-    all_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ct2_list', mode,
-                                     task_yaml['sparse_seq_behavior_len'])
-    all_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ct3_list', mode,
-                                     task_yaml['sparse_seq_behavior_len'])
-    all_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_brand_list', mode,
-                                       task_yaml['sparse_seq_behavior_len'])
-    all_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ts_gap_list', mode,
-                                        task_yaml['sparse_seq_behavior_len'])
-    all_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_od_list', mode,
-                                    task_yaml['sparse_seq_behavior_len'])
-    all_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_page_id_list', mode,
-                                         task_yaml['sparse_seq_behavior_len'])
-    all_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_order_price_list_ratio', mode,
-                                             task_yaml['sparse_seq_behavior_len'])
-    all_order_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_order_price_list_quantile', mode,
-                                                task_yaml['sparse_seq_behavior_len'])
-    all_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ct2_list', mode,
-                                    task_yaml['sparse_seq_behavior_len'])
-    all_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ct3_list', mode,
-                                    task_yaml['sparse_seq_behavior_len'])
-    all_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_brand_list', mode,
-                                      task_yaml['sparse_seq_behavior_len'])
-    all_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ts_gap_list', mode,
-                                       task_yaml['sparse_seq_behavior_len'])
-    all_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_od_list', mode,
-                                   task_yaml['sparse_seq_behavior_len'])
-    all_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_page_id_list', mode,
-                                        task_yaml['sparse_seq_behavior_len'])
-    all_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_ratio', mode,
-                                            task_yaml['sparse_seq_behavior_len'])
-    all_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_quantile', mode,
-                                               task_yaml['sparse_seq_behavior_len'])
+    all_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_click_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    all_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_click_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_add_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_add_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    all_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_add_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_order_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_order_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    all_order_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_order_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_like_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    all_like_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_like_price_list_quantile', mode,task_yaml['sparse_seq_behavior_len'])
 
     # hardsearch子序列
-    same_ct2_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct2_list', mode,
-                                          task_yaml['sparse_seq_behavior_len'])
-    same_ct2_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct3_list', mode,
-                                          task_yaml['sparse_seq_behavior_len'])
-    same_ct2_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_brand_list', mode,
-                                            task_yaml['sparse_seq_behavior_len'])
-    same_ct2_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ts_gap_list', mode,
-                                             task_yaml['sparse_seq_behavior_len'])
-    same_ct2_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_od_list', mode,
-                                         task_yaml['sparse_seq_behavior_len'])
-    same_ct2_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_page_id_list', mode,
-                                              task_yaml['sparse_seq_behavior_len'])
-    same_ct2_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_price_list_ratio', mode,
-                                                  task_yaml['sparse_seq_behavior_len'])
-    same_ct2_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_price_list_quantile',
-                                                     mode, task_yaml['sparse_seq_behavior_len'])
-    same_ct2_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ct2_list', mode,
-                                        task_yaml['sparse_seq_behavior_len'])
-    same_ct2_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ct3_list', mode,
-                                        task_yaml['sparse_seq_behavior_len'])
-    same_ct2_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_brand_list', mode,
-                                          task_yaml['sparse_seq_behavior_len'])
-    same_ct2_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ts_gap_list', mode,
-                                           task_yaml['sparse_seq_behavior_len'])
-    same_ct2_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_od_list', mode,
-                                       task_yaml['sparse_seq_behavior_len'])
-    same_ct2_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_page_id_list', mode,
-                                            task_yaml['sparse_seq_behavior_len'])
-    same_ct2_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_price_list_ratio', mode,
-                                                task_yaml['sparse_seq_behavior_len'])
-    same_ct2_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_price_list_quantile',
-                                                   mode, task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_click_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_click_price_list_quantile',mode, task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ct2_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ct3_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_brand_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_brand_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_ts_gap_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_ts_gap_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_od_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_od_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_page_id_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_page_id_list', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_price_list_ratio', mode,task_yaml['sparse_seq_behavior_len'])
+    same_ct2_add_price_list_quantile = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_add_price_list_quantile',mode, task_yaml['sparse_seq_behavior_len'])
     same_ct2_order_ct2_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_ct2_list', mode,
                                           task_yaml['sparse_seq_behavior_len'])
     same_ct2_order_ct3_list = extract_fea(attn_feas, 'up0617_sparse_seq_same_ct2_order_ct3_list', mode,
@@ -572,11 +531,9 @@ def model_fn(features, mode, params):
                                                task_yaml['sparse_seq_behavior_len'])
     same_brand_like_price_list_ratio = extract_fea(attn_feas, 'up0617_sparse_seq_same_brand_like_price_list_ratio',
                                                    mode, task_yaml['sparse_seq_behavior_len'])
-    same_brand_like_price_list_quantile = extract_fea(attn_feas,
-                                                      'up0617_sparse_seq_same_brand_like_price_list_quantile', mode,
+    same_brand_like_price_list_quantile = extract_fea(attn_feas,'up0617_sparse_seq_same_brand_like_price_list_quantile', mode,
                                                       task_yaml['sparse_seq_behavior_len'])
-    query_seg_list_fea = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode,
-                                     task_yaml['sparse_seq_len'])  # Tensor("Placeholder:0", shape=(None,), dtype=int64)
+    query_seg_list_fea = extract_fea(features, 'qp_10050_sparse_seq_query_seg_lst', mode,task_yaml['sparse_seq_len'])  # Tensor("Placeholder:0", shape=(None,), dtype=int64)
 
     # 准备attention (以下为关键部分，保留)
     target_user_feature, target_query_feature, target_cate2_feature, target_cate3_feature, target_brand_feature = \
