@@ -784,18 +784,12 @@ def model_fn(features, mode, params):
     logging.info("debug>>> ------ build metric -------")
     # 计算 MAE 和 AUC (可选)
     mae = tf.compat.v1.metrics.mean_absolute_error(labels=tower2label['ratio'], predictions=pred_ratio)
-    # 将标签二值化用于 AUC (此处用 0.5 作为阈值，可根据实际调整)
-    auc_label = tf.cast(tower2label['ratio'] > 0.5, tf.float32)
-    auc = tf.compat.v1.metrics.auc(labels=auc_label, predictions=pred_ratio)
-
     # 记录标量
     tf.compat.v1.summary.scalar('loss/total_loss', total_loss)
     tf.compat.v1.summary.scalar('loss/nll_loss', nll_loss)
     tf.compat.v1.summary.scalar('loss/reg_loss', reg_loss)
     tf.compat.v1.summary.scalar('loss/entropy_loss', entropy_loss)
     tf.compat.v1.summary.scalar('metric/mae', mae[1])
-    tf.compat.v1.summary.scalar('metric/auc', auc[1])
-
     if mode == 'train':
         global_step = tf.compat.v1.train.get_or_create_global_step()
         logging.info("debug>>> ------ TRAIN -------")
@@ -807,7 +801,7 @@ def model_fn(features, mode, params):
         update_ops = tf.compat.v1.get_collection(tf.compat.v1.GraphKeys.UPDATE_OPS)
         train_op = tf.group([normal_train_op, update_ops])
         # 日志信息
-        log_info = {"loss": total_loss,"nll": nll_loss,"reg": reg_loss,"entropy": entropy_loss,"mae": mae[1],"auc": auc[1],"global_step": global_step,}
+        log_info = {"loss": total_loss,"nll": nll_loss,"reg": reg_loss,"entropy": entropy_loss,"mae": mae[1],"global_step": global_step,}
         # 添加原有 hooks (保留)
         step_hook = tf.estimator.StepCounterHook(every_n_steps=500, every_n_secs=None, output_dir=None,summary_writer=None)
         hooks = [tf.estimator.LoggingTensorHook(log_info,every_n_iter=task_yaml.get('log_steps', 10000)),step_hook,]
