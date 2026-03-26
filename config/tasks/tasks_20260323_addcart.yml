@@ -10,9 +10,9 @@ feature_importance_sample_out: hdfs://bipcluster08/ai/vip_searecap_reclist/user/
 tfboard_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/tensorboard/search/{task}/{dthm}
 summary_log_dir: hdfs://bipcluster08/ai/vip_searecap_reclist/user/yifei01.chen/tf_model/summary_log
 ####
-data.path.train: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_priceaddcart_tf_fe528/dt={}/tfrecord/part-r-*.gz
-data.path.eval: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_priceaddcart_tf_fe528/dt={}/tfrecord/part-r-*.gz
-data.path.features_importance: hdfs://bipcluster08/bip/hive_warehouse/vip_searecap_sea.db/search_priceaddcart_tf_fe528/dt={}/tfrecord/part-r-*.gz
+data.path.train: hdfs://bipcluster13/bip/hive_warehouse/vip_searecap_sea.db/search_priceaddcart_tf_fe528/dt={}/tfrecord/part-r-*.gz
+data.path.eval: hdfs://bipcluster13/bip/hive_warehouse/vip_searecap_sea.db/search_priceaddcart_tf_fe528/dt={}/tfrecord/part-r-*.gz
+data.path.features_importance: hdfs://bipcluster13/bip/hive_warehouse/vip_searecap_sea.db/search_priceaddcart_tf_fe528/dt={}/tfrecord/part-r-*.gz
 
 hdfs_fs: bipcluster08
 
